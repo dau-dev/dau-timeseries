@@ -1,0 +1,14 @@
+# Changes here will be overwritten by Copier
+_commit: 7a254b7
+_src_path: https://github.com/python-project-templates/base.git
+add_benchmarks: false
+add_docs: true
+add_extension: python
+add_wiki: false
+email: dev@dau.dev
+github: dau-dev
+project_description: 'Time-series cores and software for dau: as-of joins, bars and
+    rolling windows'
+project_name: dau timeseries
+python_version_primary: '3.12'
+team: the dau-timeseries authors
