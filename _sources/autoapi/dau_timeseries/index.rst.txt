@@ -1,0 +1,21 @@
+dau_timeseries
+==============
+
+.. py:module:: dau_timeseries
+
+
+Attributes
+----------
+
+.. autoapisummary::
+
+   dau_timeseries.__version__
+
+
+Package Contents
+----------------
+
+.. py:data:: __version__
+   :value: '0.0.0'
+
+
