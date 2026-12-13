@@ -1,0 +1,34 @@
+dau_timeseries.tests.test_bars
+==============================
+
+.. py:module:: dau_timeseries.tests.test_bars
+
+
+Functions
+---------
+
+.. autoapisummary::
+
+   dau_timeseries.tests.test_bars._assert_all_equal
+   dau_timeseries.tests.test_bars.test_time_bars_agree
+   dau_timeseries.tests.test_bars.test_volume_bars_agree
+   dau_timeseries.tests.test_bars.test_dollar_bars_agree
+   dau_timeseries.tests.test_bars.test_volume_bar_closes_on_the_crossing_row
+   dau_timeseries.tests.test_bars.test_extra_sums
+
+
+Module Contents
+---------------
+
+.. py:function:: _assert_all_equal(reference, numpy_bars, polars_bars)
+
+.. py:function:: test_time_bars_agree(seed, width)
+
+.. py:function:: test_volume_bars_agree(seed, threshold)
+
+.. py:function:: test_dollar_bars_agree(seed, threshold)
+
+.. py:function:: test_volume_bar_closes_on_the_crossing_row()
+
+.. py:function:: test_extra_sums()
+

@@ -1,0 +1,28 @@
+dau_timeseries.tests.test_asof
+==============================
+
+.. py:module:: dau_timeseries.tests.test_asof
+
+
+Functions
+---------
+
+.. autoapisummary::
+
+   dau_timeseries.tests.test_asof._polars_index
+   dau_timeseries.tests.test_asof.test_forms_agree
+   dau_timeseries.tests.test_asof.test_equal_times_take_the_last_right_row
+   dau_timeseries.tests.test_asof.test_empty_left
+
+
+Module Contents
+---------------
+
+.. py:function:: _polars_index(left: dict[str, numpy.ndarray], right: dict[str, numpy.ndarray], tolerance: int | None) -> numpy.ndarray
+
+.. py:function:: test_forms_agree(seed, tolerance)
+
+.. py:function:: test_equal_times_take_the_last_right_row()
+
+.. py:function:: test_empty_left()
+

@@ -1,0 +1,28 @@
+dau_timeseries.tests.streams
+============================
+
+.. py:module:: dau_timeseries.tests.streams
+
+
+Functions
+---------
+
+.. autoapisummary::
+
+   dau_timeseries.tests.streams.sorted_rows
+   dau_timeseries.tests.streams.frame
+
+
+Module Contents
+---------------
+
+.. py:function:: sorted_rows(seed: int, rows: int, *, keys: int = 7, span: int = 500) -> dict[str, numpy.ndarray]
+
+   Integer rows sorted by ``(key, time)``, with repeated times and absent keys.
+
+
+.. py:function:: frame(columns: dict[str, numpy.ndarray]) -> polars.DataFrame
+
+   A numpy result as a polars frame, with nulls where ``valid`` is false.
+
+

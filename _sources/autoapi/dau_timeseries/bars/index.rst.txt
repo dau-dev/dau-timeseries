@@ -1,0 +1,90 @@
+dau_timeseries.bars
+===================
+
+.. py:module:: dau_timeseries.bars
+
+.. autoapi-nested-parse::
+
+   OHLCV bars per key: time bars and volume or dollar (threshold) bars.
+
+   Rows must be sorted by ``(key, time)``. Prices are integers in a fixed-point
+   scale the caller chooses (for example micro-dollars, ``1_000_000`` per dollar)
+   and sizes are integer shares, so every bar column but ``vwap`` is an exact
+   integer:
+
+   - ``open``, ``high``, ``low``, ``close``: price, first/max/min/last in row order
+   - ``volume``: sum of size
+   - ``notional``: sum of ``price * size``, in price-scale times shares
+   - ``vwap``: ``notional / volume`` as a float, in the price scale
+   - ``count``: number of rows
+
+   A time bar holds the rows of one key whose ``time // width`` is equal; its
+   ``bar`` value is the bucket start, ``(time // width) * width``. A threshold bar
+   numbers rows by the running total of a weight within the key, before the row:
+   ``bar = total_before // threshold``. A bar therefore closes on the row that
+   takes the running total to or past a multiple of ``threshold``, and that row
+   belongs to the bar it closes. Pass size as the weight for volume bars and
+   ``price * size`` for dollar bars.
+
+
+
+Attributes
+----------
+
+.. autoapisummary::
+
+   dau_timeseries.bars.BAR_COLUMNS
+
+
+Functions
+---------
+
+.. autoapisummary::
+
+   dau_timeseries.bars.run_starts
+   dau_timeseries.bars.bars_numpy
+   dau_timeseries.bars.bar_aggs
+   dau_timeseries.bars.time_bars_reference
+   dau_timeseries.bars.time_bars_numpy
+   dau_timeseries.bars.time_bars_polars
+   dau_timeseries.bars.threshold_bars_reference
+   dau_timeseries.bars.threshold_bars_numpy
+   dau_timeseries.bars.threshold_bars_polars
+
+
+Module Contents
+---------------
+
+.. py:data:: BAR_COLUMNS
+   :value: ('key', 'bar', 'open', 'high', 'low', 'close', 'volume', 'notional', 'vwap', 'count')
+
+
+.. py:function:: run_starts(*columns: numpy.ndarray) -> numpy.ndarray
+
+   Indices where any of ``columns`` changes value, starting at 0 (empty for empty input).
+
+
+.. py:function:: bars_numpy(key: numpy.ndarray, bar: numpy.ndarray, price: numpy.ndarray, size: numpy.ndarray, sums: collections.abc.Mapping[str, numpy.ndarray] | None = None) -> dict[str, numpy.ndarray]
+
+   Aggregate rows into one bar per run of equal ``(key, bar)``.
+
+   ``sums`` adds one column per entry, the per-bar sum of that array.
+
+
+.. py:function:: bar_aggs(price: str = 'price', size: str = 'size') -> list[polars.Expr]
+
+   The bar columns after the key and bar, as ``group_by().agg()`` expressions.
+
+
+.. py:function:: time_bars_reference(key: numpy.ndarray, time: numpy.ndarray, price: numpy.ndarray, size: numpy.ndarray, *, width: int) -> dict[str, numpy.ndarray]
+
+.. py:function:: time_bars_numpy(key: numpy.ndarray, time: numpy.ndarray, price: numpy.ndarray, size: numpy.ndarray, *, width: int) -> dict[str, numpy.ndarray]
+
+.. py:function:: time_bars_polars(frame: polars.LazyFrame, *, width: int, key: str = 'key', time: str = 'time', price: str = 'price', size: str = 'size') -> polars.LazyFrame
+
+.. py:function:: threshold_bars_reference(key: numpy.ndarray, price: numpy.ndarray, size: numpy.ndarray, weight: numpy.ndarray, *, threshold: int) -> dict[str, numpy.ndarray]
+
+.. py:function:: threshold_bars_numpy(key: numpy.ndarray, price: numpy.ndarray, size: numpy.ndarray, weight: numpy.ndarray, *, threshold: int) -> dict[str, numpy.ndarray]
+
+.. py:function:: threshold_bars_polars(frame: polars.LazyFrame, *, threshold: int, weight: polars.Expr, key: str = 'key', price: str = 'price', size: str = 'size') -> polars.LazyFrame
+

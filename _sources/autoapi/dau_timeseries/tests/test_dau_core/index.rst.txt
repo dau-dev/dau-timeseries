@@ -1,0 +1,46 @@
+dau_timeseries.tests.test_dau_core
+==================================
+
+.. py:module:: dau_timeseries.tests.test_dau_core
+
+.. autoapi-nested-parse::
+
+   Agreement with the integer goldens in ``dau_core.temporal``.
+
+
+
+Functions
+---------
+
+.. autoapisummary::
+
+   dau_timeseries.tests.test_dau_core._stream
+   dau_timeseries.tests.test_dau_core._bars_as_rows
+   dau_timeseries.tests.test_dau_core._golden_bars_as_rows
+   dau_timeseries.tests.test_dau_core.test_asof_backward
+   dau_timeseries.tests.test_dau_core.test_time_bars
+   dau_timeseries.tests.test_dau_core.test_volume_bars_without_overshoot
+   dau_timeseries.tests.test_dau_core.test_rolling
+
+
+Module Contents
+---------------
+
+.. py:function:: _stream(seed: int) -> tuple[dau_core.temporal.MarketStream, numpy.ndarray, numpy.ndarray]
+
+.. py:function:: _bars_as_rows(bars: dict[str, numpy.ndarray]) -> list[tuple[int, ...]]
+
+.. py:function:: _golden_bars_as_rows(bars: list[dau_core.temporal.TemporalBar]) -> list[tuple[int, ...]]
+
+.. py:function:: test_asof_backward(seed, tolerance)
+
+.. py:function:: test_time_bars(seed, width)
+
+.. py:function:: test_volume_bars_without_overshoot(seed)
+
+   The golden resets the running total when a bar closes and this module does not;
+   with every size dividing the threshold no bar overshoots and the two agree.
+
+
+.. py:function:: test_rolling(seed, window)
+

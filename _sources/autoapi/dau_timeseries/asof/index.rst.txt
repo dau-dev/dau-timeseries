@@ -1,0 +1,51 @@
+dau_timeseries.asof
+===================
+
+.. py:module:: dau_timeseries.asof
+
+.. autoapi-nested-parse::
+
+   Backward as-of match.
+
+   Each left row takes the last right row with the same key whose time is at or
+   before the left row's time. With a tolerance, the match must also be no more
+   than ``tolerance`` older than the left row. When several right rows share the
+   matched time, the last of them wins, which is what ``polars`` does.
+
+   Both sides must be sorted by ``(key, time)``. Keys and times are integers;
+   times are nanoseconds in any epoch, as long as both sides use the same one.
+
+
+
+Functions
+---------
+
+.. autoapisummary::
+
+   dau_timeseries.asof.asof_backward_reference
+   dau_timeseries.asof.asof_backward_numpy
+   dau_timeseries.asof.asof_backward_polars
+
+
+Module Contents
+---------------
+
+.. py:function:: asof_backward_reference(left_by: numpy.ndarray, left_on: numpy.ndarray, right_by: numpy.ndarray, right_on: numpy.ndarray, *, tolerance: int | None = None) -> numpy.ndarray
+
+   Row index of the matched right row for every left row, ``-1`` where none qualifies.
+
+   One cursor per key walks forward through that key's right rows.
+
+
+.. py:function:: asof_backward_numpy(left_by: numpy.ndarray, left_on: numpy.ndarray, right_by: numpy.ndarray, right_on: numpy.ndarray, *, tolerance: int | None = None) -> numpy.ndarray
+
+   Row index of the matched right row for every left row, ``-1`` where none qualifies.
+
+   One ``np.searchsorted`` per key over that key's slice of the right side.
+
+
+.. py:function:: asof_backward_polars(left: polars.LazyFrame, right: polars.LazyFrame, *, left_on: str, right_on: str, by: str, tolerance: int | None = None) -> polars.LazyFrame
+
+   ``left`` with the matched right row's columns attached (null where none qualifies).
+
+

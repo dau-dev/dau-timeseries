@@ -1,0 +1,19 @@
+dau_timeseries.tests.test_all
+=============================
+
+.. py:module:: dau_timeseries.tests.test_all
+
+
+Functions
+---------
+
+.. autoapisummary::
+
+   dau_timeseries.tests.test_all.test_all
+
+
+Module Contents
+---------------
+
+.. py:function:: test_all()
+

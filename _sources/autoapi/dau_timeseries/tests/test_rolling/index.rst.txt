@@ -1,0 +1,19 @@
+dau_timeseries.tests.test_rolling
+=================================
+
+.. py:module:: dau_timeseries.tests.test_rolling
+
+
+Functions
+---------
+
+.. autoapisummary::
+
+   dau_timeseries.tests.test_rolling.test_forms_agree
+
+
+Module Contents
+---------------
+
+.. py:function:: test_forms_agree(seed, window)
+

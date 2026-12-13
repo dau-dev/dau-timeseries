@@ -1,0 +1,49 @@
+dau_timeseries.rolling
+======================
+
+.. py:module:: dau_timeseries.rolling
+
+.. autoapi-nested-parse::
+
+   Rolling sum and sum of squares over the last ``window`` rows of each key.
+
+   Rows must be sorted by key (and by time within a key). The first
+   ``window - 1`` rows of each key have no full window and are invalid (null in
+   the polars form), as with ``rolling_sum(window).over(key)``. Values are
+   integers; mean and variance come from ``sum`` and ``sum_sq`` with one division
+   on the caller's side. The caller keeps ``sum_sq`` inside int64: the square of
+   a value near ``2**31`` is already ``2**62``.
+
+
+
+Functions
+---------
+
+.. autoapisummary::
+
+   dau_timeseries.rolling.rolling_moments_reference
+   dau_timeseries.rolling.rolling_moments_numpy
+   dau_timeseries.rolling.rolling_moments_polars
+
+
+Module Contents
+---------------
+
+.. py:function:: rolling_moments_reference(key: numpy.ndarray, value: numpy.ndarray, *, window: int) -> dict[str, numpy.ndarray]
+
+   ``sum``, ``sum_sq`` and ``valid`` arrays, one entry per row.
+
+
+.. py:function:: rolling_moments_numpy(key: numpy.ndarray, value: numpy.ndarray, *, window: int) -> dict[str, numpy.ndarray]
+
+   ``sum``, ``sum_sq`` and ``valid`` arrays, one entry per row; invalid rows hold 0.
+
+   Differences of one running sum. Integer overflow in the running sum wraps
+   and cancels in the difference, so a window sum is exact whenever it fits.
+
+
+.. py:function:: rolling_moments_polars(frame: polars.LazyFrame, *, window: int, key: str = 'key', value: str = 'value') -> polars.LazyFrame
+
+   ``frame`` with ``sum`` and ``sum_sq`` columns, null where the window is not full.
+
+
