@@ -2,6 +2,8 @@ import polars as pl
 import pytest
 
 from dau_timeseries import (
+    bar_aggs,
+    bars_numpy,
     threshold_bars_numpy,
     threshold_bars_polars,
     threshold_bars_reference,
@@ -61,3 +63,12 @@ def test_volume_bar_closes_on_the_crossing_row():
     bars = threshold_bars_polars(pl.LazyFrame(rows), threshold=100, weight=pl.col("size")).collect()
     assert bars["count"].to_list() == [2, 1, 1, 1]
     assert bars["bar"].to_list() == [0, 1, 2, 0]
+
+
+def test_extra_sums():
+    rows = sorted_rows(0, 600)
+    bars = bars_numpy(rows["key"], rows["time"] // 60, rows["price"], rows["size"], sums={"value": rows["value"]})
+    expected = (
+        pl.LazyFrame(rows).group_by("key", (pl.col("time") // 60).alias("bar"), maintain_order=True).agg(*bar_aggs(), pl.col("value").sum()).collect()
+    )
+    assert pl.DataFrame(bars).equals(expected)

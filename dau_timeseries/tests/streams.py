@@ -18,10 +18,7 @@ def sorted_rows(seed: int, rows: int, *, keys: int = 7, span: int = 500) -> dict
 
 
 def frame(columns: dict[str, np.ndarray]) -> pl.DataFrame:
-    """A numpy result as a polars frame; a ``valid`` mask turns invalid rows into nulls."""
+    """A numpy result as a polars frame, with nulls where ``valid`` is false."""
     columns = dict(columns)
-    valid = columns.pop("valid", None)
-    out = pl.DataFrame(columns)
-    if valid is not None:
-        out = out.with_columns(pl.when(pl.Series(valid)).then(pl.all()))
-    return out
+    valid = columns.pop("valid")
+    return pl.DataFrame(columns).with_columns(pl.when(pl.Series(valid)).then(pl.all()))
