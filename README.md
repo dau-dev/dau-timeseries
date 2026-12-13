@@ -9,5 +9,32 @@ Time-series cores and software for dau: as-of joins, bars and rolling windows
 
 ## Overview
 
+Host-side building blocks for time-series analytics over integer data, each in three forms that agree exactly:
+a plain reference loop, a whole-array NumPy form, and a polars form.
+
+- `asof_backward_*`: backward as-of match by key, with an optional tolerance. On equal times the last right row wins, as in polars `join_asof`.
+- `time_bars_*` and `threshold_bars_*`: OHLCV bars per key with exact volume, notional (`price * size`), VWAP and count. Threshold bars cover volume bars (weight = size) and dollar bars (weight = `price * size`).
+- `rolling_moments_*`: rolling sum and sum of squares over the last `window` rows of each key.
+
+Inputs are sorted by `(key, time)`. Times are int64 nanoseconds, prices are int64 fixed point at a scale you choose (for example micro-dollars, `1_000_000` per dollar) and sizes are int64 shares.
+
+```python
+import numpy as np
+import polars as pl
+
+from dau_timeseries import time_bars_numpy, time_bars_polars
+
+rows = {
+    "key": np.array([1, 1, 1, 2]),
+    "time": np.array([0, 30, 70, 10]) * 1_000_000_000,
+    "price": np.array([101_000_000, 102_500_000, 100_000_000, 50_000_000]),
+    "size": np.array([100, 200, 300, 50]),
+}
+width = 60 * 1_000_000_000
+bars = time_bars_numpy(rows["key"], rows["time"], rows["price"], rows["size"], width=width)
+assert pl.DataFrame(bars).equals(time_bars_polars(pl.LazyFrame(rows), width=width).collect())
+print(bars["high"], bars["volume"])
+```
+
 > [!NOTE]
 > This library was generated using [copier](https://copier.readthedocs.io/en/stable/) from the [Base Python Project Template repository](https://github.com/python-project-templates/base).
