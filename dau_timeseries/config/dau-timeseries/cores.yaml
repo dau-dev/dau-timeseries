@@ -117,6 +117,15 @@ time-bucket-key:
       timing: met
       wns_ns: 2.231
     - part: xc7a200tfbg484-2
+      clock_ns: 8.0
+      params: {BUCKET_BITS: 16, KEY_WIDTH: int32, PAYLOAD_WORDS: 3}
+      lut: 267
+      ff: 307
+      bram36: 0.0
+      dsp: 0
+      timing: met
+      wns_ns: 2.436
+    - part: xc7a200tfbg484-2
       clock_ns: 10.0
       params: {BUCKET_BITS: 16, KEY_WIDTH: int32, PAYLOAD_WORDS: 0}
       lut: 250
@@ -134,6 +143,15 @@ time-bucket-key:
       dsp: 0
       timing: met
       wns_ns: 4.231
+    - part: xc7a200tfbg484-2
+      clock_ns: 10.0
+      params: {BUCKET_BITS: 16, KEY_WIDTH: int32, PAYLOAD_WORDS: 3}
+      lut: 267
+      ff: 307
+      bram36: 0.0
+      dsp: 0
+      timing: met
+      wns_ns: 4.436
     - part: xc7k325tffg900-2
       clock_ns: 6.66667
       params: {BUCKET_BITS: 16, KEY_WIDTH: int32, PAYLOAD_WORDS: 0}
@@ -153,6 +171,15 @@ time-bucket-key:
       timing: met
       wns_ns: 2.569
     - part: xc7k325tffg900-2
+      clock_ns: 6.66667
+      params: {BUCKET_BITS: 16, KEY_WIDTH: int32, PAYLOAD_WORDS: 3}
+      lut: 267
+      ff: 307
+      bram36: 0.0
+      dsp: 0
+      timing: met
+      wns_ns: 2.732
+    - part: xc7k325tffg900-2
       clock_ns: 8.0
       params: {BUCKET_BITS: 16, KEY_WIDTH: int32, PAYLOAD_WORDS: 0}
       lut: 250
@@ -170,6 +197,15 @@ time-bucket-key:
       dsp: 0
       timing: met
       wns_ns: 3.902
+    - part: xc7k325tffg900-2
+      clock_ns: 8.0
+      params: {BUCKET_BITS: 16, KEY_WIDTH: int32, PAYLOAD_WORDS: 3}
+      lut: 267
+      ff: 307
+      bram36: 0.0
+      dsp: 0
+      timing: met
+      wns_ns: 4.065
   contract_kind: row-stream
   # the row and the quad row, then PAYLOAD_WORDS words after each
   record_words: 3
