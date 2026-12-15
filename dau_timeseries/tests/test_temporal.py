@@ -353,3 +353,32 @@ def test_bucket_then_generic_aggregator_composes_to_time_bars() -> None:
         assert bar.shares == ref.volume  # Σ size
         assert bar.frac == ref.signed_volume  # Σ signed_volume
         assert bar.count == ref.count
+
+
+def test_bars_over_an_empty_stream_are_empty() -> None:
+    assert time_bars([], bar_width=8) == []
+    assert volume_bars([], threshold=10) == []
+
+
+@pytest.mark.parametrize("bars", [volume_bars, dollar_bars, imbalance_bars])
+def test_threshold_bars_reject_a_nonpositive_threshold(bars) -> None:
+    with pytest.raises(ValueError, match="threshold must be positive"):
+        bars([], threshold=0)
+
+
+def test_rolling_rejects_a_nonpositive_window() -> None:
+    with pytest.raises(ValueError, match="window must be positive"):
+        rolling_sum([(0, 1)], window=0)
+
+
+def test_moment_std_is_the_root_of_moment_var() -> None:
+    from dau_timeseries.temporal import moment_std
+
+    moment = rolling_moments([(0, 1), (0, 3), (0, 8)], window=3)[-1]
+    assert moment is not None
+    assert moment_std(moment) == moment_var(moment) ** 0.5
+
+
+def test_generate_market_stream_rejects_empty_counts() -> None:
+    with pytest.raises(ValueError, match="counts must be positive"):
+        generate_market_stream(seed=0, num_symbols=0)
