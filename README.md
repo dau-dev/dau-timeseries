@@ -36,5 +36,30 @@ assert pl.DataFrame(bars).equals(time_bars_polars(pl.LazyFrame(rows), width=widt
 print(bars["high"], bars["volume"])
 ```
 
+## Cores
+
+The package also carries the hardware for these shapes: SystemVerilog cores for [dau-core](https://github.com/dau-dev/dau-core)'s registry, each with an exact integer golden in `dau_timeseries.temporal` and a cocotb bench.
+
+| Core                    | What it computes                                                                           |
+| ----------------------- | ------------------------------------------------------------------------------------------ |
+| `asof-backward`         | Keyed backward as-of join over one merged, `(key, time)`-sorted stream, optional tolerance |
+| `time-bucket-key`       | Rewrites a row's key to `(key, time bucket)` so a grouped aggregator emits time windows    |
+| `rolling-moments`       | Count, sum and sum of squares over the last `WINDOW` values of each key                    |
+| `rolling-extremum`      | Rolling maximum or minimum over the last `WINDOW` values of each key                       |
+| `grid-sampled-variance` | Per key, the sum of squared changes of a value sampled on an evenly spaced time grid       |
+
+Four tiles put them behind polars shapes: `asof-join` (`join_asof`), `time-bars` (`group_by_dynamic`, on `time-bucket-key` and dau-core's `grouped-field-aggregation`), `rolling` (`rolling_sum`, `rolling_mean`, `rolling_var`, `rolling_std`) and `realized-variance`.
+
+They are a hydra config group, `dau-timeseries`, that the package's `hydra.lernaplugins` entry point puts on the search path.
+Being on the search path makes the group available; a design that places one of the cores selects it in its defaults list, and an override selects it by hand:
+
+```python
+from dau_core.config import load_config
+from dau_core.registry import core_group
+
+load_config(["+dau-timeseries=cores"], overwrite=True)
+print(core_group("asof-backward"))  # dau-timeseries
+```
+
 > [!NOTE]
 > This library was generated using [copier](https://copier.readthedocs.io/en/stable/) from the [Base Python Project Template repository](https://github.com/python-project-templates/base).

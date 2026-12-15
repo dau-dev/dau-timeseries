@@ -29,6 +29,9 @@ classifiers = [
 ]
 
 dependencies = [
+    "dau-core>=0.23",
+    # the search-path bridge that honours the hydra.lernaplugins entry point below
+    "lerna>=2.0.4",
     "numpy>=2",
     "polars>=2",
 ]
@@ -38,8 +41,9 @@ develop = [
     "build",
     "bump-my-version",
     "check-dist",
+    "cocotb",
     "codespell",
-    "dau-core",
+    "dau-sim",
     "hatchling",
     "mdformat",
     "mdformat-myst",
@@ -54,6 +58,11 @@ develop = [
 ]
 
 [project.scripts]
+
+# puts the dau-timeseries config group on the hydra search path, where
+# `+dau-timeseries=cores` (or a design's defaults list) selects it
+[project.entry-points."hydra.lernaplugins"]
+dau-timeseries = "pkg:dau_timeseries.config"
 
 [project.urls]
 Repository = "https://github.com/dau-dev/dau-timeseries"
@@ -79,6 +88,10 @@ replace = 'version = "{new_version}"'
 branch = true
 omit = [
     "dau_timeseries/tests/integration/*",
+    # cocotb benches execute inside the Verilator/cocotb subprocess (and not
+    # at all where verilator is absent): pytest-process coverage over them is
+    # structurally meaningless
+    "dau_timeseries/tests/*_tb.py",
 ]
 
 [tool.coverage.report]

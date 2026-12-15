@@ -1,10 +1,9 @@
-"""Agreement with the integer goldens in ``dau_core.temporal``."""
+"""Agreement with the integer goldens in ``dau_timeseries.temporal``."""
 
 import numpy as np
 import pytest
-from dau_core import temporal
 
-from dau_timeseries import asof_backward_numpy, rolling_moments_numpy, threshold_bars_numpy, time_bars_numpy
+from dau_timeseries import asof_backward_numpy, rolling_moments_numpy, temporal, threshold_bars_numpy, time_bars_numpy
 
 
 def _stream(seed: int) -> tuple[temporal.MarketStream, np.ndarray, np.ndarray]:
