@@ -5,13 +5,13 @@ import os
 import cocotb
 from cocotb.clock import Clock
 from cocotb.triggers import ReadOnly, RisingEdge
+from dau_core.config import load_config
 from dau_core.tests.cocotb_benches.rate_probe import assert_sustained_ingest
 
-from dau_timeseries.config import register
 from dau_timeseries.temporal import time_bucket_key_rows
 
 # the rate probe reads the core's declared ingest from the registry
-register()
+load_config(["+dau-timeseries=cores"])
 
 BUCKET_BITS = int(os.environ.get("DAU_BUCKET_BITS", "16"))
 PAYLOAD_WORDS = int(os.environ.get("DAU_PAYLOAD_WORDS", "0"))

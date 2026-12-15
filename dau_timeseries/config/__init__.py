@@ -10,20 +10,6 @@ from __future__ import annotations
 
 from pathlib import Path
 
-__all__ = ("CONFIG_DIR", "register")
+__all__ = ("CONFIG_DIR",)
 
 CONFIG_DIR = Path(__file__).parent
-
-
-def register() -> None:
-    """Compose this package's cores and tiles into dau-core's registry.
-
-    The config directory goes on the search path here too, so this works
-    from a source checkout that never installed the entry point. A group the
-    registry already holds is kept, whoever composed it."""
-    from ccflow import ModelRegistry
-    from dau_core.config import load_config
-
-    if "dau-timeseries" in ModelRegistry.root().models:
-        return
-    load_config(["+dau-timeseries=cores"], config_dir=str(CONFIG_DIR))

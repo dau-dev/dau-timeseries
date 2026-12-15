@@ -1,8 +1,7 @@
 import pytest
-
-from dau_timeseries.config import register
+from dau_core.config import load_config
 
 
 @pytest.fixture(autouse=True, scope="session")
-def _registered() -> None:
-    register()
+def _composed() -> None:
+    load_config(["+dau-timeseries=cores"])

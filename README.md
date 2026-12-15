@@ -61,7 +61,5 @@ load_config(["+dau-timeseries=cores"], overwrite=True)
 print(core_group("asof-backward"))  # dau-timeseries
 ```
 
-`dau_timeseries.config.register()` does the same from a source checkout, putting the config directory on the search path first.
-
 > [!NOTE]
 > This library was generated using [copier](https://copier.readthedocs.io/en/stable/) from the [Base Python Project Template repository](https://github.com/python-project-templates/base).

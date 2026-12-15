@@ -5,13 +5,13 @@ import random
 import cocotb
 from cocotb.clock import Clock
 from cocotb.triggers import ReadOnly, RisingEdge
+from dau_core.config import load_config
 from dau_core.tests.cocotb_benches.rate_probe import assert_sustained_ingest
 
-from dau_timeseries.config import register
 from dau_timeseries.temporal import GridVariance, GridVarianceErrorCode, grid_sampled_variance
 
 # the rate probe reads the core's declared ingest from the registry
-register()
+load_config(["+dau-timeseries=cores"])
 
 BUILD, PROBE = 0, 1
 INT32_MIN, INT32_MAX = -(1 << 31), (1 << 31) - 1

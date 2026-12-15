@@ -11,7 +11,7 @@ from ccflow import ModelRegistry
 from omegaconf import OmegaConf
 
 from dau_timeseries import temporal
-from dau_timeseries.config import CONFIG_DIR, register
+from dau_timeseries.config import CONFIG_DIR
 
 CORES = ("asof-backward", "time-bucket-key", "rolling-moments", "rolling-extremum", "grid-sampled-variance")
 TILES = ("asof-join", "time-bars", "rolling", "realized-variance")
@@ -75,10 +75,11 @@ def test_the_group_is_found_on_a_plain_hydra_searchpath() -> None:
     assert set(CORES) | set(TILES) == set(composed["dau-timeseries"])
 
 
-def test_registering_twice_keeps_one_declaration() -> None:
+def test_composing_twice_keeps_one_declaration() -> None:
+    from dau_core.config import load_config
     from dau_core.registry import loaded_cores
 
-    register()
+    load_config(["+dau-timeseries=cores"])
     assert sum(name in CORES for name in loaded_cores()) == len(CORES)
 
 
