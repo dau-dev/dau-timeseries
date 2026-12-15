@@ -29,6 +29,7 @@ classifiers = [
 ]
 
 dependencies = [
+    "dau-core>=0.22",
     "numpy>=2",
     "polars>=2",
 ]
@@ -38,8 +39,9 @@ develop = [
     "build",
     "bump-my-version",
     "check-dist",
+    "cocotb",
     "codespell",
-    "dau-core",
+    "dau-sim",
     "hatchling",
     "mdformat",
     "mdformat-myst",
@@ -54,6 +56,11 @@ develop = [
 ]
 
 [project.scripts]
+
+# puts the dau-timeseries config group on the hydra search path, where
+# `+dau-timeseries=cores` (or a design's defaults list) selects it
+[project.entry-points."hydra.lernaplugins"]
+dau-timeseries = "pkg:dau_timeseries.config"
 
 [project.urls]
 Repository = "https://github.com/dau-dev/dau-timeseries"
