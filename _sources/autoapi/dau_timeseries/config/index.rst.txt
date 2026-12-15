@@ -1,0 +1,29 @@
+dau_timeseries.config
+=====================
+
+.. py:module:: dau_timeseries.config
+
+.. autoapi-nested-parse::
+
+   dau-timeseries' hydra config: the ``dau-timeseries`` group, whose ``cores``
+   option declares this package's cores and tiles.
+
+   The ``hydra.lernaplugins`` entry point puts this directory on the search path
+   when the package is installed. Being on the search path makes the group
+   available; ``+dau-timeseries=cores`` (or a design's defaults list) selects it.
+
+
+
+Attributes
+----------
+
+.. autoapisummary::
+
+   dau_timeseries.config.CONFIG_DIR
+
+
+Package Contents
+----------------
+
+.. py:data:: CONFIG_DIR
+

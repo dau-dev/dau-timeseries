@@ -1,0 +1,46 @@
+dau_timeseries.tests.test_temporal_agreement
+============================================
+
+.. py:module:: dau_timeseries.tests.test_temporal_agreement
+
+.. autoapi-nested-parse::
+
+   Agreement with the integer goldens in ``dau_timeseries.temporal``.
+
+
+
+Functions
+---------
+
+.. autoapisummary::
+
+   dau_timeseries.tests.test_temporal_agreement._stream
+   dau_timeseries.tests.test_temporal_agreement._bars_as_rows
+   dau_timeseries.tests.test_temporal_agreement._golden_bars_as_rows
+   dau_timeseries.tests.test_temporal_agreement.test_asof_backward
+   dau_timeseries.tests.test_temporal_agreement.test_time_bars
+   dau_timeseries.tests.test_temporal_agreement.test_volume_bars_without_overshoot
+   dau_timeseries.tests.test_temporal_agreement.test_rolling
+
+
+Module Contents
+---------------
+
+.. py:function:: _stream(seed: int) -> tuple[dau_timeseries.temporal.MarketStream, numpy.ndarray, numpy.ndarray]
+
+.. py:function:: _bars_as_rows(bars: dict[str, numpy.ndarray]) -> list[tuple[int, ...]]
+
+.. py:function:: _golden_bars_as_rows(bars: list[dau_timeseries.temporal.TemporalBar]) -> list[tuple[int, ...]]
+
+.. py:function:: test_asof_backward(seed, tolerance)
+
+.. py:function:: test_time_bars(seed, width)
+
+.. py:function:: test_volume_bars_without_overshoot(seed)
+
+   The golden resets the running total when a bar closes and this module does not;
+   with every size dividing the threshold no bar overshoots and the two agree.
+
+
+.. py:function:: test_rolling(seed, window)
+

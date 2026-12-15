@@ -1,0 +1,116 @@
+dau_timeseries.tests.dau_time_bucket_key_tb
+===========================================
+
+.. py:module:: dau_timeseries.tests.dau_time_bucket_key_tb
+
+
+Attributes
+----------
+
+.. autoapisummary::
+
+   dau_timeseries.tests.dau_time_bucket_key_tb.BUCKET_BITS
+   dau_timeseries.tests.dau_time_bucket_key_tb.PAYLOAD_WORDS
+   dau_timeseries.tests.dau_time_bucket_key_tb.BUCKET_SHIFT
+   dau_timeseries.tests.dau_time_bucket_key_tb._ROWS
+
+
+Functions
+---------
+
+.. autoapisummary::
+
+   dau_timeseries.tests.dau_time_bucket_key_tb._with_payload
+   dau_timeseries.tests.dau_time_bucket_key_tb.sustained_ingest_meets_registry_floor
+   dau_timeseries.tests.dau_time_bucket_key_tb.bucket_key_matches_golden
+   dau_timeseries.tests.dau_time_bucket_key_tb.bucket_key_backpressure
+   dau_timeseries.tests.dau_time_bucket_key_tb.bucket_key_batches_reuse_the_core
+   dau_timeseries.tests.dau_time_bucket_key_tb.bucket_key_partition_and_bucket_pack_disjointly
+   dau_timeseries.tests.dau_time_bucket_key_tb.bucket_key_single_row
+   dau_timeseries.tests.dau_time_bucket_key_tb.bucket_key_truncated_row_reports_stream_error
+   dau_timeseries.tests.dau_time_bucket_key_tb.bucket_key_partition_overflow_is_range_error
+   dau_timeseries.tests.dau_time_bucket_key_tb._start
+   dau_timeseries.tests.dau_time_bucket_key_tb._run
+   dau_timeseries.tests.dau_time_bucket_key_tb._decode
+   dau_timeseries.tests.dau_time_bucket_key_tb._send_rows
+   dau_timeseries.tests.dau_time_bucket_key_tb._collect_output
+   dau_timeseries.tests.dau_time_bucket_key_tb._s32
+   dau_timeseries.tests.dau_time_bucket_key_tb._s64
+
+
+Module Contents
+---------------
+
+.. py:data:: BUCKET_BITS
+
+.. py:data:: PAYLOAD_WORDS
+
+.. py:data:: BUCKET_SHIFT
+   :value: 3
+
+
+.. py:function:: _with_payload(rows)
+
+   Each row followed by PAYLOAD_WORDS 64-bit words, some negative.
+
+
+.. py:data:: _ROWS
+
+.. py:function:: sustained_ingest_meets_registry_floor(dut)
+   :async:
+
+
+.. py:function:: bucket_key_matches_golden(dut)
+   :async:
+
+
+.. py:function:: bucket_key_backpressure(dut)
+   :async:
+
+
+.. py:function:: bucket_key_batches_reuse_the_core(dut)
+   :async:
+
+
+.. py:function:: bucket_key_partition_and_bucket_pack_disjointly(dut)
+   :async:
+
+
+.. py:function:: bucket_key_single_row(dut)
+   :async:
+
+
+.. py:function:: bucket_key_truncated_row_reports_stream_error(dut)
+   :async:
+
+
+.. py:function:: bucket_key_partition_overflow_is_range_error(dut)
+   :async:
+
+
+.. py:function:: _start(dut) -> None
+   :async:
+
+
+.. py:function:: _run(dut, rows, *, ready_pattern=(1, ))
+   :async:
+
+
+.. py:function:: _decode(words)
+
+.. py:function:: _send_rows(dut, rows, *, until: int | None = None) -> None
+   :async:
+
+
+   Send the rows' words, or only the first ``until`` of them without the
+   last flag (the core stops reading at an error).
+
+
+.. py:function:: _collect_output(dut, ready_pattern)
+   :async:
+
+
+.. py:function:: _s32(value: int) -> int
+
+.. py:function:: _s64(value: int) -> int
+

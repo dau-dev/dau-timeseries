@@ -1,0 +1,81 @@
+dau_timeseries.tests.test_benches
+=================================
+
+.. py:module:: dau_timeseries.tests.test_benches
+
+.. autoapi-nested-parse::
+
+   Each core's cocotb bench against its golden, on Verilator.
+
+
+
+Attributes
+----------
+
+.. autoapisummary::
+
+   dau_timeseries.tests.test_benches.pytestmark
+   dau_timeseries.tests.test_benches._BENCHES
+   dau_timeseries.tests.test_benches._SV_TB_DIR
+
+
+Functions
+---------
+
+.. autoapisummary::
+
+   dau_timeseries.tests.test_benches._run
+   dau_timeseries.tests.test_benches._core
+   dau_timeseries.tests.test_benches.test_asof_backward
+   dau_timeseries.tests.test_benches.test_time_bucket_key
+   dau_timeseries.tests.test_benches.test_rolling_moments
+   dau_timeseries.tests.test_benches.test_rolling_moments_window_two
+   dau_timeseries.tests.test_benches.test_rolling_extremum
+   dau_timeseries.tests.test_benches.test_rolling_extremum_window_eight
+   dau_timeseries.tests.test_benches.test_grid_sampled_variance
+   dau_timeseries.tests.test_benches.test_bucket_agg_chain
+
+
+Module Contents
+---------------
+
+.. py:data:: pytestmark
+
+.. py:data:: _BENCHES
+   :value: 'dau_timeseries.tests'
+
+
+.. py:data:: _SV_TB_DIR
+
+.. py:function:: _run(tmp_path: pathlib.Path, *, sources: tuple[pathlib.Path, ...], hdl_toplevel: str, test_module: str, parameters=None) -> None
+
+.. py:function:: _core(tmp_path: pathlib.Path, name: str, parameters=None) -> None
+
+.. py:function:: test_asof_backward(tmp_path: pathlib.Path) -> None
+
+.. py:function:: test_time_bucket_key(tmp_path: pathlib.Path, monkeypatch: pytest.MonkeyPatch, payload_words: int) -> None
+
+.. py:function:: test_rolling_moments(tmp_path: pathlib.Path) -> None
+
+.. py:function:: test_rolling_moments_window_two(tmp_path: pathlib.Path, monkeypatch: pytest.MonkeyPatch) -> None
+
+.. py:function:: test_rolling_extremum(tmp_path: pathlib.Path, monkeypatch: pytest.MonkeyPatch, value_width: int, find_max: int) -> None
+
+   Every build of the core against the same golden.
+
+   The point of the parameter sweep is the core's claim: extremum does not
+   depend on the width it is computed in, so ONE implementation serves every
+   signed integer type. If that were wrong, a width would disagree with the
+   golden here rather than on silicon.
+
+
+.. py:function:: test_rolling_extremum_window_eight(tmp_path: pathlib.Path, monkeypatch: pytest.MonkeyPatch) -> None
+
+   A second window depth: the Hillis-Steele network gains a stage, and the
+   per-symbol reset has to keep working across it.
+
+
+.. py:function:: test_grid_sampled_variance(tmp_path: pathlib.Path) -> None
+
+.. py:function:: test_bucket_agg_chain(tmp_path: pathlib.Path) -> None
+

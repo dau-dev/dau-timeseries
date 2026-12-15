@@ -1,0 +1,65 @@
+dau_timeseries.tests.test_registry
+==================================
+
+.. py:module:: dau_timeseries.tests.test_registry
+
+.. autoapi-nested-parse::
+
+   This package's cores and tiles compose into dau-core's registry as the
+   ``dau-timeseries`` group, once.
+
+
+
+Attributes
+----------
+
+.. autoapisummary::
+
+   dau_timeseries.tests.test_registry.CORES
+   dau_timeseries.tests.test_registry.TILES
+
+
+Functions
+---------
+
+.. autoapisummary::
+
+   dau_timeseries.tests.test_registry.test_the_cores_compose_under_this_packages_group
+   dau_timeseries.tests.test_registry.test_the_measured_envelopes_name_the_hdl_they_describe
+   dau_timeseries.tests.test_registry.test_the_tiles_compose_and_name_cores_the_registry_resolves
+   dau_timeseries.tests.test_registry.test_a_second_declaration_of_a_core_is_refused
+   dau_timeseries.tests.test_registry.test_the_group_is_found_on_a_plain_hydra_searchpath
+   dau_timeseries.tests.test_registry.test_composing_twice_keeps_one_declaration
+   dau_timeseries.tests.test_registry.test_the_copied_header_is_dau_cores
+
+
+Module Contents
+---------------
+
+.. py:data:: CORES
+   :value: ('asof-backward', 'time-bucket-key', 'rolling-moments', 'rolling-extremum', 'grid-sampled-variance')
+
+
+.. py:data:: TILES
+   :value: ('asof-join', 'time-bars', 'rolling', 'realized-variance')
+
+
+.. py:function:: test_the_cores_compose_under_this_packages_group() -> None
+
+.. py:function:: test_the_measured_envelopes_name_the_hdl_they_describe() -> None
+
+.. py:function:: test_the_tiles_compose_and_name_cores_the_registry_resolves() -> None
+
+.. py:function:: test_a_second_declaration_of_a_core_is_refused() -> None
+
+.. py:function:: test_the_group_is_found_on_a_plain_hydra_searchpath() -> None
+
+.. py:function:: test_composing_twice_keeps_one_declaration() -> None
+
+.. py:function:: test_the_copied_header_is_dau_cores() -> None
+
+   time-bucket-key and rolling-moments include dau-core's types.svh, which
+   an include resolves only beside the includer, so this package carries a
+   copy. The copy must stay byte-identical to the installed dau-core's.
+
+

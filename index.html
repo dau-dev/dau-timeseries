@@ -107,8 +107,23 @@
     </a>
   </li>
   <li class="fd-tree-item">
+    <a class="fd-link" href="autoapi/dau_timeseries/config/index.html">
+      <span class="fd-link-text">dau_timeseries.config</span>
+    </a>
+  </li>
+  <li class="fd-tree-item">
+    <a class="fd-link" href="autoapi/dau_timeseries/hdl/index.html">
+      <span class="fd-link-text">dau_timeseries.hdl</span>
+    </a>
+  </li>
+  <li class="fd-tree-item">
     <a class="fd-link" href="autoapi/dau_timeseries/rolling/index.html">
       <span class="fd-link-text">dau_timeseries.rolling</span>
+    </a>
+  </li>
+  <li class="fd-tree-item">
+    <a class="fd-link" href="autoapi/dau_timeseries/temporal/index.html">
+      <span class="fd-link-text">dau_timeseries.temporal</span>
     </a>
   </li>
   <li class="fd-tree-item">
@@ -121,6 +136,41 @@
       </summary>
       
 <ul class="fd-tree">
+  <li class="fd-tree-item">
+    <a class="fd-link" href="autoapi/dau_timeseries/tests/conftest/index.html">
+      <span class="fd-link-text">dau_timeseries.tests.conftest</span>
+    </a>
+  </li>
+  <li class="fd-tree-item">
+    <a class="fd-link" href="autoapi/dau_timeseries/tests/dau_asof_backward_tb/index.html">
+      <span class="fd-link-text">dau_timeseries.tests.dau_asof_backward_tb</span>
+    </a>
+  </li>
+  <li class="fd-tree-item">
+    <a class="fd-link" href="autoapi/dau_timeseries/tests/dau_bucket_agg_chain_tb/index.html">
+      <span class="fd-link-text">dau_timeseries.tests.dau_bucket_agg_chain_tb</span>
+    </a>
+  </li>
+  <li class="fd-tree-item">
+    <a class="fd-link" href="autoapi/dau_timeseries/tests/dau_grid_sampled_variance_tb/index.html">
+      <span class="fd-link-text">dau_timeseries.tests.dau_grid_sampled_variance_tb</span>
+    </a>
+  </li>
+  <li class="fd-tree-item">
+    <a class="fd-link" href="autoapi/dau_timeseries/tests/dau_rolling_extremum_tb/index.html">
+      <span class="fd-link-text">dau_timeseries.tests.dau_rolling_extremum_tb</span>
+    </a>
+  </li>
+  <li class="fd-tree-item">
+    <a class="fd-link" href="autoapi/dau_timeseries/tests/dau_rolling_moments_tb/index.html">
+      <span class="fd-link-text">dau_timeseries.tests.dau_rolling_moments_tb</span>
+    </a>
+  </li>
+  <li class="fd-tree-item">
+    <a class="fd-link" href="autoapi/dau_timeseries/tests/dau_time_bucket_key_tb/index.html">
+      <span class="fd-link-text">dau_timeseries.tests.dau_time_bucket_key_tb</span>
+    </a>
+  </li>
   <li class="fd-tree-item">
     <a class="fd-link" href="autoapi/dau_timeseries/tests/streams/index.html">
       <span class="fd-link-text">dau_timeseries.tests.streams</span>
@@ -142,13 +192,28 @@
     </a>
   </li>
   <li class="fd-tree-item">
-    <a class="fd-link" href="autoapi/dau_timeseries/tests/test_dau_core/index.html">
-      <span class="fd-link-text">dau_timeseries.tests.test_dau_core</span>
+    <a class="fd-link" href="autoapi/dau_timeseries/tests/test_benches/index.html">
+      <span class="fd-link-text">dau_timeseries.tests.test_benches</span>
+    </a>
+  </li>
+  <li class="fd-tree-item">
+    <a class="fd-link" href="autoapi/dau_timeseries/tests/test_registry/index.html">
+      <span class="fd-link-text">dau_timeseries.tests.test_registry</span>
     </a>
   </li>
   <li class="fd-tree-item">
     <a class="fd-link" href="autoapi/dau_timeseries/tests/test_rolling/index.html">
       <span class="fd-link-text">dau_timeseries.tests.test_rolling</span>
+    </a>
+  </li>
+  <li class="fd-tree-item">
+    <a class="fd-link" href="autoapi/dau_timeseries/tests/test_temporal/index.html">
+      <span class="fd-link-text">dau_timeseries.tests.test_temporal</span>
+    </a>
+  </li>
+  <li class="fd-tree-item">
+    <a class="fd-link" href="autoapi/dau_timeseries/tests/test_temporal_agreement/index.html">
+      <span class="fd-link-text">dau_timeseries.tests.test_temporal_agreement</span>
     </a>
   </li>
 </ul>
@@ -183,6 +248,9 @@
     <div id="fd-toc-mobile" hidden><ul class="fd-toc-list">
   <li class="fd-toc-item" data-depth="1">
     <a href="#overview">Overview</a>
+  </li>
+  <li class="fd-toc-item" data-depth="1">
+    <a href="#cores">Cores</a>
   </li>
 </ul>
 </div>
@@ -227,6 +295,44 @@ a plain reference loop, a whole-array NumPy form, and a polars form.</p>
 <span class="nb">print</span><span class="p">(</span><span class="n">bars</span><span class="p">[</span><span class="s2">"high"</span><span class="p">],</span> <span class="n">bars</span><span class="p">[</span><span class="s2">"volume"</span><span class="p">])</span>
 </pre></div>
 </div>
+</section>
+<section id="cores">
+<h2>Cores<a class="headerlink" href="#cores" title="Link to this heading">¶</a></h2>
+<p>The package also carries the hardware for these shapes: SystemVerilog cores for <a class="reference external" href="https://github.com/dau-dev/dau-core">dau-core</a>’s registry, each with an exact integer golden in <code class="docutils literal notranslate"><span class="pre">dau_timeseries.temporal</span></code> and a cocotb bench.</p>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Core</p></th>
+<th class="head"><p>What it computes</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">asof-backward</span></code></p></td>
+<td><p>Keyed backward as-of join over one merged, <code class="docutils literal notranslate"><span class="pre">(key,</span> <span class="pre">time)</span></code>-sorted stream, optional tolerance</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">time-bucket-key</span></code></p></td>
+<td><p>Rewrites a row’s key to <code class="docutils literal notranslate"><span class="pre">(key,</span> <span class="pre">time</span> <span class="pre">bucket)</span></code> so a grouped aggregator emits time windows</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">rolling-moments</span></code></p></td>
+<td><p>Count, sum and sum of squares over the last <code class="docutils literal notranslate"><span class="pre">WINDOW</span></code> values of each key</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">rolling-extremum</span></code></p></td>
+<td><p>Rolling maximum or minimum over the last <code class="docutils literal notranslate"><span class="pre">WINDOW</span></code> values of each key</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">grid-sampled-variance</span></code></p></td>
+<td><p>Per key, the sum of squared changes of a value sampled on an evenly spaced time grid</p></td>
+</tr>
+</tbody>
+</table>
+<p>Four tiles put them behind polars shapes: <code class="docutils literal notranslate"><span class="pre">asof-join</span></code> (<code class="docutils literal notranslate"><span class="pre">join_asof</span></code>), <code class="docutils literal notranslate"><span class="pre">time-bars</span></code> (<code class="docutils literal notranslate"><span class="pre">group_by_dynamic</span></code>, on <code class="docutils literal notranslate"><span class="pre">time-bucket-key</span></code> and dau-core’s <code class="docutils literal notranslate"><span class="pre">grouped-field-aggregation</span></code>), <code class="docutils literal notranslate"><span class="pre">rolling</span></code> (<code class="docutils literal notranslate"><span class="pre">rolling_sum</span></code>, <code class="docutils literal notranslate"><span class="pre">rolling_mean</span></code>, <code class="docutils literal notranslate"><span class="pre">rolling_var</span></code>, <code class="docutils literal notranslate"><span class="pre">rolling_std</span></code>) and <code class="docutils literal notranslate"><span class="pre">realized-variance</span></code>.</p>
+<p>They are a hydra config group, <code class="docutils literal notranslate"><span class="pre">dau-timeseries</span></code>, that the package’s <code class="docutils literal notranslate"><span class="pre">hydra.lernaplugins</span></code> entry point puts on the search path.
+Being on the search path makes the group available; a design that places one of the cores selects it in its defaults list, and an override selects it by hand:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">dau_core.config</span><span class="w"> </span><span class="kn">import</span> <span class="n">load_config</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">dau_core.registry</span><span class="w"> </span><span class="kn">import</span> <span class="n">core_group</span>
+
+<span class="n">load_config</span><span class="p">([</span><span class="s2">"+dau-timeseries=cores"</span><span class="p">],</span> <span class="n">overwrite</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">core_group</span><span class="p">(</span><span class="s2">"asof-backward"</span><span class="p">))</span>  <span class="c1"># dau-timeseries</span>
+</pre></div>
+</div>
 <div class="admonition note">
 <p class="admonition-title">Note</p>
 <p>This library was generated using <a class="reference external" href="https://copier.readthedocs.io/en/stable/">copier</a> from the <a class="reference external" href="https://github.com/python-project-templates/base">Base Python Project Template repository</a>.</p>
@@ -262,6 +368,9 @@ a plain reference loop, a whole-array NumPy form, and a polars form.</p>
     </svg><ul class="fd-toc-list">
   <li class="fd-toc-item" data-depth="1">
     <a href="#overview">Overview</a>
+  </li>
+  <li class="fd-toc-item" data-depth="1">
+    <a href="#cores">Cores</a>
   </li>
 </ul>
 

@@ -12,7 +12,10 @@ Submodules
 
    /autoapi/dau_timeseries/asof/index
    /autoapi/dau_timeseries/bars/index
+   /autoapi/dau_timeseries/config/index
+   /autoapi/dau_timeseries/hdl/index
    /autoapi/dau_timeseries/rolling/index
+   /autoapi/dau_timeseries/temporal/index
    /autoapi/dau_timeseries/tests/index
 
 

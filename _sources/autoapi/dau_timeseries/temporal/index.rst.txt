@@ -1,0 +1,469 @@
+dau_timeseries.temporal
+=======================
+
+.. py:module:: dau_timeseries.temporal
+
+.. autoapi-nested-parse::
+
+   Integer goldens for the time-series cores.
+
+   The CPU reference the as-of, time-bucket, rolling and grid-variance cores
+   byte-compare against, and the semantics the NumPy and polars forms in this
+   package agree with:
+
+       quotes ─┐
+               ├─> backward as-of ─> time/vol/$ bars ─> rolling features
+       trades ─┘
+
+   Everything here operates on the **encoded integer domain** the hardware sees:
+   keys are int32 dictionary codes, timestamps are int64, prices and sizes are
+   int64 fixed point (the host quantizes at a chosen scale before staging). The
+   models are therefore scale-agnostic integer arithmetic: a caller that
+   quantizes price and size at scales ``Sp`` and ``Ss`` gets dollar volume in
+   ``Sp*Ss`` units and must express dollar-bar thresholds in the same units.
+   Division is **deferred**: bars and rolling windows emit exact integer
+   accumulators (sum / sum-of-squares / count) and the host divides once, so
+   every value on the wire is exact.
+
+   State is **bounded and per-key**: the as-of core holds one current quote per
+   key partition; a bar holds one open bar; a rolling core holds one window.
+   Both streams are ordered by ``(key, time)``; the host sorts them.
+
+
+
+Attributes
+----------
+
+.. autoapisummary::
+
+   dau_timeseries.temporal.QuoteRow
+   dau_timeseries.temporal.TradeRow
+   dau_timeseries.temporal.MarketRow
+
+
+Classes
+-------
+
+.. autoapisummary::
+
+   dau_timeseries.temporal.TemporalBar
+   dau_timeseries.temporal.RollingMoment
+   dau_timeseries.temporal.GridVarianceErrorCode
+   dau_timeseries.temporal.GridVariance
+   dau_timeseries.temporal.MarketStream
+
+
+Functions
+---------
+
+.. autoapisummary::
+
+   dau_timeseries.temporal.asof_backward
+   dau_timeseries.temporal.matched_rows
+   dau_timeseries.temporal.keyed_asof_join_rows
+   dau_timeseries.temporal.midpoint
+   dau_timeseries.temporal.trade_sign
+   dau_timeseries.temporal.signed_volume
+   dau_timeseries.temporal.vwap_numerator
+   dau_timeseries.temporal._open_bar
+   dau_timeseries.temporal.time_bars
+   dau_timeseries.temporal.time_bucket_key_rows
+   dau_timeseries.temporal._accumulator_bars
+   dau_timeseries.temporal.volume_bars
+   dau_timeseries.temporal.dollar_bars
+   dau_timeseries.temporal.imbalance_bars
+   dau_timeseries.temporal._rolling
+   dau_timeseries.temporal.rolling_sum
+   dau_timeseries.temporal.rolling_min
+   dau_timeseries.temporal.rolling_max
+   dau_timeseries.temporal.rolling_moments
+   dau_timeseries.temporal.moment_mean
+   dau_timeseries.temporal.moment_var
+   dau_timeseries.temporal.moment_std
+   dau_timeseries.temporal.grid_sampled_variance
+   dau_timeseries.temporal.ewma
+   dau_timeseries.temporal.deltas
+   dau_timeseries.temporal.gaps
+   dau_timeseries.temporal.generate_market_stream
+
+
+Module Contents
+---------------
+
+.. py:data:: QuoteRow
+
+.. py:data:: TradeRow
+
+.. py:data:: MarketRow
+
+.. py:function:: asof_backward(trades: collections.abc.Iterable[TradeRow], quotes: collections.abc.Iterable[QuoteRow], *, tolerance: int | None = None) -> list[MarketRow | None]
+
+   Backward as-of join: each trade attached to the most recent quote for
+   the same symbol whose ``quote_time <= trade_time`` (and, when ``tolerance``
+   is set, ``trade_time - quote_time <= tolerance``). Emits one entry per input
+   trade, in input order — a matched ``(symbol_id, time, price, size, bid,
+   ask)`` market row, or ``None`` when no quote qualifies (the miss is a typed
+   residue; :func:`matched_rows` drops them).
+
+   Matches ``polars.DataFrame.join_asof(strategy="backward", by="symbol",
+   tolerance=...)``: on equal timestamps the *last* qualifying quote wins.
+   Both streams must be pre-sorted by ``(symbol_id, time)``. The core holds one
+   current quote per symbol partition and advances it monotonically — bounded
+   state, one pass.
+
+
+.. py:function:: matched_rows(aligned: collections.abc.Iterable[MarketRow | None]) -> list[MarketRow]
+
+   Drop the as-of misses — the aligned market rows the downstream fused
+   stages consume.
+
+
+.. py:function:: keyed_asof_join_rows(records: collections.abc.Iterable[tuple[int, int, int, int, int]], *, tolerance: int | None = None) -> list[tuple[int, int, int, int, int, int]]
+
+   Golden semantics for the generic keyed backward as-of join core: one
+   host-merged, ``(key, time)``-sorted stream of BUILD and PROBE records
+   (build-before-probe at equal key/time). Each record is
+   ``(rec_type, key, time, a, b)`` — ``rec_type`` bit0: 0 = build, 1 = probe;
+   ``a``/``b`` are two opaque INT32 payload fields. Because the stream is
+   key-grouped, exactly one build is live at a time: a build updates the held
+   ``(time, a, b)`` for its key (reset on key change), and a probe attaches the
+   most recent build with ``build_time <= probe_time`` (within ``tolerance`` on
+   the time axis, ``None`` = unbounded), emitting the joined row
+   ``(key, time, probe_a, probe_b, build_a, build_b)``. A probe with no live
+   build (or one older than tolerance) drops — the core emits matched joins
+   only. Workload-agnostic: the temporal-finance backward as-of (quote = build
+   ``{bid, ask}``, trade = probe ``{price, size}``) is exactly this join, and
+   :func:`asof_backward` on sorted inputs agrees with it.
+
+
+.. py:function:: midpoint(bid: int, ask: int) -> int
+
+   ``(bid + ask) // 2`` (floor). The quote midpoint in the price scale.
+
+
+.. py:function:: trade_sign(price: int, bid: int, ask: int) -> int
+
+   The stateless quote-rule trade sign: ``+1`` above the midpoint, ``-1``
+   below, ``0`` at it. The midpoint is floored; :func:`midrange_sign` is the
+   exact comparison.
+
+
+.. py:function:: signed_volume(price: int, size: int, bid: int, ask: int) -> int
+
+   ``trade_sign * size`` — size credited to the initiating side.
+
+
+.. py:function:: vwap_numerator(price: int, size: int) -> int
+
+   ``price * size``: VWAP = ``sum(price*size) / sum(size)``, accumulated
+   over a bar and divided once by the host.
+
+
+.. py:class:: TemporalBar
+
+   One closed bar over aligned market rows. OHLC on price, plus exact
+   integer accumulators (volume, dollar/vwap-numerator, signed volume, count)
+   so VWAP and averages divide once on the host — ``int64`` on the wire (see
+   :data:`INT64_MAX`). ``open_time``/``close_time`` carry the ordering keys for
+   associative cross-batch merge.
+
+
+   .. py:attribute:: symbol_id
+      :type:  int
+
+
+   .. py:attribute:: open
+      :type:  int
+
+
+   .. py:attribute:: high
+      :type:  int
+
+
+   .. py:attribute:: low
+      :type:  int
+
+
+   .. py:attribute:: close
+      :type:  int
+
+
+   .. py:attribute:: volume
+      :type:  int
+
+
+   .. py:attribute:: dollar
+      :type:  int
+
+
+   .. py:attribute:: signed_volume
+      :type:  int
+
+
+   .. py:attribute:: count
+      :type:  int
+
+
+   .. py:attribute:: open_time
+      :type:  int
+
+
+   .. py:attribute:: close_time
+      :type:  int
+
+
+   .. py:method:: _extend(time: int, price: int, size: int, signed: int) -> TemporalBar
+
+
+.. py:function:: _open_bar(symbol_id: int, time: int, price: int, size: int, signed: int) -> TemporalBar
+
+.. py:function:: time_bars(rows: collections.abc.Iterable[MarketRow], *, bar_width: int) -> list[TemporalBar]
+
+   Fixed-width time bars: trades bucket by ``time // bar_width``; a bar spans
+   one ``(symbol_id, bucket)`` and closes when the bucket or symbol changes.
+   Rows must be pre-sorted by ``(symbol_id, time)``. Matches
+   ``group_by_dynamic(every=bar_width, closed="left")`` per symbol.
+
+
+.. py:function:: time_bucket_key_rows(rows: collections.abc.Iterable[tuple[int, ...]], *, bucket_shift: int, bucket_bits: int) -> list[tuple[int, ...]]
+
+   Golden semantics for the generic time-bucket key core: rewrite each row's
+   partition key into a composite ``(partition, time-bucket)`` group key so a
+   downstream key-grouped aggregator produces fixed-width time-windowed groups
+   per partition. Window = ``2**bucket_shift``; key =
+   ``(partition[:PART_BITS] << bucket_bits) | (time >> bucket_shift)[:bucket_bits]``
+   with ``PART_BITS = 32 - bucket_bits``. Input rows are
+   ``(partition, payload_hi, time, payload2, payload3, *payload)``; output the
+   aggregator's quad rows ``(key, payload_hi, payload2, payload3, *payload)``,
+   the trailing 64-bit payload words passed through. Workload-agnostic — any
+   time-windowed aggregation composes it before the generic aggregator.
+
+
+.. py:function:: _accumulator_bars(rows: collections.abc.Iterable[MarketRow], *, threshold: int, metric: str) -> list[TemporalBar]
+
+   Threshold-clock bars: accumulate ``metric`` per symbol and close the bar
+   on the trade that reaches ``threshold`` (the crossing trade is included —
+   the López de Prado convention). A symbol change closes the open bar. Emits a
+   trailing partial bar at end-of-stream.
+
+
+.. py:function:: volume_bars(rows: collections.abc.Iterable[MarketRow], *, threshold: int) -> list[TemporalBar]
+
+   Volume bars: close when cumulative traded size reaches ``threshold``.
+
+
+.. py:function:: dollar_bars(rows: collections.abc.Iterable[MarketRow], *, threshold: int) -> list[TemporalBar]
+
+   Dollar bars: close when cumulative notional (``sum price*size``) reaches
+   ``threshold`` (same units as :func:`vwap_numerator`).
+
+
+.. py:function:: imbalance_bars(rows: collections.abc.Iterable[MarketRow], *, threshold: int) -> list[TemporalBar]
+
+   Imbalance bars: close when ``|cumulative signed volume|`` reaches
+   ``threshold`` — a bar per unit of net directional flow.
+
+
+.. py:function:: _rolling[T](values: collections.abc.Iterable[tuple[int, int]], *, window: int, reduce: collections.abc.Callable[[list[int]], T]) -> list[T | None]
+
+.. py:function:: rolling_sum(values: collections.abc.Iterable[tuple[int, int]], *, window: int) -> list[int | None]
+
+   Per-symbol rolling sum of the last ``window`` values (exact int).
+
+
+.. py:function:: rolling_min(values: collections.abc.Iterable[tuple[int, int]], *, window: int) -> list[int | None]
+
+   Per-symbol rolling minimum of the last ``window`` values.
+
+
+.. py:function:: rolling_max(values: collections.abc.Iterable[tuple[int, int]], *, window: int) -> list[int | None]
+
+   Per-symbol rolling maximum of the last ``window`` values.
+
+
+.. py:class:: RollingMoment
+
+   The exact integer accumulators of one full rolling window — mean and
+   variance divide once on the host (:func:`moment_mean`, :func:`moment_var`).
+
+
+   .. py:attribute:: count
+      :type:  int
+
+
+   .. py:attribute:: total
+      :type:  int
+
+
+   .. py:attribute:: total_sq
+      :type:  int
+
+
+.. py:function:: rolling_moments(values: collections.abc.Iterable[tuple[int, int]], *, window: int) -> list[RollingMoment | None]
+
+   Per-symbol rolling ``(count, sum, sum_of_squares)`` over the last
+   ``window`` values — the deferred-division form of rolling mean/variance.
+
+   REFUSES a window whose sum of squares leaves a signed 64-bit accumulator.
+   That is the core's arithmetic precondition, and it binds inside the int32
+   domain: ``(2**31-1)**2`` is already ``2**61``, so a full-range int32 column
+   overflows ``sum_sq`` from window 3. The core cannot check it — it sees one
+   row at a time and has no bound to compare against — and it wraps silently
+   into a wrong variance rather than erroring. Python integers do not wrap, so
+   a golden that computed the exact value would DISAGREE with the hardware
+   over exactly the inputs the contract excludes, and the bench comparing the
+   two would be the only thing that ever noticed. Raising instead keeps the
+   reference and the datapath from ever quietly parting company: inside the
+   precondition they are equal, and outside it neither claims an answer.
+
+   The proof properly lives further upstream — dau-polars refuses to route a
+   rolling scan whose value column declares no ``magnitude_bits`` — so this is
+   a backstop for a direct caller, not the primary check.
+
+
+.. py:function:: moment_mean(moment: RollingMoment) -> float
+
+   Mean from a rolling moment.
+
+
+.. py:function:: moment_var(moment: RollingMoment, *, ddof: int = 1) -> float
+
+   Variance from a rolling moment (``ddof=1`` sample variance, matching
+   ``polars.rolling_var``). Raises on an under-determined window.
+
+   The numerator ``count*sum_sq - sum*sum`` is formed in **exact integers**
+   before the single float divide — dividing ``sum*sum`` first (float) would
+   cancel the variance away at fixed-point magnitudes (e.g. three consecutive
+   values near ``1e9``).
+
+
+.. py:function:: moment_std(moment: RollingMoment, *, ddof: int = 1) -> float
+
+   Sample standard deviation from a rolling moment.
+
+   The root of :func:`moment_var`, and deliberately defined in terms of it
+   rather than independently: polars' ``rolling_std`` is the root of its
+   ``rolling_var``, so any other formulation would disagree with the
+   reference in the last place for no benefit.
+
+   On device this is where the divide and sqrt cores land -- variance
+   divides before it roots -- which is why the numerator stays exact
+   integers right up to the single divide.
+
+
+.. py:class:: GridVarianceErrorCode
+
+   Bases: :py:obj:`enum.IntEnum`
+
+
+   Status codes for the grid-sampled-variance core; the values are its
+   ``status_error_code`` wire encoding.
+
+   Initialize self.  See help(type(self)) for accurate signature.
+
+
+   .. py:attribute:: OK
+      :value: 0
+
+
+
+   .. py:attribute:: STREAM
+      :value: 2
+
+
+
+   .. py:attribute:: RANGE
+      :value: 3
+
+
+
+.. py:class:: GridVariance
+
+   One key's realized variance on the grid: the sum of squared steps
+   between consecutive defined grid points and the number of such steps
+   (unchanged steps included, so the host divides by ``count``).
+
+
+   .. py:attribute:: key
+      :type:  int
+
+
+   .. py:attribute:: total
+      :type:  int
+
+
+   .. py:attribute:: count
+      :type:  int
+
+
+.. py:function:: grid_sampled_variance(records: collections.abc.Iterable[tuple[int, int, int, int, int]], *, shift: int, last: int) -> tuple[list[GridVariance], GridVarianceErrorCode]
+
+   Golden semantics for the grid-sampled-variance core: realized variance
+   of each key's BUILD records sampled on a fixed time grid.
+
+   ``records`` are ``(rec_type, key, time, a, b)`` in the as-of core's
+   format (``rec_type`` bit0: 0 = build, 1 = probe), sorted by
+   ``(key, time)``. Probes are skipped; a build's value is ``a + b``. The
+   grid is ``g_i = i << shift`` for ``i`` in ``[0, last]``; point ``i``
+   takes the value of the key's last build with ``time <= g_i`` (undefined
+   before the first build), so a build exactly on a grid point counts for
+   it, empty cells carry the previous value, the last build carries to
+   ``g_last``, and builds after ``g_last`` move nothing.
+
+   One record per run of equal keys (any record type opens it, so a
+   reappearing key is a second record, as in the as-of core): ``total`` is
+   the sum of ``(v_i - v_{i-1})**2`` over consecutive grid points that are
+   both defined, ``count`` the number of such pairs. A ``total`` past INT64
+   is ``RANGE`` and returns no records: an error close-out invalidates the
+   batch. For quotes ``{bid, ask}`` the value is twice the midpoint, so the
+   host scales ``total`` by 1/4.
+
+
+.. py:function:: ewma(values: collections.abc.Iterable[tuple[int, int]], *, alpha: float) -> list[float]
+
+   Per-symbol exponentially weighted moving average, non-adjusted recursion
+   (``e[0] = x[0]``; ``e[i] = alpha*x[i] + (1-alpha)*e[i-1]``) — matches
+   ``pl.col(x).ewm_mean(alpha=alpha, adjust=False).over("symbol")``. Float: the
+   reference real-valued semantics the fixed-point core approximates under its
+   declared error budget.
+
+
+.. py:function:: deltas(values: collections.abc.Iterable[tuple[int, int]]) -> list[int | None]
+
+   Per-symbol first difference (``value[i] - value[i-1]``; ``None`` for the
+   first row of each symbol) — matches ``pl.col(x).diff().over("symbol")``.
+
+
+.. py:function:: gaps(times: collections.abc.Iterable[tuple[int, int]], *, max_gap: int) -> list[bool]
+
+   Per-symbol gap flags: ``True`` where ``time[i] - time[i-1] > max_gap``
+   (the first row of each symbol is never a gap).
+
+
+.. py:class:: MarketStream
+
+   A deterministic (seeded) quote/trade fixture in the encoded domain, both
+   streams sorted by ``(symbol_id, time)``.
+
+
+   .. py:attribute:: quotes
+      :type:  tuple[QuoteRow, ...]
+
+
+   .. py:attribute:: trades
+      :type:  tuple[TradeRow, ...]
+
+
+.. py:function:: generate_market_stream(*, seed: int, num_symbols: int = 4, quotes_per_symbol: int = 24, trades_per_symbol: int = 40, price_scale: int = 1000000) -> MarketStream
+
+   Generate a deterministic quote/trade fixture: per symbol, a random-walk
+   two-sided quote (micro-dollar prices) and interleaved trades in integer
+   share sizes priced near the prevailing midpoint — so dollar-volume
+   accumulators stay comfortably in int64. Same ``seed`` ⇒ byte-identical
+   output (replay determinism). Uses only the stdlib ``random``.
+
+   **Both paths are exercised by construction**: one trade per symbol is placed
+   just before that symbol's first quote, so :func:`asof_backward` always
+   produces at least one miss as well as matches.
+
+

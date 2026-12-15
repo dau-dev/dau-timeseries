@@ -1,0 +1,6 @@
+dau_timeseries.hdl
+==================
+
+.. py:module:: dau_timeseries.hdl
+
+

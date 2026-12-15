@@ -1,0 +1,142 @@
+dau_timeseries.tests.test_temporal
+==================================
+
+.. py:module:: dau_timeseries.tests.test_temporal
+
+
+Functions
+---------
+
+.. autoapisummary::
+
+   dau_timeseries.tests.test_temporal.test_asof_backward_matches_most_recent_quote_including_equal_time
+   dau_timeseries.tests.test_temporal.test_asof_backward_equal_time_ties_take_the_last_quote
+   dau_timeseries.tests.test_temporal.test_asof_backward_tolerance_makes_a_stale_quote_a_miss
+   dau_timeseries.tests.test_temporal.test_asof_backward_keeps_symbols_independent
+   dau_timeseries.tests.test_temporal.test_matched_rows_drops_the_misses
+   dau_timeseries.tests.test_temporal.test_bar_primitives
+   dau_timeseries.tests.test_temporal.test_time_bars_bucket_by_floor_and_close_on_bucket_or_symbol_change
+   dau_timeseries.tests.test_temporal.test_time_bars_rejects_nonpositive_width
+   dau_timeseries.tests.test_temporal.test_volume_bars_close_on_the_crossing_trade_and_emit_the_partial
+   dau_timeseries.tests.test_temporal.test_dollar_bars_close_on_cumulative_notional
+   dau_timeseries.tests.test_temporal.test_imbalance_bars_close_on_absolute_net_signed_flow
+   dau_timeseries.tests.test_temporal.test_bar_volume_and_dollar_accumulators_are_exact
+   dau_timeseries.tests.test_temporal.test_rolling_sum_min_max_warm_up_to_none_then_full_window
+   dau_timeseries.tests.test_temporal.test_rolling_resets_per_symbol
+   dau_timeseries.tests.test_temporal.test_rolling_moments_and_derived_mean_variance
+   dau_timeseries.tests.test_temporal.test_moment_var_is_exact_at_fixed_point_magnitudes
+   dau_timeseries.tests.test_temporal.test_rolling_moments_refuses_a_window_that_overflows_the_cores_sum_of_squares
+   dau_timeseries.tests.test_temporal.test_grid_sampled_variance_samples_the_last_build_at_or_before_each_point
+   dau_timeseries.tests.test_temporal.test_grid_sampled_variance_counts_pairs_from_the_first_defined_point
+   dau_timeseries.tests.test_temporal.test_grid_sampled_variance_restarts_on_a_reappearing_key
+   dau_timeseries.tests.test_temporal.test_grid_sampled_variance_refuses_a_total_past_int64
+   dau_timeseries.tests.test_temporal.test_grid_sampled_variance_rejects_config_the_core_cannot_hold
+   dau_timeseries.tests.test_temporal.test_moment_var_rejects_underdetermined_window
+   dau_timeseries.tests.test_temporal.test_ewma_non_adjusted_recursion_per_symbol
+   dau_timeseries.tests.test_temporal.test_ewma_rejects_out_of_range_alpha
+   dau_timeseries.tests.test_temporal.test_deltas_first_difference_per_symbol
+   dau_timeseries.tests.test_temporal.test_gaps_flag_time_jumps_over_the_threshold
+   dau_timeseries.tests.test_temporal.test_generate_market_stream_is_replay_deterministic
+   dau_timeseries.tests.test_temporal.test_generated_streams_are_sorted_and_guarantee_both_paths
+   dau_timeseries.tests.test_temporal.test_generated_stream_feeds_the_full_fused_pipeline
+   dau_timeseries.tests.test_temporal.test_time_bucket_key_passes_trailing_words_through
+   dau_timeseries.tests.test_temporal.test_quote_trade_asof_is_the_generic_keyed_asof_join
+   dau_timeseries.tests.test_temporal.test_keyed_asof_join_holds_one_build_per_key
+   dau_timeseries.tests.test_temporal.test_bucket_then_generic_aggregator_composes_to_time_bars
+   dau_timeseries.tests.test_temporal.test_bars_over_an_empty_stream_are_empty
+   dau_timeseries.tests.test_temporal.test_threshold_bars_reject_a_nonpositive_threshold
+   dau_timeseries.tests.test_temporal.test_rolling_rejects_a_nonpositive_window
+   dau_timeseries.tests.test_temporal.test_moment_std_is_the_root_of_moment_var
+   dau_timeseries.tests.test_temporal.test_generate_market_stream_rejects_empty_counts
+
+
+Module Contents
+---------------
+
+.. py:function:: test_asof_backward_matches_most_recent_quote_including_equal_time() -> None
+
+.. py:function:: test_asof_backward_equal_time_ties_take_the_last_quote() -> None
+
+.. py:function:: test_asof_backward_tolerance_makes_a_stale_quote_a_miss() -> None
+
+.. py:function:: test_asof_backward_keeps_symbols_independent() -> None
+
+.. py:function:: test_matched_rows_drops_the_misses() -> None
+
+.. py:function:: test_bar_primitives() -> None
+
+.. py:function:: test_time_bars_bucket_by_floor_and_close_on_bucket_or_symbol_change() -> None
+
+.. py:function:: test_time_bars_rejects_nonpositive_width() -> None
+
+.. py:function:: test_volume_bars_close_on_the_crossing_trade_and_emit_the_partial() -> None
+
+.. py:function:: test_dollar_bars_close_on_cumulative_notional() -> None
+
+.. py:function:: test_imbalance_bars_close_on_absolute_net_signed_flow() -> None
+
+.. py:function:: test_bar_volume_and_dollar_accumulators_are_exact() -> None
+
+.. py:function:: test_rolling_sum_min_max_warm_up_to_none_then_full_window() -> None
+
+.. py:function:: test_rolling_resets_per_symbol() -> None
+
+.. py:function:: test_rolling_moments_and_derived_mean_variance() -> None
+
+.. py:function:: test_moment_var_is_exact_at_fixed_point_magnitudes() -> None
+
+.. py:function:: test_rolling_moments_refuses_a_window_that_overflows_the_cores_sum_of_squares() -> None
+
+   The core's INT64 sum_sq wraps silently; Python's integers do not. If the
+   golden answered anyway the two would disagree over exactly the inputs the
+   contract excludes, so it refuses instead.
+
+
+.. py:function:: test_grid_sampled_variance_samples_the_last_build_at_or_before_each_point() -> None
+
+.. py:function:: test_grid_sampled_variance_counts_pairs_from_the_first_defined_point() -> None
+
+.. py:function:: test_grid_sampled_variance_restarts_on_a_reappearing_key() -> None
+
+.. py:function:: test_grid_sampled_variance_refuses_a_total_past_int64() -> None
+
+   The core reports ERR_RANGE rather than wrap; the golden returns the
+   same code and no records, because the error invalidates the batch.
+
+
+.. py:function:: test_grid_sampled_variance_rejects_config_the_core_cannot_hold() -> None
+
+.. py:function:: test_moment_var_rejects_underdetermined_window() -> None
+
+.. py:function:: test_ewma_non_adjusted_recursion_per_symbol() -> None
+
+.. py:function:: test_ewma_rejects_out_of_range_alpha() -> None
+
+.. py:function:: test_deltas_first_difference_per_symbol() -> None
+
+.. py:function:: test_gaps_flag_time_jumps_over_the_threshold() -> None
+
+.. py:function:: test_generate_market_stream_is_replay_deterministic() -> None
+
+.. py:function:: test_generated_streams_are_sorted_and_guarantee_both_paths(seed: int) -> None
+
+.. py:function:: test_generated_stream_feeds_the_full_fused_pipeline() -> None
+
+.. py:function:: test_time_bucket_key_passes_trailing_words_through() -> None
+
+.. py:function:: test_quote_trade_asof_is_the_generic_keyed_asof_join() -> None
+
+.. py:function:: test_keyed_asof_join_holds_one_build_per_key() -> None
+
+.. py:function:: test_bucket_then_generic_aggregator_composes_to_time_bars() -> None
+
+.. py:function:: test_bars_over_an_empty_stream_are_empty() -> None
+
+.. py:function:: test_threshold_bars_reject_a_nonpositive_threshold(bars) -> None
+
+.. py:function:: test_rolling_rejects_a_nonpositive_window() -> None
+
+.. py:function:: test_moment_std_is_the_root_of_moment_var() -> None
+
+.. py:function:: test_generate_market_stream_rejects_empty_counts() -> None
+

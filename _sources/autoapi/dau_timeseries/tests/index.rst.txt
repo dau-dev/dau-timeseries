@@ -10,11 +10,21 @@ Submodules
 .. toctree::
    :maxdepth: 1
 
+   /autoapi/dau_timeseries/tests/conftest/index
+   /autoapi/dau_timeseries/tests/dau_asof_backward_tb/index
+   /autoapi/dau_timeseries/tests/dau_bucket_agg_chain_tb/index
+   /autoapi/dau_timeseries/tests/dau_grid_sampled_variance_tb/index
+   /autoapi/dau_timeseries/tests/dau_rolling_extremum_tb/index
+   /autoapi/dau_timeseries/tests/dau_rolling_moments_tb/index
+   /autoapi/dau_timeseries/tests/dau_time_bucket_key_tb/index
    /autoapi/dau_timeseries/tests/streams/index
    /autoapi/dau_timeseries/tests/test_all/index
    /autoapi/dau_timeseries/tests/test_asof/index
    /autoapi/dau_timeseries/tests/test_bars/index
-   /autoapi/dau_timeseries/tests/test_dau_core/index
+   /autoapi/dau_timeseries/tests/test_benches/index
+   /autoapi/dau_timeseries/tests/test_registry/index
    /autoapi/dau_timeseries/tests/test_rolling/index
+   /autoapi/dau_timeseries/tests/test_temporal/index
+   /autoapi/dau_timeseries/tests/test_temporal_agreement/index
 
 

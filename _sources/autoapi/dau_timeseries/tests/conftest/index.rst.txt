@@ -1,0 +1,19 @@
+dau_timeseries.tests.conftest
+=============================
+
+.. py:module:: dau_timeseries.tests.conftest
+
+
+Functions
+---------
+
+.. autoapisummary::
+
+   dau_timeseries.tests.conftest._composed
+
+
+Module Contents
+---------------
+
+.. py:function:: _composed() -> None
+
