@@ -29,7 +29,7 @@ classifiers = [
 ]
 
 dependencies = [
-    "dau-core>=0.22",
+    "dau-core>=0.23",
     "numpy>=2",
     "polars>=2",
 ]
