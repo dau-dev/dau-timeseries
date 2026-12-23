@@ -726,3 +726,99 @@ realized-variance:
         points: [cfg_last]}
   result: one two-word record per key, its count of changes and their sum of squares. The host stages time so the grid
     starts at zero and its interval is a power of two.
+
+rolling-row:
+  _target_: dau_core.tiles.TileDefinition
+  name: rolling-row
+  kind: map
+  description: Writes into each row the sum, minimum or maximum of a column over the last rows of its partition, the
+    partition's first rows taking the rows so far, for a table staged grouped by partition. Every row is kept.
+  arguments: [window]
+  expressions:
+    - expression: pl.col("value").rolling_sum(window_size=window, min_samples=1).over("partition")
+      config: {cfg_op: SUM}
+    - expression: pl.col("value").rolling_min(window_size=window, min_samples=1).over("partition")
+      config: {cfg_op: MIN}
+    - expression: pl.col("value").rolling_max(window_size=window, min_samples=1).over("partition")
+      config: {cfg_op: MAX}
+  cores:
+    - core: rolling-window
+      inputs:
+        value: cfg_src_field
+        partition: {source: row-key}
+        window: {parameter: WINDOW}
+      output: {name: rolling, ports: [cfg_dst_field]}
+
+cumulative:
+  _target_: dau_core.tiles.TileDefinition
+  name: cumulative
+  kind: map
+  description: Writes into each row the running sum, count, maximum or minimum of a column over its partition's rows so
+    far, for a table staged grouped by partition in order.
+  expressions:
+    - expression: pl.col("value").cum_sum().over("partition")
+      config: {cfg_op: CUM_SUM}
+    - expression: pl.col("value").cum_count().over("partition")
+      config: {cfg_op: CUM_COUNT}
+    - expression: pl.col("value").cum_max().over("partition")
+      config: {cfg_op: CUM_MAX}
+    - expression: pl.col("value").cum_min().over("partition")
+      config: {cfg_op: CUM_MIN}
+  cores:
+    - core: partition-scan
+      inputs: {value: cfg_src_field, partition: {source: row-key}}
+      output: {name: running, ports: [cfg_dst_field]}
+      config: {cfg_threshold: 0, cfg_fill: 0}
+
+difference:
+  _target_: dau_core.tiles.TileDefinition
+  name: difference
+  kind: map
+  description: Writes into each row its column's change from the partition's previous row, the previous row's value, or
+    the increase of a counter that may reset, with a constant on each partition's first row, for a table staged grouped
+    by partition in order.
+  literals: [fill]
+  expressions:
+    - expression: pl.col("value").diff().over("partition").fill_null(pl.col("fill"))
+      config: {cfg_op: DIFF}
+    - expression: pl.col("value").shift(1).over("partition").fill_null(pl.col("fill"))
+      config: {cfg_op: SHIFT}
+    - expression: >-
+        pl.when(pl.col("value").diff() < 0).then(pl.col("value")).otherwise(pl.col("value").diff()).over("partition").fill_null(pl.col("fill"))
+      config: {cfg_op: INCREASE}
+  cores:
+    - core: partition-scan
+      inputs: {value: cfg_src_field, partition: {source: row-key}, fill: cfg_fill}
+      output: {name: difference, ports: [cfg_dst_field]}
+      config: {cfg_threshold: 0}
+
+sessions:
+  _target_: dau_core.tiles.TileDefinition
+  name: sessions
+  kind: map
+  description: Writes into each row whether its time is more than a gap after the partition's previous row, or the number
+    of such gaps in the partition so far (a session number from 0), for a table staged grouped by partition in time order.
+  literals: [max_gap]
+  expressions:
+    - expression: (pl.col("time").diff().over("partition") > pl.col("max_gap")).fill_null(False)
+      config: {cfg_op: GAP}
+    - expression: (pl.col("time").diff() > pl.col("max_gap")).fill_null(False).cum_sum().over("partition")
+      config: {cfg_op: SESSION}
+  cores:
+    - core: partition-scan
+      inputs: {time: cfg_src_field, partition: {source: row-key}, max_gap: cfg_threshold}
+      output: {name: session, ports: [cfg_dst_field]}
+      config: {cfg_fill: 0}
+
+skip-first:
+  _target_: dau_core.tiles.TileDefinition
+  name: skip-first
+  kind: filter
+  description: Keeps the rows of each partition after its first count rows, for a table staged grouped by partition; after
+    a rolling statistic with min_samples=1 it keeps only the full windows.
+  literals: [count]
+  expressions:
+    - expression: pl.int_range(pl.len()).over("partition") >= pl.col("count")
+  cores:
+    - core: partition-skip
+      inputs: {partition: {source: row-key}, count: cfg_count}
