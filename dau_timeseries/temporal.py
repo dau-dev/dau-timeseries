@@ -418,6 +418,167 @@ def moment_std(moment: RollingMoment, *, ddof: int = 1) -> float:
     return math.sqrt(moment_var(moment, ddof=ddof))
 
 
+QuadRow = tuple[int, int, int, int]
+"""A row-stream row: four int32 fields, field 0 the partition key. On the
+wire it is two 64-bit words, ``w0 = {field1, field0}`` and
+``w1 = {field3, field2}``."""
+
+INT32_MIN, INT32_MAX = -(1 << 31), (1 << 31) - 1
+
+
+def _check_fields(src: int, dst: int) -> None:
+    if not 0 <= src <= 3 or not 0 <= dst <= 3:
+        raise ValueError(f"a quad row has four fields: source {src} and destination {dst} must be in [0, 3]")
+
+
+def _write_field(row: QuadRow, dst: int, value: int, what: str) -> QuadRow:
+    """``row`` with field ``dst`` set to ``value``, refusing a value outside
+    int32: the fields encode the user's columns, so a wrapped value would be
+    a wrong answer. The core reports RANGE for the same input."""
+    if not INT32_MIN <= value <= INT32_MAX:
+        raise ValueError(f"{what} {value} does not fit the int32 field; the core reports RANGE")
+    fields = list(row)
+    fields[dst] = value
+    return (fields[0], fields[1], fields[2], fields[3])
+
+
+def _partitions(rows: Iterable[QuadRow]) -> Iterable[list[QuadRow]]:
+    """The runs of equal keys (field 0): a row stage's partitions. A key that
+    comes back later is a new partition, as it is in the core."""
+    for _, run in groupby(rows, key=lambda row: row[0]):
+        yield list(run)
+
+
+class RowStageErrorCode(IntEnum):
+    """Status codes of the row-stage cores (rolling-window, partition-scan,
+    partition-skip); the values are their ``status_error_code`` wire
+    encoding."""
+
+    OK = 0
+    CONFIG = 1  # an operation code with no operation
+    STREAM = 2  # hardware only: a row torn by input_last on its first word
+    RANGE = 4  # a result outside int32; the goldens raise ValueError
+
+
+class RollingOp(IntEnum):
+    """What the rolling-window core computes over a window; the values are its
+    ``cfg_op`` encoding."""
+
+    SUM = 0
+    MIN = 1
+    MAX = 2
+
+
+def rolling_window_rows(rows: Iterable[QuadRow], *, cfg_src_field: int, cfg_dst_field: int, cfg_op: int, WINDOW: int) -> list[QuadRow]:
+    """Golden semantics for the rolling-window row stage: every row, with field
+    ``cfg_dst_field`` replaced by the sum, minimum or maximum
+    (:class:`RollingOp`) of field ``cfg_src_field`` over the last ``WINDOW``
+    rows of its partition (field 0), the row itself included. The keywords
+    are the core's config ports and module parameter, by name.
+
+    Matches ``pl.col(x).rolling_sum/min/max(window_size=WINDOW,
+    min_samples=1).over(key)``: the first ``WINDOW - 1`` rows of a partition
+    take the partial window of the rows so far, so no row is null and none
+    drops. Rows are staged grouped by partition. Raises ``ValueError`` for a
+    window sum outside int32, where the core reports RANGE."""
+    _check_fields(cfg_src_field, cfg_dst_field)
+    if WINDOW < 1:
+        raise ValueError(f"WINDOW must be positive, got {WINDOW}")
+    reduce = {RollingOp.SUM: sum, RollingOp.MIN: min, RollingOp.MAX: max}[RollingOp(cfg_op)]
+    out: list[QuadRow] = []
+    for partition in _partitions(rows):
+        values = [row[cfg_src_field] for row in partition]
+        for index, row in enumerate(partition):
+            out.append(_write_field(row, cfg_dst_field, reduce(values[max(0, index + 1 - WINDOW) : index + 1]), "a rolling sum"))
+    return out
+
+
+class ScanOp(IntEnum):
+    """What the partition-scan core writes; the values are its ``cfg_op``
+    encoding. ``v`` is the source field, ``prev`` the previous row's in the
+    same partition and ``d = v - prev``; on a partition's first row, where
+    polars has no ``prev``, the scan writes ``fill`` (``cfg_fill``) or 0."""
+
+    DIFF = 0  # d; fill on the first row
+    CUM_SUM = 1  # running sum
+    CUM_COUNT = 2  # rows so far, from 1
+    CUM_MAX = 3  # running maximum
+    CUM_MIN = 4  # running minimum
+    GAP = 5  # 1 where d > threshold, else 0; 0 on the first row
+    SESSION = 6  # how many rows so far had d > threshold, from 0
+    INCREASE = 7  # v where d < 0 (a counter reset), else d; fill on the first row
+    SHIFT = 8  # prev; fill on the first row
+
+
+def partition_scan_rows(
+    rows: Iterable[QuadRow], *, cfg_src_field: int, cfg_dst_field: int, cfg_op: int, cfg_threshold: int, cfg_fill: int
+) -> list[QuadRow]:
+    """Golden semantics for the partition-scan row stage: every row, with field
+    ``cfg_dst_field`` replaced by a running function of field
+    ``cfg_src_field`` over the rows of its partition (field 0) so far, as
+    :class:`ScanOp` defines; the other fields pass through. The keywords are
+    the core's config ports, by name; ``cfg_threshold`` is read by the gap and
+    session scans and ``cfg_fill`` by diff, increase and shift.
+
+    Matches, each ``.over(key)``: ``diff().fill_null(fill)``, ``cum_sum()``,
+    ``cum_count()``, ``cum_max()``, ``cum_min()``,
+    ``(diff() > threshold).fill_null(False)``,
+    ``(diff() > threshold).fill_null(False).cum_sum()``,
+    ``when(diff() < 0).then(x).otherwise(diff()).fill_null(fill)`` and
+    ``shift(1).fill_null(fill)``. ``d`` is exact; a written value outside
+    int32 (a difference, an increase or a running sum) raises ``ValueError``,
+    where the core reports RANGE."""
+    _check_fields(cfg_src_field, cfg_dst_field)
+    scan = ScanOp(cfg_op)
+    for name, value in (("cfg_threshold", cfg_threshold), ("cfg_fill", cfg_fill)):
+        if not INT32_MIN <= value <= INT32_MAX:
+            raise ValueError(f"{name} {value} is not an int32")
+    out: list[QuadRow] = []
+    for partition in _partitions(rows):
+        prev: int | None = None
+        acc = 0
+        for row in partition:
+            value = row[cfg_src_field]
+            if prev is None:
+                acc = {ScanOp.CUM_SUM: value, ScanOp.CUM_COUNT: 1, ScanOp.CUM_MAX: value, ScanOp.CUM_MIN: value}.get(scan, 0)
+                if scan in (ScanOp.DIFF, ScanOp.INCREASE, ScanOp.SHIFT):
+                    acc = cfg_fill
+            else:
+                delta = value - prev
+                if scan is ScanOp.DIFF:
+                    acc = delta
+                elif scan is ScanOp.CUM_SUM:
+                    acc += value
+                elif scan is ScanOp.CUM_COUNT:
+                    acc += 1
+                elif scan is ScanOp.CUM_MAX:
+                    acc = max(acc, value)
+                elif scan is ScanOp.CUM_MIN:
+                    acc = min(acc, value)
+                elif scan is ScanOp.GAP:
+                    acc = int(delta > cfg_threshold)
+                elif scan is ScanOp.SESSION:
+                    acc += delta > cfg_threshold
+                elif scan is ScanOp.INCREASE:
+                    acc = value if delta < 0 else delta
+                else:
+                    acc = prev
+            prev = value
+            out.append(_write_field(row, cfg_dst_field, acc, f"a {scan.name.lower()} result"))
+    return out
+
+
+def partition_skip_rows(rows: Iterable[QuadRow], *, cfg_count: int) -> list[QuadRow]:
+    """Golden semantics for the partition-skip filter: the rows of each
+    partition (field 0) after its first ``cfg_count``, untouched; a
+    ``cfg_count`` of zero or less keeps every row. Matches
+    ``frame.filter(pl.int_range(pl.len()).over(key) >= count)``, which is how
+    a query keeps the full windows of a rolling statistic."""
+    if not INT32_MIN <= cfg_count <= INT32_MAX:
+        raise ValueError(f"cfg_count {cfg_count} is not an int32")
+    return [row for partition in _partitions(rows) for index, row in enumerate(partition) if index >= cfg_count]
+
+
 class GridVarianceErrorCode(IntEnum):
     """Status codes for the grid-sampled-variance core; the values are its
     ``status_error_code`` wire encoding."""

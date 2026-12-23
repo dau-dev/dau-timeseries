@@ -555,6 +555,98 @@ grid-sampled-variance:
     per_cycles: 3
   success_close_out: true
 
+rolling-window:
+  _target_: dau_core.cores.CoreDefinition
+  name: rolling-window
+  kind: operator
+  module: dau_rolling_window
+  source: dau_rolling_window.sv
+  source_package: dau_timeseries.hdl
+  description: 'Row stage: writes the rolling sum, minimum or maximum (cfg_op 0/1/2) of one int32 field of each quad row
+    over the last WINDOW rows of its partition into another field (cfg_src_field, cfg_dst_field); every row in is a row
+    out and the other fields pass through, so it sits anywhere in a lane''s chain beside other stateful stages. Field 0
+    is the partition key; rows are staged grouped by partition, so a key change, or a new batch, starts a fresh window, and
+    the first WINDOW-1 rows of a partition take the partial window (polars'' min_samples=1). A segmented Hillis-Steele network
+    of log2(WINDOW) stages, exact for the sum as for the extremes, one adder or comparator and a mux per stage whatever
+    WINDOW is; partial sums run 32 + log2(WINDOW) bits wide, so none wraps. Config latches on a batch''s first row. Silent
+    on success. Errors consume the rest of the batch, then close it out: cfg_op 3 is ERR_CONFIG, a row torn by input_last
+    on its first word ERR_STREAM, a window sum outside int32 ERR_RANGE.'
+  golden: dau_timeseries.temporal:rolling_window_rows
+  bench: dau_timeseries.tests.dau_rolling_window_tb
+  config_operators:
+    cfg_op: dau_timeseries.temporal:RollingOp
+  contract_kind: row-stream
+  record_words: 2
+  # the bench's rate probe sustains one row per two cycles (a row is two
+  # words) at every window: the network never stalls a ready sink
+  ingest:
+    rows: 1
+    per_cycles: 2
+  success_close_out: false
+  parameters:
+    WINDOW:
+      default: 4
+      minimum: 2
+      # both bounds mirror the RTL elaboration guards: the network spans
+      # exactly 2**K rows
+      maximum: 256
+      power_of_two: true
+
+partition-scan:
+  _target_: dau_core.cores.CoreDefinition
+  name: partition-scan
+  kind: operator
+  module: dau_partition_scan
+  source: dau_partition_scan.sv
+  source_package: dau_timeseries.hdl
+  description: 'Row stage: writes a running function of one int32 field of each quad row over the rows of its partition
+    so far into another field (cfg_src_field, cfg_dst_field); every row in is a row out and the other fields pass through,
+    so it sits anywhere in a lane''s chain beside other stateful stages. cfg_op, with v the source field and d its exact
+    difference from the partition''s previous row: 0 DIFF d, 1 CUM_SUM, 2 CUM_COUNT, 3 CUM_MAX, 4 CUM_MIN, 5 GAP (d >
+    cfg_threshold as 1/0), 6 SESSION (rows so far with d > cfg_threshold), 7 INCREASE (v where d < 0, a counter reset,
+    else d), 8 SHIFT (the previous row''s v). A partition''s first row, where polars leaves null, takes cfg_fill (DIFF,
+    INCREASE, SHIFT) or 0 (GAP). Field 0 is the partition key; rows are staged grouped by partition in time order, so a
+    key change, or a new batch, starts a fresh scan. One 32-bit state register and a 33-bit datapath. Config latches on
+    a batch''s first row. Silent on success. Errors consume the rest of the batch, then close it out: cfg_op 9-15 is ERR_CONFIG,
+    a row torn by input_last on its first word ERR_STREAM, a difference, increase or running sum outside int32 ERR_RANGE.'
+  golden: dau_timeseries.temporal:partition_scan_rows
+  bench: dau_timeseries.tests.dau_partition_scan_tb
+  config_operators:
+    cfg_op: dau_timeseries.temporal:ScanOp
+  contract_kind: row-stream
+  record_words: 2
+  # the bench's rate probe sustains one row per two cycles (a row is two
+  # words): the result forms as the second word is accepted and a two-row
+  # queue keeps a ready sink fed
+  ingest:
+    rows: 1
+    per_cycles: 2
+  success_close_out: false
+
+partition-skip:
+  _target_: dau_core.cores.CoreDefinition
+  name: partition-skip
+  kind: operator
+  module: dau_partition_skip
+  source: dau_partition_skip.sv
+  source_package: dau_timeseries.hdl
+  description: 'Filter stage: drops the first cfg_count rows (a signed int32; zero or less drops none) of each partition
+    and forwards the rest of the quad rows untouched, which is how a query keeps only the full windows of a rolling statistic.
+    Field 0 is the partition key; rows are staged grouped by partition, so a key change, or a new batch, starts a fresh count.
+    The newest forwarded row is held back so output_last lands on the last row forwarded. Config latches on a batch''s first
+    row. Silent on success while forwarding; a batch that forwards nothing closes out clean, because zero rows is the one
+    outcome a downstream core cannot tell from a stall; a row torn by input_last on its first word reports ERR_STREAM.'
+  golden: dau_timeseries.temporal:partition_skip_rows
+  bench: dau_timeseries.tests.dau_partition_skip_tb
+  contract_kind: row-stream
+  record_words: 2
+  # the bench's rate probe sustains one row per two cycles (a row is two
+  # words) through the hold-back and a two-row queue
+  ingest:
+    rows: 1
+    per_cycles: 2
+  success_close_out: false
+
 asof-join:
   _target_: dau_core.tiles.TileDefinition
   name: asof-join
