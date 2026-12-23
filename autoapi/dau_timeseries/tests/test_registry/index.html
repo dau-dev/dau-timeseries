@@ -310,6 +310,12 @@
     <a href="#dau_timeseries.tests.test_registry.test_the_tiles_compose_and_name_cores_the_registry_resolves">test_the_tiles_compose_and_name_cores_the_registry_resolves()</a>
   </li>
   <li class="fd-toc-item" data-depth="2">
+    <a href="#dau_timeseries.tests.test_registry._input_ports">_input_ports()</a>
+  </li>
+  <li class="fd-toc-item" data-depth="2">
+    <a href="#dau_timeseries.tests.test_registry.test_the_tiles_set_ports_parameters_and_operators_their_cores_declare">test_the_tiles_set_ports_parameters_and_operators_their_cores_declare()</a>
+  </li>
+  <li class="fd-toc-item" data-depth="2">
     <a href="#dau_timeseries.tests.test_registry.test_a_second_declaration_of_a_core_is_refused">test_a_second_declaration_of_a_core_is_refused()</a>
   </li>
   <li class="fd-toc-item" data-depth="2">
@@ -378,6 +384,12 @@
 <tr class="row-odd"><td><p><a class="reference internal" href="#dau_timeseries.tests.test_registry.test_the_tiles_compose_and_name_cores_the_registry_resolves" title="dau_timeseries.tests.test_registry.test_the_tiles_compose_and_name_cores_the_registry_resolves"><code class="xref py py-obj docutils literal notranslate"><span class="pre">test_the_tiles_compose_and_name_cores_the_registry_resolves</span></code></a>() → None</p></td>
 <td><p></p></td>
 </tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#dau_timeseries.tests.test_registry._input_ports" title="dau_timeseries.tests.test_registry._input_ports"><code class="xref py py-obj docutils literal notranslate"><span class="pre">_input_ports</span></code></a>(name) → set[str]</p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#dau_timeseries.tests.test_registry.test_the_tiles_set_ports_parameters_and_operators_their_cores_declare" title="dau_timeseries.tests.test_registry.test_the_tiles_set_ports_parameters_and_operators_their_cores_declare"><code class="xref py py-obj docutils literal notranslate"><span class="pre">test_the_tiles_set_ports_parameters_and_operators_their_cores_declare</span></code></a>(name) → None</p></td>
+<td><p>Every config port a tile wires or fixes is an input of the core's</p></td>
+</tr>
 <tr class="row-even"><td><p><a class="reference internal" href="#dau_timeseries.tests.test_registry.test_a_second_declaration_of_a_core_is_refused" title="dau_timeseries.tests.test_registry.test_a_second_declaration_of_a_core_is_refused"><code class="xref py py-obj docutils literal notranslate"><span class="pre">test_a_second_declaration_of_a_core_is_refused</span></code></a>() → None</p></td>
 <td><p></p></td>
 </tr>
@@ -407,7 +419,7 @@
 
 <dl class="py data">
 <dt class="sig sig-object py" id="dau_timeseries.tests.test_registry.TILES">
-<span class="sig-prename descclassname"><span class="pre">dau_timeseries.tests.test_registry.</span></span><span class="sig-name descname"><span class="pre">TILES</span></span><em class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">('asof-join',</span> <span class="pre">'time-bars',</span> <span class="pre">'rolling',</span> <span class="pre">'realized-variance')</span></em><a class="headerlink" href="#dau_timeseries.tests.test_registry.TILES" title="Link to this definition">¶</a></dt>
+<span class="sig-prename descclassname"><span class="pre">dau_timeseries.tests.test_registry.</span></span><span class="sig-name descname"><span class="pre">TILES</span></span><em class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">('asof-join',</span> <span class="pre">'time-bars',</span> <span class="pre">'rolling',</span> <span class="pre">'realized-variance',</span> <span class="pre">'rolling-row',</span> <span class="pre">'cumulative',...</span></em><a class="headerlink" href="#dau_timeseries.tests.test_registry.TILES" title="Link to this definition">¶</a></dt>
 <dd></dd></dl>
 
 <dl class="py function">
@@ -424,6 +436,19 @@
 <dt class="sig sig-object py" id="dau_timeseries.tests.test_registry.test_the_tiles_compose_and_name_cores_the_registry_resolves">
 <span class="sig-prename descclassname"><span class="pre">dau_timeseries.tests.test_registry.</span></span><span class="sig-name descname"><span class="pre">test_the_tiles_compose_and_name_cores_the_registry_resolves</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">None</span></span></span><a class="headerlink" href="#dau_timeseries.tests.test_registry.test_the_tiles_compose_and_name_cores_the_registry_resolves" title="Link to this definition">¶</a></dt>
 <dd></dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="dau_timeseries.tests.test_registry._input_ports">
+<span class="sig-prename descclassname"><span class="pre">dau_timeseries.tests.test_registry.</span></span><span class="sig-name descname"><span class="pre">_input_ports</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">name</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">set</span><span class="p"><span class="pre">[</span></span><span class="pre">str</span><span class="p"><span class="pre">]</span></span></span></span><a class="headerlink" href="#dau_timeseries.tests.test_registry._input_ports" title="Link to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="dau_timeseries.tests.test_registry.test_the_tiles_set_ports_parameters_and_operators_their_cores_declare">
+<span class="sig-prename descclassname"><span class="pre">dau_timeseries.tests.test_registry.</span></span><span class="sig-name descname"><span class="pre">test_the_tiles_set_ports_parameters_and_operators_their_cores_declare</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">name</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">None</span></span></span><a class="headerlink" href="#dau_timeseries.tests.test_registry.test_the_tiles_set_ports_parameters_and_operators_their_cores_declare" title="Link to this definition">¶</a></dt>
+<dd><p>Every config port a tile wires or fixes is an input of the core’s
+HDL, every parameter it sets is declared, and every operator it names is
+one of the port’s operators.</p>
+</dd></dl>
 
 <dl class="py function">
 <dt class="sig sig-object py" id="dau_timeseries.tests.test_registry.test_a_second_declaration_of_a_core_is_refused">
@@ -510,6 +535,12 @@ copy. The copy must stay byte-identical to the installed dau-core’s.</p>
   </li>
   <li class="fd-toc-item" data-depth="2">
     <a href="#dau_timeseries.tests.test_registry.test_the_tiles_compose_and_name_cores_the_registry_resolves">test_the_tiles_compose_and_name_cores_the_registry_resolves()</a>
+  </li>
+  <li class="fd-toc-item" data-depth="2">
+    <a href="#dau_timeseries.tests.test_registry._input_ports">_input_ports()</a>
+  </li>
+  <li class="fd-toc-item" data-depth="2">
+    <a href="#dau_timeseries.tests.test_registry.test_the_tiles_set_ports_parameters_and_operators_their_cores_declare">test_the_tiles_set_ports_parameters_and_operators_their_cores_declare()</a>
   </li>
   <li class="fd-toc-item" data-depth="2">
     <a href="#dau_timeseries.tests.test_registry.test_a_second_declaration_of_a_core_is_refused">test_a_second_declaration_of_a_core_is_refused()</a>

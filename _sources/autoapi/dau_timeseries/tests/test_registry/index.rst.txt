@@ -28,6 +28,8 @@ Functions
    dau_timeseries.tests.test_registry.test_the_cores_compose_under_this_packages_group
    dau_timeseries.tests.test_registry.test_the_measured_envelopes_name_the_hdl_they_describe
    dau_timeseries.tests.test_registry.test_the_tiles_compose_and_name_cores_the_registry_resolves
+   dau_timeseries.tests.test_registry._input_ports
+   dau_timeseries.tests.test_registry.test_the_tiles_set_ports_parameters_and_operators_their_cores_declare
    dau_timeseries.tests.test_registry.test_a_second_declaration_of_a_core_is_refused
    dau_timeseries.tests.test_registry.test_the_group_is_found_on_a_plain_hydra_searchpath
    dau_timeseries.tests.test_registry.test_composing_twice_keeps_one_declaration
@@ -44,7 +46,7 @@ Module Contents
 .. py:data:: UNMEASURED
 
 .. py:data:: TILES
-   :value: ('asof-join', 'time-bars', 'rolling', 'realized-variance')
+   :value: ('asof-join', 'time-bars', 'rolling', 'realized-variance', 'rolling-row', 'cumulative',...
 
 
 .. py:function:: test_the_cores_compose_under_this_packages_group() -> None
@@ -52,6 +54,15 @@ Module Contents
 .. py:function:: test_the_measured_envelopes_name_the_hdl_they_describe() -> None
 
 .. py:function:: test_the_tiles_compose_and_name_cores_the_registry_resolves() -> None
+
+.. py:function:: _input_ports(name: str) -> set[str]
+
+.. py:function:: test_the_tiles_set_ports_parameters_and_operators_their_cores_declare(name: str) -> None
+
+   Every config port a tile wires or fixes is an input of the core's
+   HDL, every parameter it sets is declared, and every operator it names is
+   one of the port's operators.
+
 
 .. py:function:: test_a_second_declaration_of_a_core_is_refused() -> None
 
