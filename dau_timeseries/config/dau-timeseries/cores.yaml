@@ -732,7 +732,8 @@ rolling-row:
   name: rolling-row
   kind: map
   description: Writes into each row the sum, minimum or maximum of a column over the last rows of its partition, the
-    partition's first rows taking the rows so far, for a table staged grouped by partition. Every row is kept.
+    partition's first rows taking the rows so far, for a table staged grouped by partition. Every row is kept. A window
+    polars leaves null until it fills is the same stage where the query drops those rows.
   arguments: [window]
   expressions:
     - expression: pl.col("value").rolling_sum(window_size=window, min_samples=1).over("partition")
@@ -741,6 +742,15 @@ rolling-row:
       config: {cfg_op: MIN}
     - expression: pl.col("value").rolling_max(window_size=window, min_samples=1).over("partition")
       config: {cfg_op: MAX}
+    - expression: pl.col("value").rolling_sum(window_size=window).over("partition")
+      config: {cfg_op: SUM}
+      null_prefix: window - 1
+    - expression: pl.col("value").rolling_min(window_size=window).over("partition")
+      config: {cfg_op: MIN}
+      null_prefix: window - 1
+    - expression: pl.col("value").rolling_max(window_size=window).over("partition")
+      config: {cfg_op: MAX}
+      null_prefix: window - 1
   cores:
     - core: rolling-window
       inputs:
