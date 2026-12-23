@@ -316,6 +316,9 @@
     <a href="#dau_timeseries.tests.test_registry.test_the_tiles_set_ports_parameters_and_operators_their_cores_declare">test_the_tiles_set_ports_parameters_and_operators_their_cores_declare()</a>
   </li>
   <li class="fd-toc-item" data-depth="2">
+    <a href="#dau_timeseries.tests.test_registry.test_a_shape_is_null_on_the_rows_it_says">test_a_shape_is_null_on_the_rows_it_says()</a>
+  </li>
+  <li class="fd-toc-item" data-depth="2">
     <a href="#dau_timeseries.tests.test_registry.test_a_second_declaration_of_a_core_is_refused">test_a_second_declaration_of_a_core_is_refused()</a>
   </li>
   <li class="fd-toc-item" data-depth="2">
@@ -390,16 +393,19 @@
 <tr class="row-odd"><td><p><a class="reference internal" href="#dau_timeseries.tests.test_registry.test_the_tiles_set_ports_parameters_and_operators_their_cores_declare" title="dau_timeseries.tests.test_registry.test_the_tiles_set_ports_parameters_and_operators_their_cores_declare"><code class="xref py py-obj docutils literal notranslate"><span class="pre">test_the_tiles_set_ports_parameters_and_operators_their_cores_declare</span></code></a>(name) → None</p></td>
 <td><p>Every config port a tile wires or fixes is an input of the core's</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="#dau_timeseries.tests.test_registry.test_a_second_declaration_of_a_core_is_refused" title="dau_timeseries.tests.test_registry.test_a_second_declaration_of_a_core_is_refused"><code class="xref py py-obj docutils literal notranslate"><span class="pre">test_a_second_declaration_of_a_core_is_refused</span></code></a>() → None</p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="#dau_timeseries.tests.test_registry.test_a_shape_is_null_on_the_rows_it_says" title="dau_timeseries.tests.test_registry.test_a_shape_is_null_on_the_rows_it_says"><code class="xref py py-obj docutils literal notranslate"><span class="pre">test_a_shape_is_null_on_the_rows_it_says</span></code></a>(window) → None</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">null_prefix</span></code> against polars: over partitions shorter and longer</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#dau_timeseries.tests.test_registry.test_a_second_declaration_of_a_core_is_refused" title="dau_timeseries.tests.test_registry.test_a_second_declaration_of_a_core_is_refused"><code class="xref py py-obj docutils literal notranslate"><span class="pre">test_a_second_declaration_of_a_core_is_refused</span></code></a>() → None</p></td>
 <td><p></p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="#dau_timeseries.tests.test_registry.test_the_group_is_found_on_a_plain_hydra_searchpath" title="dau_timeseries.tests.test_registry.test_the_group_is_found_on_a_plain_hydra_searchpath"><code class="xref py py-obj docutils literal notranslate"><span class="pre">test_the_group_is_found_on_a_plain_hydra_searchpath</span></code></a>() → None</p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="#dau_timeseries.tests.test_registry.test_the_group_is_found_on_a_plain_hydra_searchpath" title="dau_timeseries.tests.test_registry.test_the_group_is_found_on_a_plain_hydra_searchpath"><code class="xref py py-obj docutils literal notranslate"><span class="pre">test_the_group_is_found_on_a_plain_hydra_searchpath</span></code></a>() → None</p></td>
 <td><p></p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="#dau_timeseries.tests.test_registry.test_composing_twice_keeps_one_declaration" title="dau_timeseries.tests.test_registry.test_composing_twice_keeps_one_declaration"><code class="xref py py-obj docutils literal notranslate"><span class="pre">test_composing_twice_keeps_one_declaration</span></code></a>() → None</p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="#dau_timeseries.tests.test_registry.test_composing_twice_keeps_one_declaration" title="dau_timeseries.tests.test_registry.test_composing_twice_keeps_one_declaration"><code class="xref py py-obj docutils literal notranslate"><span class="pre">test_composing_twice_keeps_one_declaration</span></code></a>() → None</p></td>
 <td><p></p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="#dau_timeseries.tests.test_registry.test_the_copied_header_is_dau_cores" title="dau_timeseries.tests.test_registry.test_the_copied_header_is_dau_cores"><code class="xref py py-obj docutils literal notranslate"><span class="pre">test_the_copied_header_is_dau_cores</span></code></a>() → None</p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="#dau_timeseries.tests.test_registry.test_the_copied_header_is_dau_cores" title="dau_timeseries.tests.test_registry.test_the_copied_header_is_dau_cores"><code class="xref py py-obj docutils literal notranslate"><span class="pre">test_the_copied_header_is_dau_cores</span></code></a>() → None</p></td>
 <td><p>time-bucket-key and rolling-moments include dau-core's types.svh, which</p></td>
 </tr>
 </tbody>
@@ -448,6 +454,14 @@
 <dd><p>Every config port a tile wires or fixes is an input of the core’s
 HDL, every parameter it sets is declared, and every operator it names is
 one of the port’s operators.</p>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="dau_timeseries.tests.test_registry.test_a_shape_is_null_on_the_rows_it_says">
+<span class="sig-prename descclassname"><span class="pre">dau_timeseries.tests.test_registry.</span></span><span class="sig-name descname"><span class="pre">test_a_shape_is_null_on_the_rows_it_says</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">window</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">None</span></span></span><a class="headerlink" href="#dau_timeseries.tests.test_registry.test_a_shape_is_null_on_the_rows_it_says" title="Link to this definition">¶</a></dt>
+<dd><p><code class="docutils literal notranslate"><span class="pre">null_prefix</span></code> against polars: over partitions shorter and longer
+than the window, every shape of a tile that declares one is null on
+that many of each partition’s first rows and nowhere else.</p>
 </dd></dl>
 
 <dl class="py function">
@@ -541,6 +555,9 @@ copy. The copy must stay byte-identical to the installed dau-core’s.</p>
   </li>
   <li class="fd-toc-item" data-depth="2">
     <a href="#dau_timeseries.tests.test_registry.test_the_tiles_set_ports_parameters_and_operators_their_cores_declare">test_the_tiles_set_ports_parameters_and_operators_their_cores_declare()</a>
+  </li>
+  <li class="fd-toc-item" data-depth="2">
+    <a href="#dau_timeseries.tests.test_registry.test_a_shape_is_null_on_the_rows_it_says">test_a_shape_is_null_on_the_rows_it_says()</a>
   </li>
   <li class="fd-toc-item" data-depth="2">
     <a href="#dau_timeseries.tests.test_registry.test_a_second_declaration_of_a_core_is_refused">test_a_second_declaration_of_a_core_is_refused()</a>

@@ -30,6 +30,7 @@ Functions
    dau_timeseries.tests.test_registry.test_the_tiles_compose_and_name_cores_the_registry_resolves
    dau_timeseries.tests.test_registry._input_ports
    dau_timeseries.tests.test_registry.test_the_tiles_set_ports_parameters_and_operators_their_cores_declare
+   dau_timeseries.tests.test_registry.test_a_shape_is_null_on_the_rows_it_says
    dau_timeseries.tests.test_registry.test_a_second_declaration_of_a_core_is_refused
    dau_timeseries.tests.test_registry.test_the_group_is_found_on_a_plain_hydra_searchpath
    dau_timeseries.tests.test_registry.test_composing_twice_keeps_one_declaration
@@ -62,6 +63,13 @@ Module Contents
    Every config port a tile wires or fixes is an input of the core's
    HDL, every parameter it sets is declared, and every operator it names is
    one of the port's operators.
+
+
+.. py:function:: test_a_shape_is_null_on_the_rows_it_says(window: int) -> None
+
+   ``null_prefix`` against polars: over partitions shorter and longer
+   than the window, every shape of a tile that declares one is null on
+   that many of each partition's first rows and nowhere else.
 
 
 .. py:function:: test_a_second_declaration_of_a_core_is_refused() -> None
