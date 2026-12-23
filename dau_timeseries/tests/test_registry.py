@@ -107,6 +107,25 @@ def test_the_tiles_set_ports_parameters_and_operators_their_cores_declare(name: 
                     assert operator is None, (port, value)
 
 
+@pytest.mark.parametrize("window", [2, 4, 8])
+def test_a_shape_is_null_on_the_rows_it_says(window: int) -> None:
+    """``null_prefix`` against polars: over partitions shorter and longer
+    than the window, every shape of a tile that declares one is null on
+    that many of each partition's first rows and nowhere else."""
+    import polars as pl
+    from dau_core.registry import contributed_tiles
+
+    frame = pl.DataFrame({"partition": [0] * 3 + [1] * 20 + [2] * 9, "value": range(32)})
+    row = pl.int_range(pl.len()).over("partition")
+    tiles = contributed_tiles()
+    declaring = [tiles[name] for name in TILES if any(shape.null_prefix for shape in tiles[name].expressions)]
+    assert [tile.name for tile in declaring] == ["rolling-row"]
+    for declared in declaring:
+        for shape in declared.expressions:
+            nulls = frame.select(shape.evaluate(window=window).is_null().alias("null"), (row < shape.null_rows(window=window)).alias("said"))
+            assert nulls["null"].to_list() == nulls["said"].to_list(), shape.text
+
+
 def test_a_second_declaration_of_a_core_is_refused() -> None:
     from dau_core.registry import DuplicateCoreError, core, loaded_cores
 
