@@ -16,6 +16,7 @@ Attributes
 .. autoapisummary::
 
    dau_timeseries.tests.test_registry.CORES
+   dau_timeseries.tests.test_registry.UNMEASURED
    dau_timeseries.tests.test_registry.TILES
 
 
@@ -37,8 +38,10 @@ Module Contents
 ---------------
 
 .. py:data:: CORES
-   :value: ('asof-backward', 'time-bucket-key', 'rolling-moments', 'rolling-extremum', 'grid-sampled-variance')
+   :value: ('asof-backward', 'time-bucket-key', 'rolling-moments', 'rolling-extremum',...
 
+
+.. py:data:: UNMEASURED
 
 .. py:data:: TILES
    :value: ('asof-join', 'time-bars', 'rolling', 'realized-variance')

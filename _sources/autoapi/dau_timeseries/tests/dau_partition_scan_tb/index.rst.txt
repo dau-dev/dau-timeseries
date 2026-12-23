@@ -1,0 +1,109 @@
+dau_timeseries.tests.dau_partition_scan_tb
+==========================================
+
+.. py:module:: dau_timeseries.tests.dau_partition_scan_tb
+
+.. autoapi-nested-parse::
+
+   The cocotb bench for ``partition-scan``: every row against the golden, for
+   each scan, under backpressure on both sides, plus the filled first rows,
+   batch reuse, the three error close-outs and the declared rate.
+
+
+
+Attributes
+----------
+
+.. autoapisummary::
+
+   dau_timeseries.tests.dau_partition_scan_tb._RNG
+   dau_timeseries.tests.dau_partition_scan_tb._ROWS
+   dau_timeseries.tests.dau_partition_scan_tb._ARITHMETIC
+
+
+Functions
+---------
+
+.. autoapisummary::
+
+   dau_timeseries.tests.dau_partition_scan_tb._config
+   dau_timeseries.tests.dau_partition_scan_tb._golden
+   dau_timeseries.tests.dau_partition_scan_tb.every_scan_matches_golden
+   dau_timeseries.tests.dau_partition_scan_tb.comparisons_read_the_exact_difference
+   dau_timeseries.tests.dau_partition_scan_tb.a_result_outside_int32_drains_the_batch_then_reports_range
+   dau_timeseries.tests.dau_partition_scan_tb.backpressure_on_both_sides
+   dau_timeseries.tests.dau_partition_scan_tb.first_rows_take_the_fill
+   dau_timeseries.tests.dau_partition_scan_tb.a_second_batch_starts_fresh_on_the_same_key
+   dau_timeseries.tests.dau_partition_scan_tb.configuration_latches_per_batch
+   dau_timeseries.tests.dau_partition_scan_tb.an_unknown_operation_drains_the_batch_then_reports_config
+   dau_timeseries.tests.dau_partition_scan_tb.a_torn_row_reports_stream_and_recovers
+   dau_timeseries.tests.dau_partition_scan_tb.constrained_random_batches_match_golden
+   dau_timeseries.tests.dau_partition_scan_tb.sustained_ingest_meets_registry_floor
+
+
+Module Contents
+---------------
+
+.. py:data:: _RNG
+
+.. py:data:: _ROWS
+
+.. py:data:: _ARITHMETIC
+
+.. py:function:: _config(src: int, dst: int, op: int, threshold: int = 12, fill: int = -9) -> dict[str, int]
+
+.. py:function:: _golden(rows, src: int, dst: int, op: int, threshold: int = 12, fill: int = -9)
+
+.. py:function:: every_scan_matches_golden(dut)
+   :async:
+
+
+.. py:function:: comparisons_read_the_exact_difference(dut)
+   :async:
+
+
+   The gap and session tests compare the exact 33-bit difference, so a
+   difference past int32 still compares right, and results that reach the
+   int32 bounds exactly are written, not refused.
+
+
+.. py:function:: a_result_outside_int32_drains_the_batch_then_reports_range(dut)
+   :async:
+
+
+.. py:function:: backpressure_on_both_sides(dut)
+   :async:
+
+
+.. py:function:: first_rows_take_the_fill(dut)
+   :async:
+
+
+.. py:function:: a_second_batch_starts_fresh_on_the_same_key(dut)
+   :async:
+
+
+   No reset between batches: the second opens on the key the first closed
+   on, and must scan from its own first row.
+
+
+.. py:function:: configuration_latches_per_batch(dut)
+   :async:
+
+
+.. py:function:: an_unknown_operation_drains_the_batch_then_reports_config(dut)
+   :async:
+
+
+.. py:function:: a_torn_row_reports_stream_and_recovers(dut)
+   :async:
+
+
+.. py:function:: constrained_random_batches_match_golden(dut)
+   :async:
+
+
+.. py:function:: sustained_ingest_meets_registry_floor(dut)
+   :async:
+
+

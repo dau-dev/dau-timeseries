@@ -527,6 +527,11 @@ window.runMermaid = runMermaid;</script>
     </a>
   </li>
   <li class="fd-tree-item">
+    <a class="fd-link" href="../../autoapi/dau_timeseries/scans/index.html">
+      <span class="fd-link-text">dau_timeseries.scans</span>
+    </a>
+  </li>
+  <li class="fd-tree-item">
     <a class="fd-link" href="../../autoapi/dau_timeseries/temporal/index.html">
       <span class="fd-link-text">dau_timeseries.temporal</span>
     </a>
@@ -562,6 +567,16 @@ window.runMermaid = runMermaid;</script>
     </a>
   </li>
   <li class="fd-tree-item">
+    <a class="fd-link" href="../../autoapi/dau_timeseries/tests/dau_partition_scan_tb/index.html">
+      <span class="fd-link-text">dau_timeseries.tests.dau_partition_scan_tb</span>
+    </a>
+  </li>
+  <li class="fd-tree-item">
+    <a class="fd-link" href="../../autoapi/dau_timeseries/tests/dau_partition_skip_tb/index.html">
+      <span class="fd-link-text">dau_timeseries.tests.dau_partition_skip_tb</span>
+    </a>
+  </li>
+  <li class="fd-tree-item">
     <a class="fd-link" href="../../autoapi/dau_timeseries/tests/dau_rolling_extremum_tb/index.html">
       <span class="fd-link-text">dau_timeseries.tests.dau_rolling_extremum_tb</span>
     </a>
@@ -572,8 +587,18 @@ window.runMermaid = runMermaid;</script>
     </a>
   </li>
   <li class="fd-tree-item">
+    <a class="fd-link" href="../../autoapi/dau_timeseries/tests/dau_rolling_window_tb/index.html">
+      <span class="fd-link-text">dau_timeseries.tests.dau_rolling_window_tb</span>
+    </a>
+  </li>
+  <li class="fd-tree-item">
     <a class="fd-link" href="../../autoapi/dau_timeseries/tests/dau_time_bucket_key_tb/index.html">
       <span class="fd-link-text">dau_timeseries.tests.dau_time_bucket_key_tb</span>
+    </a>
+  </li>
+  <li class="fd-tree-item">
+    <a class="fd-link" href="../../autoapi/dau_timeseries/tests/row_stage_tb/index.html">
+      <span class="fd-link-text">dau_timeseries.tests.row_stage_tb</span>
     </a>
   </li>
   <li class="fd-tree-item">
@@ -609,6 +634,16 @@ window.runMermaid = runMermaid;</script>
   <li class="fd-tree-item">
     <a class="fd-link" href="../../autoapi/dau_timeseries/tests/test_rolling/index.html">
       <span class="fd-link-text">dau_timeseries.tests.test_rolling</span>
+    </a>
+  </li>
+  <li class="fd-tree-item">
+    <a class="fd-link" href="../../autoapi/dau_timeseries/tests/test_row_stages/index.html">
+      <span class="fd-link-text">dau_timeseries.tests.test_row_stages</span>
+    </a>
+  </li>
+  <li class="fd-tree-item">
+    <a class="fd-link" href="../../autoapi/dau_timeseries/tests/test_scans/index.html">
+      <span class="fd-link-text">dau_timeseries.tests.test_scans</span>
     </a>
   </li>
   <li class="fd-tree-item">
@@ -1152,6 +1187,194 @@ window.runMermaid = runMermaid;</script>
 <span class="sd">    integers right up to the single divide.</span>
 <span class="sd">    """</span>
     <span class="k">return</span> <span class="n">math</span><span class="o">.</span><span class="n">sqrt</span><span class="p">(</span><span class="n">moment_var</span><span class="p">(</span><span class="n">moment</span><span class="p">,</span> <span class="n">ddof</span><span class="o">=</span><span class="n">ddof</span><span class="p">))</span></div>
+
+
+
+<span class="n">QuadRow</span> <span class="o">=</span> <span class="nb">tuple</span><span class="p">[</span><span class="nb">int</span><span class="p">,</span> <span class="nb">int</span><span class="p">,</span> <span class="nb">int</span><span class="p">,</span> <span class="nb">int</span><span class="p">]</span>
+<span class="sd">"""A row-stream row: four int32 fields, field 0 the partition key. On the</span>
+<span class="sd">wire it is two 64-bit words, ``w0 = {field1, field0}`` and</span>
+<span class="sd">``w1 = {field3, field2}``."""</span>
+
+<span class="n">INT32_MIN</span><span class="p">,</span> <span class="n">INT32_MAX</span> <span class="o">=</span> <span class="o">-</span><span class="p">(</span><span class="mi">1</span> <span class="o">&lt;&lt;</span> <span class="mi">31</span><span class="p">),</span> <span class="p">(</span><span class="mi">1</span> <span class="o">&lt;&lt;</span> <span class="mi">31</span><span class="p">)</span> <span class="o">-</span> <span class="mi">1</span>
+
+
+<div class="viewcode-block" id="_check_fields">
+<a class="viewcode-back" href="../../autoapi/dau_timeseries/temporal/index.html#dau_timeseries.temporal._check_fields">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">_check_fields</span><span class="p">(</span><span class="n">src</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span> <span class="n">dst</span><span class="p">:</span> <span class="nb">int</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+    <span class="k">if</span> <span class="ow">not</span> <span class="mi">0</span> <span class="o">&lt;=</span> <span class="n">src</span> <span class="o">&lt;=</span> <span class="mi">3</span> <span class="ow">or</span> <span class="ow">not</span> <span class="mi">0</span> <span class="o">&lt;=</span> <span class="n">dst</span> <span class="o">&lt;=</span> <span class="mi">3</span><span class="p">:</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"a quad row has four fields: source </span><span class="si">{</span><span class="n">src</span><span class="si">}</span><span class="s2"> and destination </span><span class="si">{</span><span class="n">dst</span><span class="si">}</span><span class="s2"> must be in [0, 3]"</span><span class="p">)</span></div>
+
+
+
+<div class="viewcode-block" id="_write_field">
+<a class="viewcode-back" href="../../autoapi/dau_timeseries/temporal/index.html#dau_timeseries.temporal._write_field">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">_write_field</span><span class="p">(</span><span class="n">row</span><span class="p">:</span> <span class="n">QuadRow</span><span class="p">,</span> <span class="n">dst</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span> <span class="n">value</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span> <span class="n">what</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">QuadRow</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""``row`` with field ``dst`` set to ``value``, refusing a value outside</span>
+<span class="sd">    int32: the fields encode the user's columns, so a wrapped value would be</span>
+<span class="sd">    a wrong answer. The core reports RANGE for the same input."""</span>
+    <span class="k">if</span> <span class="ow">not</span> <span class="n">INT32_MIN</span> <span class="o">&lt;=</span> <span class="n">value</span> <span class="o">&lt;=</span> <span class="n">INT32_MAX</span><span class="p">:</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">what</span><span class="si">}</span><span class="s2"> </span><span class="si">{</span><span class="n">value</span><span class="si">}</span><span class="s2"> does not fit the int32 field; the core reports RANGE"</span><span class="p">)</span>
+    <span class="n">fields</span> <span class="o">=</span> <span class="nb">list</span><span class="p">(</span><span class="n">row</span><span class="p">)</span>
+    <span class="n">fields</span><span class="p">[</span><span class="n">dst</span><span class="p">]</span> <span class="o">=</span> <span class="n">value</span>
+    <span class="k">return</span> <span class="p">(</span><span class="n">fields</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span> <span class="n">fields</span><span class="p">[</span><span class="mi">1</span><span class="p">],</span> <span class="n">fields</span><span class="p">[</span><span class="mi">2</span><span class="p">],</span> <span class="n">fields</span><span class="p">[</span><span class="mi">3</span><span class="p">])</span></div>
+
+
+
+<div class="viewcode-block" id="_partitions">
+<a class="viewcode-back" href="../../autoapi/dau_timeseries/temporal/index.html#dau_timeseries.temporal._partitions">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">_partitions</span><span class="p">(</span><span class="n">rows</span><span class="p">:</span> <span class="n">Iterable</span><span class="p">[</span><span class="n">QuadRow</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="n">Iterable</span><span class="p">[</span><span class="nb">list</span><span class="p">[</span><span class="n">QuadRow</span><span class="p">]]:</span>
+<span class="w">    </span><span class="sd">"""The runs of equal keys (field 0): a row stage's partitions. A key that</span>
+<span class="sd">    comes back later is a new partition, as it is in the core."""</span>
+    <span class="k">for</span> <span class="n">_</span><span class="p">,</span> <span class="n">run</span> <span class="ow">in</span> <span class="n">groupby</span><span class="p">(</span><span class="n">rows</span><span class="p">,</span> <span class="n">key</span><span class="o">=</span><span class="k">lambda</span> <span class="n">row</span><span class="p">:</span> <span class="n">row</span><span class="p">[</span><span class="mi">0</span><span class="p">]):</span>
+        <span class="k">yield</span> <span class="nb">list</span><span class="p">(</span><span class="n">run</span><span class="p">)</span></div>
+
+
+
+<div class="viewcode-block" id="RowStageErrorCode">
+<a class="viewcode-back" href="../../autoapi/dau_timeseries/temporal/index.html#dau_timeseries.temporal.RowStageErrorCode">[docs]</a>
+<span class="k">class</span><span class="w"> </span><span class="nc">RowStageErrorCode</span><span class="p">(</span><span class="n">IntEnum</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""Status codes of the row-stage cores (rolling-window, partition-scan,</span>
+<span class="sd">    partition-skip); the values are their ``status_error_code`` wire</span>
+<span class="sd">    encoding."""</span>
+
+    <span class="n">OK</span> <span class="o">=</span> <span class="mi">0</span>
+    <span class="n">CONFIG</span> <span class="o">=</span> <span class="mi">1</span>  <span class="c1"># an operation code with no operation</span>
+    <span class="n">STREAM</span> <span class="o">=</span> <span class="mi">2</span>  <span class="c1"># hardware only: a row torn by input_last on its first word</span>
+    <span class="n">RANGE</span> <span class="o">=</span> <span class="mi">4</span>  <span class="c1"># a result outside int32; the goldens raise ValueError</span></div>
+
+
+
+<div class="viewcode-block" id="RollingOp">
+<a class="viewcode-back" href="../../autoapi/dau_timeseries/temporal/index.html#dau_timeseries.temporal.RollingOp">[docs]</a>
+<span class="k">class</span><span class="w"> </span><span class="nc">RollingOp</span><span class="p">(</span><span class="n">IntEnum</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""What the rolling-window core computes over a window; the values are its</span>
+<span class="sd">    ``cfg_op`` encoding."""</span>
+
+    <span class="n">SUM</span> <span class="o">=</span> <span class="mi">0</span>
+    <span class="n">MIN</span> <span class="o">=</span> <span class="mi">1</span>
+    <span class="n">MAX</span> <span class="o">=</span> <span class="mi">2</span></div>
+
+
+
+<div class="viewcode-block" id="rolling_window_rows">
+<a class="viewcode-back" href="../../autoapi/dau_timeseries/temporal/index.html#dau_timeseries.temporal.rolling_window_rows">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">rolling_window_rows</span><span class="p">(</span><span class="n">rows</span><span class="p">:</span> <span class="n">Iterable</span><span class="p">[</span><span class="n">QuadRow</span><span class="p">],</span> <span class="o">*</span><span class="p">,</span> <span class="n">cfg_src_field</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span> <span class="n">cfg_dst_field</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span> <span class="n">cfg_op</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span> <span class="n">WINDOW</span><span class="p">:</span> <span class="nb">int</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">[</span><span class="n">QuadRow</span><span class="p">]:</span>
+<span class="w">    </span><span class="sd">"""Golden semantics for the rolling-window row stage: every row, with field</span>
+<span class="sd">    ``cfg_dst_field`` replaced by the sum, minimum or maximum</span>
+<span class="sd">    (:class:`RollingOp`) of field ``cfg_src_field`` over the last ``WINDOW``</span>
+<span class="sd">    rows of its partition (field 0), the row itself included. The keywords</span>
+<span class="sd">    are the core's config ports and module parameter, by name.</span>
+
+<span class="sd">    Matches ``pl.col(x).rolling_sum/min/max(window_size=WINDOW,</span>
+<span class="sd">    min_samples=1).over(key)``: the first ``WINDOW - 1`` rows of a partition</span>
+<span class="sd">    take the partial window of the rows so far, so no row is null and none</span>
+<span class="sd">    drops. Rows are staged grouped by partition. Raises ``ValueError`` for a</span>
+<span class="sd">    window sum outside int32, where the core reports RANGE."""</span>
+    <span class="n">_check_fields</span><span class="p">(</span><span class="n">cfg_src_field</span><span class="p">,</span> <span class="n">cfg_dst_field</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">WINDOW</span> <span class="o">&lt;</span> <span class="mi">1</span><span class="p">:</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"WINDOW must be positive, got </span><span class="si">{</span><span class="n">WINDOW</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+    <span class="n">reduce</span> <span class="o">=</span> <span class="p">{</span><span class="n">RollingOp</span><span class="o">.</span><span class="n">SUM</span><span class="p">:</span> <span class="nb">sum</span><span class="p">,</span> <span class="n">RollingOp</span><span class="o">.</span><span class="n">MIN</span><span class="p">:</span> <span class="nb">min</span><span class="p">,</span> <span class="n">RollingOp</span><span class="o">.</span><span class="n">MAX</span><span class="p">:</span> <span class="nb">max</span><span class="p">}[</span><span class="n">RollingOp</span><span class="p">(</span><span class="n">cfg_op</span><span class="p">)]</span>
+    <span class="n">out</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="n">QuadRow</span><span class="p">]</span> <span class="o">=</span> <span class="p">[]</span>
+    <span class="k">for</span> <span class="n">partition</span> <span class="ow">in</span> <span class="n">_partitions</span><span class="p">(</span><span class="n">rows</span><span class="p">):</span>
+        <span class="n">values</span> <span class="o">=</span> <span class="p">[</span><span class="n">row</span><span class="p">[</span><span class="n">cfg_src_field</span><span class="p">]</span> <span class="k">for</span> <span class="n">row</span> <span class="ow">in</span> <span class="n">partition</span><span class="p">]</span>
+        <span class="k">for</span> <span class="n">index</span><span class="p">,</span> <span class="n">row</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">partition</span><span class="p">):</span>
+            <span class="n">out</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">_write_field</span><span class="p">(</span><span class="n">row</span><span class="p">,</span> <span class="n">cfg_dst_field</span><span class="p">,</span> <span class="n">reduce</span><span class="p">(</span><span class="n">values</span><span class="p">[</span><span class="nb">max</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="n">index</span> <span class="o">+</span> <span class="mi">1</span> <span class="o">-</span> <span class="n">WINDOW</span><span class="p">)</span> <span class="p">:</span> <span class="n">index</span> <span class="o">+</span> <span class="mi">1</span><span class="p">]),</span> <span class="s2">"a rolling sum"</span><span class="p">))</span>
+    <span class="k">return</span> <span class="n">out</span></div>
+
+
+
+<div class="viewcode-block" id="ScanOp">
+<a class="viewcode-back" href="../../autoapi/dau_timeseries/temporal/index.html#dau_timeseries.temporal.ScanOp">[docs]</a>
+<span class="k">class</span><span class="w"> </span><span class="nc">ScanOp</span><span class="p">(</span><span class="n">IntEnum</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""What the partition-scan core writes; the values are its ``cfg_op``</span>
+<span class="sd">    encoding. ``v`` is the source field, ``prev`` the previous row's in the</span>
+<span class="sd">    same partition and ``d = v - prev``; on a partition's first row, where</span>
+<span class="sd">    polars has no ``prev``, the scan writes ``fill`` (``cfg_fill``) or 0."""</span>
+
+    <span class="n">DIFF</span> <span class="o">=</span> <span class="mi">0</span>  <span class="c1"># d; fill on the first row</span>
+    <span class="n">CUM_SUM</span> <span class="o">=</span> <span class="mi">1</span>  <span class="c1"># running sum</span>
+    <span class="n">CUM_COUNT</span> <span class="o">=</span> <span class="mi">2</span>  <span class="c1"># rows so far, from 1</span>
+    <span class="n">CUM_MAX</span> <span class="o">=</span> <span class="mi">3</span>  <span class="c1"># running maximum</span>
+    <span class="n">CUM_MIN</span> <span class="o">=</span> <span class="mi">4</span>  <span class="c1"># running minimum</span>
+    <span class="n">GAP</span> <span class="o">=</span> <span class="mi">5</span>  <span class="c1"># 1 where d &gt; threshold, else 0; 0 on the first row</span>
+    <span class="n">SESSION</span> <span class="o">=</span> <span class="mi">6</span>  <span class="c1"># how many rows so far had d &gt; threshold, from 0</span>
+    <span class="n">INCREASE</span> <span class="o">=</span> <span class="mi">7</span>  <span class="c1"># v where d &lt; 0 (a counter reset), else d; fill on the first row</span>
+    <span class="n">SHIFT</span> <span class="o">=</span> <span class="mi">8</span>  <span class="c1"># prev; fill on the first row</span></div>
+
+
+
+<div class="viewcode-block" id="partition_scan_rows">
+<a class="viewcode-back" href="../../autoapi/dau_timeseries/temporal/index.html#dau_timeseries.temporal.partition_scan_rows">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">partition_scan_rows</span><span class="p">(</span>
+    <span class="n">rows</span><span class="p">:</span> <span class="n">Iterable</span><span class="p">[</span><span class="n">QuadRow</span><span class="p">],</span> <span class="o">*</span><span class="p">,</span> <span class="n">cfg_src_field</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span> <span class="n">cfg_dst_field</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span> <span class="n">cfg_op</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span> <span class="n">cfg_threshold</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span> <span class="n">cfg_fill</span><span class="p">:</span> <span class="nb">int</span>
+<span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">[</span><span class="n">QuadRow</span><span class="p">]:</span>
+<span class="w">    </span><span class="sd">"""Golden semantics for the partition-scan row stage: every row, with field</span>
+<span class="sd">    ``cfg_dst_field`` replaced by a running function of field</span>
+<span class="sd">    ``cfg_src_field`` over the rows of its partition (field 0) so far, as</span>
+<span class="sd">    :class:`ScanOp` defines; the other fields pass through. The keywords are</span>
+<span class="sd">    the core's config ports, by name; ``cfg_threshold`` is read by the gap and</span>
+<span class="sd">    session scans and ``cfg_fill`` by diff, increase and shift.</span>
+
+<span class="sd">    Matches, each ``.over(key)``: ``diff().fill_null(fill)``, ``cum_sum()``,</span>
+<span class="sd">    ``cum_count()``, ``cum_max()``, ``cum_min()``,</span>
+<span class="sd">    ``(diff() &gt; threshold).fill_null(False)``,</span>
+<span class="sd">    ``(diff() &gt; threshold).fill_null(False).cum_sum()``,</span>
+<span class="sd">    ``when(diff() &lt; 0).then(x).otherwise(diff()).fill_null(fill)`` and</span>
+<span class="sd">    ``shift(1).fill_null(fill)``. ``d`` is exact; a written value outside</span>
+<span class="sd">    int32 (a difference, an increase or a running sum) raises ``ValueError``,</span>
+<span class="sd">    where the core reports RANGE."""</span>
+    <span class="n">_check_fields</span><span class="p">(</span><span class="n">cfg_src_field</span><span class="p">,</span> <span class="n">cfg_dst_field</span><span class="p">)</span>
+    <span class="n">scan</span> <span class="o">=</span> <span class="n">ScanOp</span><span class="p">(</span><span class="n">cfg_op</span><span class="p">)</span>
+    <span class="k">for</span> <span class="n">name</span><span class="p">,</span> <span class="n">value</span> <span class="ow">in</span> <span class="p">((</span><span class="s2">"cfg_threshold"</span><span class="p">,</span> <span class="n">cfg_threshold</span><span class="p">),</span> <span class="p">(</span><span class="s2">"cfg_fill"</span><span class="p">,</span> <span class="n">cfg_fill</span><span class="p">)):</span>
+        <span class="k">if</span> <span class="ow">not</span> <span class="n">INT32_MIN</span> <span class="o">&lt;=</span> <span class="n">value</span> <span class="o">&lt;=</span> <span class="n">INT32_MAX</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">name</span><span class="si">}</span><span class="s2"> </span><span class="si">{</span><span class="n">value</span><span class="si">}</span><span class="s2"> is not an int32"</span><span class="p">)</span>
+    <span class="n">out</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="n">QuadRow</span><span class="p">]</span> <span class="o">=</span> <span class="p">[]</span>
+    <span class="k">for</span> <span class="n">partition</span> <span class="ow">in</span> <span class="n">_partitions</span><span class="p">(</span><span class="n">rows</span><span class="p">):</span>
+        <span class="n">prev</span><span class="p">:</span> <span class="nb">int</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span>
+        <span class="n">acc</span> <span class="o">=</span> <span class="mi">0</span>
+        <span class="k">for</span> <span class="n">row</span> <span class="ow">in</span> <span class="n">partition</span><span class="p">:</span>
+            <span class="n">value</span> <span class="o">=</span> <span class="n">row</span><span class="p">[</span><span class="n">cfg_src_field</span><span class="p">]</span>
+            <span class="k">if</span> <span class="n">prev</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+                <span class="n">acc</span> <span class="o">=</span> <span class="p">{</span><span class="n">ScanOp</span><span class="o">.</span><span class="n">CUM_SUM</span><span class="p">:</span> <span class="n">value</span><span class="p">,</span> <span class="n">ScanOp</span><span class="o">.</span><span class="n">CUM_COUNT</span><span class="p">:</span> <span class="mi">1</span><span class="p">,</span> <span class="n">ScanOp</span><span class="o">.</span><span class="n">CUM_MAX</span><span class="p">:</span> <span class="n">value</span><span class="p">,</span> <span class="n">ScanOp</span><span class="o">.</span><span class="n">CUM_MIN</span><span class="p">:</span> <span class="n">value</span><span class="p">}</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">scan</span><span class="p">,</span> <span class="mi">0</span><span class="p">)</span>
+                <span class="k">if</span> <span class="n">scan</span> <span class="ow">in</span> <span class="p">(</span><span class="n">ScanOp</span><span class="o">.</span><span class="n">DIFF</span><span class="p">,</span> <span class="n">ScanOp</span><span class="o">.</span><span class="n">INCREASE</span><span class="p">,</span> <span class="n">ScanOp</span><span class="o">.</span><span class="n">SHIFT</span><span class="p">):</span>
+                    <span class="n">acc</span> <span class="o">=</span> <span class="n">cfg_fill</span>
+            <span class="k">else</span><span class="p">:</span>
+                <span class="n">delta</span> <span class="o">=</span> <span class="n">value</span> <span class="o">-</span> <span class="n">prev</span>
+                <span class="k">if</span> <span class="n">scan</span> <span class="ow">is</span> <span class="n">ScanOp</span><span class="o">.</span><span class="n">DIFF</span><span class="p">:</span>
+                    <span class="n">acc</span> <span class="o">=</span> <span class="n">delta</span>
+                <span class="k">elif</span> <span class="n">scan</span> <span class="ow">is</span> <span class="n">ScanOp</span><span class="o">.</span><span class="n">CUM_SUM</span><span class="p">:</span>
+                    <span class="n">acc</span> <span class="o">+=</span> <span class="n">value</span>
+                <span class="k">elif</span> <span class="n">scan</span> <span class="ow">is</span> <span class="n">ScanOp</span><span class="o">.</span><span class="n">CUM_COUNT</span><span class="p">:</span>
+                    <span class="n">acc</span> <span class="o">+=</span> <span class="mi">1</span>
+                <span class="k">elif</span> <span class="n">scan</span> <span class="ow">is</span> <span class="n">ScanOp</span><span class="o">.</span><span class="n">CUM_MAX</span><span class="p">:</span>
+                    <span class="n">acc</span> <span class="o">=</span> <span class="nb">max</span><span class="p">(</span><span class="n">acc</span><span class="p">,</span> <span class="n">value</span><span class="p">)</span>
+                <span class="k">elif</span> <span class="n">scan</span> <span class="ow">is</span> <span class="n">ScanOp</span><span class="o">.</span><span class="n">CUM_MIN</span><span class="p">:</span>
+                    <span class="n">acc</span> <span class="o">=</span> <span class="nb">min</span><span class="p">(</span><span class="n">acc</span><span class="p">,</span> <span class="n">value</span><span class="p">)</span>
+                <span class="k">elif</span> <span class="n">scan</span> <span class="ow">is</span> <span class="n">ScanOp</span><span class="o">.</span><span class="n">GAP</span><span class="p">:</span>
+                    <span class="n">acc</span> <span class="o">=</span> <span class="nb">int</span><span class="p">(</span><span class="n">delta</span> <span class="o">&gt;</span> <span class="n">cfg_threshold</span><span class="p">)</span>
+                <span class="k">elif</span> <span class="n">scan</span> <span class="ow">is</span> <span class="n">ScanOp</span><span class="o">.</span><span class="n">SESSION</span><span class="p">:</span>
+                    <span class="n">acc</span> <span class="o">+=</span> <span class="n">delta</span> <span class="o">&gt;</span> <span class="n">cfg_threshold</span>
+                <span class="k">elif</span> <span class="n">scan</span> <span class="ow">is</span> <span class="n">ScanOp</span><span class="o">.</span><span class="n">INCREASE</span><span class="p">:</span>
+                    <span class="n">acc</span> <span class="o">=</span> <span class="n">value</span> <span class="k">if</span> <span class="n">delta</span> <span class="o">&lt;</span> <span class="mi">0</span> <span class="k">else</span> <span class="n">delta</span>
+                <span class="k">else</span><span class="p">:</span>
+                    <span class="n">acc</span> <span class="o">=</span> <span class="n">prev</span>
+            <span class="n">prev</span> <span class="o">=</span> <span class="n">value</span>
+            <span class="n">out</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">_write_field</span><span class="p">(</span><span class="n">row</span><span class="p">,</span> <span class="n">cfg_dst_field</span><span class="p">,</span> <span class="n">acc</span><span class="p">,</span> <span class="sa">f</span><span class="s2">"a </span><span class="si">{</span><span class="n">scan</span><span class="o">.</span><span class="n">name</span><span class="o">.</span><span class="n">lower</span><span class="p">()</span><span class="si">}</span><span class="s2"> result"</span><span class="p">))</span>
+    <span class="k">return</span> <span class="n">out</span></div>
+
+
+
+<div class="viewcode-block" id="partition_skip_rows">
+<a class="viewcode-back" href="../../autoapi/dau_timeseries/temporal/index.html#dau_timeseries.temporal.partition_skip_rows">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">partition_skip_rows</span><span class="p">(</span><span class="n">rows</span><span class="p">:</span> <span class="n">Iterable</span><span class="p">[</span><span class="n">QuadRow</span><span class="p">],</span> <span class="o">*</span><span class="p">,</span> <span class="n">cfg_count</span><span class="p">:</span> <span class="nb">int</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">[</span><span class="n">QuadRow</span><span class="p">]:</span>
+<span class="w">    </span><span class="sd">"""Golden semantics for the partition-skip filter: the rows of each</span>
+<span class="sd">    partition (field 0) after its first ``cfg_count``, untouched; a</span>
+<span class="sd">    ``cfg_count`` of zero or less keeps every row. Matches</span>
+<span class="sd">    ``frame.filter(pl.int_range(pl.len()).over(key) &gt;= count)``, which is how</span>
+<span class="sd">    a query keeps the full windows of a rolling statistic."""</span>
+    <span class="k">if</span> <span class="ow">not</span> <span class="n">INT32_MIN</span> <span class="o">&lt;=</span> <span class="n">cfg_count</span> <span class="o">&lt;=</span> <span class="n">INT32_MAX</span><span class="p">:</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"cfg_count </span><span class="si">{</span><span class="n">cfg_count</span><span class="si">}</span><span class="s2"> is not an int32"</span><span class="p">)</span>
+    <span class="k">return</span> <span class="p">[</span><span class="n">row</span> <span class="k">for</span> <span class="n">partition</span> <span class="ow">in</span> <span class="n">_partitions</span><span class="p">(</span><span class="n">rows</span><span class="p">)</span> <span class="k">for</span> <span class="n">index</span><span class="p">,</span> <span class="n">row</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">partition</span><span class="p">)</span> <span class="k">if</span> <span class="n">index</span> <span class="o">&gt;=</span> <span class="n">cfg_count</span><span class="p">]</span></div>
 
 
 

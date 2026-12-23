@@ -28,7 +28,7 @@
     <link rel="index" title="Index" href="../../../genindex.html" />
     <link rel="search" title="Search" href="../../../search.html" />
     <link rel="next" title="dau_timeseries.tests" href="../tests/index.html" />
-    <link rel="prev" title="dau_timeseries.rolling" href="../rolling/index.html" />
+    <link rel="prev" title="dau_timeseries.scans" href="../scans/index.html" />
     <script>
       (function () {
         var root = document.documentElement;
@@ -123,6 +123,11 @@
     </a>
   </li>
   <li class="fd-tree-item">
+    <a class="fd-link" href="../scans/index.html">
+      <span class="fd-link-text">dau_timeseries.scans</span>
+    </a>
+  </li>
+  <li class="fd-tree-item">
     <a class="fd-link fd-current" href="#">
       <span class="fd-link-text">dau_timeseries.temporal</span>
     </a>
@@ -158,6 +163,16 @@
     </a>
   </li>
   <li class="fd-tree-item">
+    <a class="fd-link" href="../tests/dau_partition_scan_tb/index.html">
+      <span class="fd-link-text">dau_timeseries.tests.dau_partition_scan_tb</span>
+    </a>
+  </li>
+  <li class="fd-tree-item">
+    <a class="fd-link" href="../tests/dau_partition_skip_tb/index.html">
+      <span class="fd-link-text">dau_timeseries.tests.dau_partition_skip_tb</span>
+    </a>
+  </li>
+  <li class="fd-tree-item">
     <a class="fd-link" href="../tests/dau_rolling_extremum_tb/index.html">
       <span class="fd-link-text">dau_timeseries.tests.dau_rolling_extremum_tb</span>
     </a>
@@ -168,8 +183,18 @@
     </a>
   </li>
   <li class="fd-tree-item">
+    <a class="fd-link" href="../tests/dau_rolling_window_tb/index.html">
+      <span class="fd-link-text">dau_timeseries.tests.dau_rolling_window_tb</span>
+    </a>
+  </li>
+  <li class="fd-tree-item">
     <a class="fd-link" href="../tests/dau_time_bucket_key_tb/index.html">
       <span class="fd-link-text">dau_timeseries.tests.dau_time_bucket_key_tb</span>
+    </a>
+  </li>
+  <li class="fd-tree-item">
+    <a class="fd-link" href="../tests/row_stage_tb/index.html">
+      <span class="fd-link-text">dau_timeseries.tests.row_stage_tb</span>
     </a>
   </li>
   <li class="fd-tree-item">
@@ -205,6 +230,16 @@
   <li class="fd-tree-item">
     <a class="fd-link" href="../tests/test_rolling/index.html">
       <span class="fd-link-text">dau_timeseries.tests.test_rolling</span>
+    </a>
+  </li>
+  <li class="fd-tree-item">
+    <a class="fd-link" href="../tests/test_row_stages/index.html">
+      <span class="fd-link-text">dau_timeseries.tests.test_row_stages</span>
+    </a>
+  </li>
+  <li class="fd-tree-item">
+    <a class="fd-link" href="../tests/test_scans/index.html">
+      <span class="fd-link-text">dau_timeseries.tests.test_scans</span>
     </a>
   </li>
   <li class="fd-tree-item">
@@ -386,6 +421,84 @@
     <a href="#dau_timeseries.temporal.moment_std">moment_std()</a>
   </li>
   <li class="fd-toc-item" data-depth="2">
+    <a href="#dau_timeseries.temporal.QuadRow">QuadRow</a>
+  </li>
+  <li class="fd-toc-item" data-depth="2">
+    <a href="#dau_timeseries.temporal._check_fields">_check_fields()</a>
+  </li>
+  <li class="fd-toc-item" data-depth="2">
+    <a href="#dau_timeseries.temporal._write_field">_write_field()</a>
+  </li>
+  <li class="fd-toc-item" data-depth="2">
+    <a href="#dau_timeseries.temporal._partitions">_partitions()</a>
+  </li>
+  <li class="fd-toc-item" data-depth="2">
+    <a href="#dau_timeseries.temporal.RowStageErrorCode">RowStageErrorCode</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
+    <a href="#dau_timeseries.temporal.RowStageErrorCode.OK">RowStageErrorCode.OK</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
+    <a href="#dau_timeseries.temporal.RowStageErrorCode.CONFIG">RowStageErrorCode.CONFIG</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
+    <a href="#dau_timeseries.temporal.RowStageErrorCode.STREAM">RowStageErrorCode.STREAM</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
+    <a href="#dau_timeseries.temporal.RowStageErrorCode.RANGE">RowStageErrorCode.RANGE</a>
+  </li>
+  <li class="fd-toc-item" data-depth="2">
+    <a href="#dau_timeseries.temporal.RollingOp">RollingOp</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
+    <a href="#dau_timeseries.temporal.RollingOp.SUM">RollingOp.SUM</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
+    <a href="#dau_timeseries.temporal.RollingOp.MIN">RollingOp.MIN</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
+    <a href="#dau_timeseries.temporal.RollingOp.MAX">RollingOp.MAX</a>
+  </li>
+  <li class="fd-toc-item" data-depth="2">
+    <a href="#dau_timeseries.temporal.rolling_window_rows">rolling_window_rows()</a>
+  </li>
+  <li class="fd-toc-item" data-depth="2">
+    <a href="#dau_timeseries.temporal.ScanOp">ScanOp</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
+    <a href="#dau_timeseries.temporal.ScanOp.DIFF">ScanOp.DIFF</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
+    <a href="#dau_timeseries.temporal.ScanOp.CUM_SUM">ScanOp.CUM_SUM</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
+    <a href="#dau_timeseries.temporal.ScanOp.CUM_COUNT">ScanOp.CUM_COUNT</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
+    <a href="#dau_timeseries.temporal.ScanOp.CUM_MAX">ScanOp.CUM_MAX</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
+    <a href="#dau_timeseries.temporal.ScanOp.CUM_MIN">ScanOp.CUM_MIN</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
+    <a href="#dau_timeseries.temporal.ScanOp.GAP">ScanOp.GAP</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
+    <a href="#dau_timeseries.temporal.ScanOp.SESSION">ScanOp.SESSION</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
+    <a href="#dau_timeseries.temporal.ScanOp.INCREASE">ScanOp.INCREASE</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
+    <a href="#dau_timeseries.temporal.ScanOp.SHIFT">ScanOp.SHIFT</a>
+  </li>
+  <li class="fd-toc-item" data-depth="2">
+    <a href="#dau_timeseries.temporal.partition_scan_rows">partition_scan_rows()</a>
+  </li>
+  <li class="fd-toc-item" data-depth="2">
+    <a href="#dau_timeseries.temporal.partition_skip_rows">partition_skip_rows()</a>
+  </li>
+  <li class="fd-toc-item" data-depth="2">
     <a href="#dau_timeseries.temporal.GridVarianceErrorCode">GridVarianceErrorCode</a>
   </li>
   <li class="fd-toc-item" data-depth="3">
@@ -491,6 +604,9 @@ Both streams are ordered by <code class="docutils literal notranslate"><span cla
 <tr class="row-odd"><td><p><a class="reference internal" href="#dau_timeseries.temporal.MarketRow" title="dau_timeseries.temporal.MarketRow"><code class="xref py py-obj docutils literal notranslate"><span class="pre">MarketRow</span></code></a></p></td>
 <td><p></p></td>
 </tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#dau_timeseries.temporal.QuadRow" title="dau_timeseries.temporal.QuadRow"><code class="xref py py-obj docutils literal notranslate"><span class="pre">QuadRow</span></code></a></p></td>
+<td><p>four int32 fields, field 0 the partition key. On the</p></td>
+</tr>
 </tbody>
 </table>
 </section>
@@ -504,13 +620,22 @@ Both streams are ordered by <code class="docutils literal notranslate"><span cla
 <tr class="row-even"><td><p><a class="reference internal" href="#dau_timeseries.temporal.RollingMoment" title="dau_timeseries.temporal.RollingMoment"><code class="xref py py-obj docutils literal notranslate"><span class="pre">RollingMoment</span></code></a></p></td>
 <td><p>The exact integer accumulators of one full rolling window — mean and</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="#dau_timeseries.temporal.GridVarianceErrorCode" title="dau_timeseries.temporal.GridVarianceErrorCode"><code class="xref py py-obj docutils literal notranslate"><span class="pre">GridVarianceErrorCode</span></code></a></p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="#dau_timeseries.temporal.RowStageErrorCode" title="dau_timeseries.temporal.RowStageErrorCode"><code class="xref py py-obj docutils literal notranslate"><span class="pre">RowStageErrorCode</span></code></a></p></td>
+<td><p>Status codes of the row-stage cores (rolling-window, partition-scan,</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#dau_timeseries.temporal.RollingOp" title="dau_timeseries.temporal.RollingOp"><code class="xref py py-obj docutils literal notranslate"><span class="pre">RollingOp</span></code></a></p></td>
+<td><p>What the rolling-window core computes over a window; the values are its</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#dau_timeseries.temporal.ScanOp" title="dau_timeseries.temporal.ScanOp"><code class="xref py py-obj docutils literal notranslate"><span class="pre">ScanOp</span></code></a></p></td>
+<td><p>What the partition-scan core writes; the values are its <code class="docutils literal notranslate"><span class="pre">cfg_op</span></code></p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#dau_timeseries.temporal.GridVarianceErrorCode" title="dau_timeseries.temporal.GridVarianceErrorCode"><code class="xref py py-obj docutils literal notranslate"><span class="pre">GridVarianceErrorCode</span></code></a></p></td>
 <td><p>Status codes for the grid-sampled-variance core; the values are its</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="#dau_timeseries.temporal.GridVariance" title="dau_timeseries.temporal.GridVariance"><code class="xref py py-obj docutils literal notranslate"><span class="pre">GridVariance</span></code></a></p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="#dau_timeseries.temporal.GridVariance" title="dau_timeseries.temporal.GridVariance"><code class="xref py py-obj docutils literal notranslate"><span class="pre">GridVariance</span></code></a></p></td>
 <td><p>One key's realized variance on the grid: the sum of squared steps</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="#dau_timeseries.temporal.MarketStream" title="dau_timeseries.temporal.MarketStream"><code class="xref py py-obj docutils literal notranslate"><span class="pre">MarketStream</span></code></a></p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="#dau_timeseries.temporal.MarketStream" title="dau_timeseries.temporal.MarketStream"><code class="xref py py-obj docutils literal notranslate"><span class="pre">MarketStream</span></code></a></p></td>
 <td><p>A deterministic (seeded) quote/trade fixture in the encoded domain, both</p></td>
 </tr>
 </tbody>
@@ -585,6 +710,24 @@ Both streams are ordered by <code class="docutils literal notranslate"><span cla
 </tr>
 <tr class="row-even"><td><p><a class="reference internal" href="#dau_timeseries.temporal.moment_std" title="dau_timeseries.temporal.moment_std"><code class="xref py py-obj docutils literal notranslate"><span class="pre">moment_std</span></code></a>(moment, *[, ddof]) → float</p></td>
 <td><p>Sample standard deviation from a rolling moment.</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#dau_timeseries.temporal._check_fields" title="dau_timeseries.temporal._check_fields"><code class="xref py py-obj docutils literal notranslate"><span class="pre">_check_fields</span></code></a>(src, dst) → None</p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#dau_timeseries.temporal._write_field" title="dau_timeseries.temporal._write_field"><code class="xref py py-obj docutils literal notranslate"><span class="pre">_write_field</span></code></a>(row, dst, value, what) → QuadRow</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">row</span></code> with field <code class="docutils literal notranslate"><span class="pre">dst</span></code> set to <code class="docutils literal notranslate"><span class="pre">value</span></code>, refusing a value outside</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#dau_timeseries.temporal._partitions" title="dau_timeseries.temporal._partitions"><code class="xref py py-obj docutils literal notranslate"><span class="pre">_partitions</span></code></a>(rows) → collections.abc.Iterable[list[QuadRow]]</p></td>
+<td><p>The runs of equal keys (field 0): a row stage's partitions. A key that</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#dau_timeseries.temporal.rolling_window_rows" title="dau_timeseries.temporal.rolling_window_rows"><code class="xref py py-obj docutils literal notranslate"><span class="pre">rolling_window_rows</span></code></a>(rows, *, cfg_src_field, ...) → list[QuadRow]</p></td>
+<td><p>Golden semantics for the rolling-window row stage: every row, with field</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#dau_timeseries.temporal.partition_scan_rows" title="dau_timeseries.temporal.partition_scan_rows"><code class="xref py py-obj docutils literal notranslate"><span class="pre">partition_scan_rows</span></code></a>(rows, *, cfg_src_field, ...) → list[QuadRow]</p></td>
+<td><p>Golden semantics for the partition-scan row stage: every row, with field</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#dau_timeseries.temporal.partition_skip_rows" title="dau_timeseries.temporal.partition_skip_rows"><code class="xref py py-obj docutils literal notranslate"><span class="pre">partition_skip_rows</span></code></a>(rows, *, cfg_count) → list[QuadRow]</p></td>
+<td><p>Golden semantics for the partition-skip filter: the rows of each</p></td>
 </tr>
 <tr class="row-odd"><td><p><a class="reference internal" href="#dau_timeseries.temporal.grid_sampled_variance" title="dau_timeseries.temporal.grid_sampled_variance"><code class="xref py py-obj docutils literal notranslate"><span class="pre">grid_sampled_variance</span></code></a>(records, *, shift, last) → tuple[list[GridVariance], GridVarianceErrorCode]</p></td>
 <td><p>Golden semantics for the grid-sampled-variance core: realized variance</p></td>
@@ -914,6 +1057,193 @@ divides before it roots – which is why the numerator stays exact
 integers right up to the single divide.</p>
 </dd></dl>
 
+<dl class="py data">
+<dt class="sig sig-object py" id="dau_timeseries.temporal.QuadRow">
+<span class="sig-prename descclassname"><span class="pre">dau_timeseries.temporal.</span></span><span class="sig-name descname"><span class="pre">QuadRow</span></span><a class="headerlink" href="#dau_timeseries.temporal.QuadRow" title="Link to this definition">¶</a></dt>
+<dd><p>four int32 fields, field 0 the partition key. On the
+wire it is two 64-bit words, <code class="docutils literal notranslate"><span class="pre">w0</span> <span class="pre">=</span> <span class="pre">{field1,</span> <span class="pre">field0}</span></code> and
+<code class="docutils literal notranslate"><span class="pre">w1</span> <span class="pre">=</span> <span class="pre">{field3,</span> <span class="pre">field2}</span></code>.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>A row-stream row</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="dau_timeseries.temporal._check_fields">
+<span class="sig-prename descclassname"><span class="pre">dau_timeseries.temporal.</span></span><span class="sig-name descname"><span class="pre">_check_fields</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">src</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">dst</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">None</span></span></span><a class="reference internal" href="../../../_modules/dau_timeseries/temporal.html#_check_fields"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#dau_timeseries.temporal._check_fields" title="Link to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="dau_timeseries.temporal._write_field">
+<span class="sig-prename descclassname"><span class="pre">dau_timeseries.temporal.</span></span><span class="sig-name descname"><span class="pre">_write_field</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">row</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">QuadRow</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">dst</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">value</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">what</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">QuadRow</span></span></span><a class="reference internal" href="../../../_modules/dau_timeseries/temporal.html#_write_field"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#dau_timeseries.temporal._write_field" title="Link to this definition">¶</a></dt>
+<dd><p><code class="docutils literal notranslate"><span class="pre">row</span></code> with field <code class="docutils literal notranslate"><span class="pre">dst</span></code> set to <code class="docutils literal notranslate"><span class="pre">value</span></code>, refusing a value outside
+int32: the fields encode the user’s columns, so a wrapped value would be
+a wrong answer. The core reports RANGE for the same input.</p>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="dau_timeseries.temporal._partitions">
+<span class="sig-prename descclassname"><span class="pre">dau_timeseries.temporal.</span></span><span class="sig-name descname"><span class="pre">_partitions</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">rows</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">collections.abc.Iterable</span><span class="p"><span class="pre">[</span></span><span class="pre">QuadRow</span><span class="p"><span class="pre">]</span></span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">collections.abc.Iterable</span><span class="p"><span class="pre">[</span></span><span class="pre">list</span><span class="p"><span class="pre">[</span></span><span class="pre">QuadRow</span><span class="p"><span class="pre">]</span></span><span class="p"><span class="pre">]</span></span></span></span><a class="reference internal" href="../../../_modules/dau_timeseries/temporal.html#_partitions"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#dau_timeseries.temporal._partitions" title="Link to this definition">¶</a></dt>
+<dd><p>The runs of equal keys (field 0): a row stage’s partitions. A key that
+comes back later is a new partition, as it is in the core.</p>
+</dd></dl>
+
+<dl class="py class">
+<dt class="sig sig-object py" id="dau_timeseries.temporal.RowStageErrorCode">
+<em class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">dau_timeseries.temporal.</span></span><span class="sig-name descname"><span class="pre">RowStageErrorCode</span></span><a class="reference internal" href="../../../_modules/dau_timeseries/temporal.html#RowStageErrorCode"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#dau_timeseries.temporal.RowStageErrorCode" title="Link to this definition">¶</a></dt>
+<dd><p>Bases: <code class="xref py py-obj docutils literal notranslate"><span class="pre">enum.IntEnum</span></code></p>
+<p>Status codes of the row-stage cores (rolling-window, partition-scan,
+partition-skip); the values are their <code class="docutils literal notranslate"><span class="pre">status_error_code</span></code> wire
+encoding.</p>
+<p>Initialize self.  See help(type(self)) for accurate signature.</p>
+<dl class="py attribute">
+<dt class="sig sig-object py" id="dau_timeseries.temporal.RowStageErrorCode.OK">
+<span class="sig-name descname"><span class="pre">OK</span></span><em class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">0</span></em><a class="headerlink" href="#dau_timeseries.temporal.RowStageErrorCode.OK" title="Link to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="dau_timeseries.temporal.RowStageErrorCode.CONFIG">
+<span class="sig-name descname"><span class="pre">CONFIG</span></span><em class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">1</span></em><a class="headerlink" href="#dau_timeseries.temporal.RowStageErrorCode.CONFIG" title="Link to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="dau_timeseries.temporal.RowStageErrorCode.STREAM">
+<span class="sig-name descname"><span class="pre">STREAM</span></span><em class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">2</span></em><a class="headerlink" href="#dau_timeseries.temporal.RowStageErrorCode.STREAM" title="Link to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="dau_timeseries.temporal.RowStageErrorCode.RANGE">
+<span class="sig-name descname"><span class="pre">RANGE</span></span><em class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">4</span></em><a class="headerlink" href="#dau_timeseries.temporal.RowStageErrorCode.RANGE" title="Link to this definition">¶</a></dt>
+<dd></dd></dl>
+
+</dd></dl>
+
+<dl class="py class">
+<dt class="sig sig-object py" id="dau_timeseries.temporal.RollingOp">
+<em class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">dau_timeseries.temporal.</span></span><span class="sig-name descname"><span class="pre">RollingOp</span></span><a class="reference internal" href="../../../_modules/dau_timeseries/temporal.html#RollingOp"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#dau_timeseries.temporal.RollingOp" title="Link to this definition">¶</a></dt>
+<dd><p>Bases: <code class="xref py py-obj docutils literal notranslate"><span class="pre">enum.IntEnum</span></code></p>
+<p>What the rolling-window core computes over a window; the values are its
+<code class="docutils literal notranslate"><span class="pre">cfg_op</span></code> encoding.</p>
+<p>Initialize self.  See help(type(self)) for accurate signature.</p>
+<dl class="py attribute">
+<dt class="sig sig-object py" id="dau_timeseries.temporal.RollingOp.SUM">
+<span class="sig-name descname"><span class="pre">SUM</span></span><em class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">0</span></em><a class="headerlink" href="#dau_timeseries.temporal.RollingOp.SUM" title="Link to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="dau_timeseries.temporal.RollingOp.MIN">
+<span class="sig-name descname"><span class="pre">MIN</span></span><em class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">1</span></em><a class="headerlink" href="#dau_timeseries.temporal.RollingOp.MIN" title="Link to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="dau_timeseries.temporal.RollingOp.MAX">
+<span class="sig-name descname"><span class="pre">MAX</span></span><em class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">2</span></em><a class="headerlink" href="#dau_timeseries.temporal.RollingOp.MAX" title="Link to this definition">¶</a></dt>
+<dd></dd></dl>
+
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="dau_timeseries.temporal.rolling_window_rows">
+<span class="sig-prename descclassname"><span class="pre">dau_timeseries.temporal.</span></span><span class="sig-name descname"><span class="pre">rolling_window_rows</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">rows</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">collections.abc.Iterable</span><span class="p"><span class="pre">[</span></span><span class="pre">QuadRow</span><span class="p"><span class="pre">]</span></span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">cfg_src_field</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">cfg_dst_field</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">cfg_op</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">WINDOW</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">list</span><span class="p"><span class="pre">[</span></span><span class="pre">QuadRow</span><span class="p"><span class="pre">]</span></span></span></span><a class="reference internal" href="../../../_modules/dau_timeseries/temporal.html#rolling_window_rows"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#dau_timeseries.temporal.rolling_window_rows" title="Link to this definition">¶</a></dt>
+<dd><p>Golden semantics for the rolling-window row stage: every row, with field
+<code class="docutils literal notranslate"><span class="pre">cfg_dst_field</span></code> replaced by the sum, minimum or maximum
+(<a class="reference internal" href="#dau_timeseries.temporal.RollingOp" title="dau_timeseries.temporal.RollingOp"><code class="xref py py-class docutils literal notranslate"><span class="pre">RollingOp</span></code></a>) of field <code class="docutils literal notranslate"><span class="pre">cfg_src_field</span></code> over the last <code class="docutils literal notranslate"><span class="pre">WINDOW</span></code>
+rows of its partition (field 0), the row itself included. The keywords
+are the core’s config ports and module parameter, by name.</p>
+<p>Matches <code class="docutils literal notranslate"><span class="pre">pl.col(x).rolling_sum/min/max(window_size=WINDOW,</span>
+<span class="pre">min_samples=1).over(key)</span></code>: the first <code class="docutils literal notranslate"><span class="pre">WINDOW</span> <span class="pre">-</span> <span class="pre">1</span></code> rows of a partition
+take the partial window of the rows so far, so no row is null and none
+drops. Rows are staged grouped by partition. Raises <code class="docutils literal notranslate"><span class="pre">ValueError</span></code> for a
+window sum outside int32, where the core reports RANGE.</p>
+</dd></dl>
+
+<dl class="py class">
+<dt class="sig sig-object py" id="dau_timeseries.temporal.ScanOp">
+<em class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">dau_timeseries.temporal.</span></span><span class="sig-name descname"><span class="pre">ScanOp</span></span><a class="reference internal" href="../../../_modules/dau_timeseries/temporal.html#ScanOp"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#dau_timeseries.temporal.ScanOp" title="Link to this definition">¶</a></dt>
+<dd><p>Bases: <code class="xref py py-obj docutils literal notranslate"><span class="pre">enum.IntEnum</span></code></p>
+<p>What the partition-scan core writes; the values are its <code class="docutils literal notranslate"><span class="pre">cfg_op</span></code>
+encoding. <code class="docutils literal notranslate"><span class="pre">v</span></code> is the source field, <code class="docutils literal notranslate"><span class="pre">prev</span></code> the previous row’s in the
+same partition and <code class="docutils literal notranslate"><span class="pre">d</span> <span class="pre">=</span> <span class="pre">v</span> <span class="pre">-</span> <span class="pre">prev</span></code>; on a partition’s first row, where
+polars has no <code class="docutils literal notranslate"><span class="pre">prev</span></code>, the scan writes <code class="docutils literal notranslate"><span class="pre">fill</span></code> (<code class="docutils literal notranslate"><span class="pre">cfg_fill</span></code>) or 0.</p>
+<p>Initialize self.  See help(type(self)) for accurate signature.</p>
+<dl class="py attribute">
+<dt class="sig sig-object py" id="dau_timeseries.temporal.ScanOp.DIFF">
+<span class="sig-name descname"><span class="pre">DIFF</span></span><em class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">0</span></em><a class="headerlink" href="#dau_timeseries.temporal.ScanOp.DIFF" title="Link to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="dau_timeseries.temporal.ScanOp.CUM_SUM">
+<span class="sig-name descname"><span class="pre">CUM_SUM</span></span><em class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">1</span></em><a class="headerlink" href="#dau_timeseries.temporal.ScanOp.CUM_SUM" title="Link to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="dau_timeseries.temporal.ScanOp.CUM_COUNT">
+<span class="sig-name descname"><span class="pre">CUM_COUNT</span></span><em class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">2</span></em><a class="headerlink" href="#dau_timeseries.temporal.ScanOp.CUM_COUNT" title="Link to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="dau_timeseries.temporal.ScanOp.CUM_MAX">
+<span class="sig-name descname"><span class="pre">CUM_MAX</span></span><em class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">3</span></em><a class="headerlink" href="#dau_timeseries.temporal.ScanOp.CUM_MAX" title="Link to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="dau_timeseries.temporal.ScanOp.CUM_MIN">
+<span class="sig-name descname"><span class="pre">CUM_MIN</span></span><em class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">4</span></em><a class="headerlink" href="#dau_timeseries.temporal.ScanOp.CUM_MIN" title="Link to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="dau_timeseries.temporal.ScanOp.GAP">
+<span class="sig-name descname"><span class="pre">GAP</span></span><em class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">5</span></em><a class="headerlink" href="#dau_timeseries.temporal.ScanOp.GAP" title="Link to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="dau_timeseries.temporal.ScanOp.SESSION">
+<span class="sig-name descname"><span class="pre">SESSION</span></span><em class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">6</span></em><a class="headerlink" href="#dau_timeseries.temporal.ScanOp.SESSION" title="Link to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="dau_timeseries.temporal.ScanOp.INCREASE">
+<span class="sig-name descname"><span class="pre">INCREASE</span></span><em class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">7</span></em><a class="headerlink" href="#dau_timeseries.temporal.ScanOp.INCREASE" title="Link to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="dau_timeseries.temporal.ScanOp.SHIFT">
+<span class="sig-name descname"><span class="pre">SHIFT</span></span><em class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">8</span></em><a class="headerlink" href="#dau_timeseries.temporal.ScanOp.SHIFT" title="Link to this definition">¶</a></dt>
+<dd></dd></dl>
+
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="dau_timeseries.temporal.partition_scan_rows">
+<span class="sig-prename descclassname"><span class="pre">dau_timeseries.temporal.</span></span><span class="sig-name descname"><span class="pre">partition_scan_rows</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">rows</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">collections.abc.Iterable</span><span class="p"><span class="pre">[</span></span><span class="pre">QuadRow</span><span class="p"><span class="pre">]</span></span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">cfg_src_field</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">cfg_dst_field</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">cfg_op</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">cfg_threshold</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">cfg_fill</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">list</span><span class="p"><span class="pre">[</span></span><span class="pre">QuadRow</span><span class="p"><span class="pre">]</span></span></span></span><a class="reference internal" href="../../../_modules/dau_timeseries/temporal.html#partition_scan_rows"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#dau_timeseries.temporal.partition_scan_rows" title="Link to this definition">¶</a></dt>
+<dd><p>Golden semantics for the partition-scan row stage: every row, with field
+<code class="docutils literal notranslate"><span class="pre">cfg_dst_field</span></code> replaced by a running function of field
+<code class="docutils literal notranslate"><span class="pre">cfg_src_field</span></code> over the rows of its partition (field 0) so far, as
+<a class="reference internal" href="#dau_timeseries.temporal.ScanOp" title="dau_timeseries.temporal.ScanOp"><code class="xref py py-class docutils literal notranslate"><span class="pre">ScanOp</span></code></a> defines; the other fields pass through. The keywords are
+the core’s config ports, by name; <code class="docutils literal notranslate"><span class="pre">cfg_threshold</span></code> is read by the gap and
+session scans and <code class="docutils literal notranslate"><span class="pre">cfg_fill</span></code> by diff, increase and shift.</p>
+<p>Matches, each <code class="docutils literal notranslate"><span class="pre">.over(key)</span></code>: <code class="docutils literal notranslate"><span class="pre">diff().fill_null(fill)</span></code>, <code class="docutils literal notranslate"><span class="pre">cum_sum()</span></code>,
+<code class="docutils literal notranslate"><span class="pre">cum_count()</span></code>, <code class="docutils literal notranslate"><span class="pre">cum_max()</span></code>, <code class="docutils literal notranslate"><span class="pre">cum_min()</span></code>,
+<code class="docutils literal notranslate"><span class="pre">(diff()</span> <span class="pre">&gt;</span> <span class="pre">threshold).fill_null(False)</span></code>,
+<code class="docutils literal notranslate"><span class="pre">(diff()</span> <span class="pre">&gt;</span> <span class="pre">threshold).fill_null(False).cum_sum()</span></code>,
+<code class="docutils literal notranslate"><span class="pre">when(diff()</span> <span class="pre">&lt;</span> <span class="pre">0).then(x).otherwise(diff()).fill_null(fill)</span></code> and
+<code class="docutils literal notranslate"><span class="pre">shift(1).fill_null(fill)</span></code>. <code class="docutils literal notranslate"><span class="pre">d</span></code> is exact; a written value outside
+int32 (a difference, an increase or a running sum) raises <code class="docutils literal notranslate"><span class="pre">ValueError</span></code>,
+where the core reports RANGE.</p>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="dau_timeseries.temporal.partition_skip_rows">
+<span class="sig-prename descclassname"><span class="pre">dau_timeseries.temporal.</span></span><span class="sig-name descname"><span class="pre">partition_skip_rows</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">rows</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">collections.abc.Iterable</span><span class="p"><span class="pre">[</span></span><span class="pre">QuadRow</span><span class="p"><span class="pre">]</span></span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">cfg_count</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">list</span><span class="p"><span class="pre">[</span></span><span class="pre">QuadRow</span><span class="p"><span class="pre">]</span></span></span></span><a class="reference internal" href="../../../_modules/dau_timeseries/temporal.html#partition_skip_rows"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#dau_timeseries.temporal.partition_skip_rows" title="Link to this definition">¶</a></dt>
+<dd><p>Golden semantics for the partition-skip filter: the rows of each
+partition (field 0) after its first <code class="docutils literal notranslate"><span class="pre">cfg_count</span></code>, untouched; a
+<code class="docutils literal notranslate"><span class="pre">cfg_count</span></code> of zero or less keeps every row. Matches
+<code class="docutils literal notranslate"><span class="pre">frame.filter(pl.int_range(pl.len()).over(key)</span> <span class="pre">&gt;=</span> <span class="pre">count)</span></code>, which is how
+a query keeps the full windows of a rolling statistic.</p>
+</dd></dl>
+
 <dl class="py class">
 <dt class="sig sig-object py" id="dau_timeseries.temporal.GridVarianceErrorCode">
 <em class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">dau_timeseries.temporal.</span></span><span class="sig-name descname"><span class="pre">GridVarianceErrorCode</span></span><a class="reference internal" href="../../../_modules/dau_timeseries/temporal.html#GridVarianceErrorCode"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#dau_timeseries.temporal.GridVarianceErrorCode" title="Link to this definition">¶</a></dt>
@@ -1043,11 +1373,11 @@ produces at least one miss as well as matches.</p>
 
       </div>
 <nav class="fd-pagination" aria-label="Pagination">
-  <a class="fd-pagination-card fd-pagination-prev" href="../rolling/index.html" title="Previous: dau_timeseries.rolling">
+  <a class="fd-pagination-card fd-pagination-prev" href="../scans/index.html" title="Previous: dau_timeseries.scans">
     <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="fd-icon "><path d="m15 18-6-6 6-6"/></svg>
     <span class="fd-pagination-text">
       <span class="fd-pagination-label">Previous</span>
-      <span class="fd-pagination-title">dau_timeseries.rolling</span>
+      <span class="fd-pagination-title">dau_timeseries.scans</span>
     </span>
   </a>
   <a class="fd-pagination-card fd-pagination-next" href="../tests/index.html" title="Next: dau_timeseries.tests">
@@ -1210,6 +1540,84 @@ produces at least one miss as well as matches.</p>
   </li>
   <li class="fd-toc-item" data-depth="2">
     <a href="#dau_timeseries.temporal.moment_std">moment_std()</a>
+  </li>
+  <li class="fd-toc-item" data-depth="2">
+    <a href="#dau_timeseries.temporal.QuadRow">QuadRow</a>
+  </li>
+  <li class="fd-toc-item" data-depth="2">
+    <a href="#dau_timeseries.temporal._check_fields">_check_fields()</a>
+  </li>
+  <li class="fd-toc-item" data-depth="2">
+    <a href="#dau_timeseries.temporal._write_field">_write_field()</a>
+  </li>
+  <li class="fd-toc-item" data-depth="2">
+    <a href="#dau_timeseries.temporal._partitions">_partitions()</a>
+  </li>
+  <li class="fd-toc-item" data-depth="2">
+    <a href="#dau_timeseries.temporal.RowStageErrorCode">RowStageErrorCode</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
+    <a href="#dau_timeseries.temporal.RowStageErrorCode.OK">RowStageErrorCode.OK</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
+    <a href="#dau_timeseries.temporal.RowStageErrorCode.CONFIG">RowStageErrorCode.CONFIG</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
+    <a href="#dau_timeseries.temporal.RowStageErrorCode.STREAM">RowStageErrorCode.STREAM</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
+    <a href="#dau_timeseries.temporal.RowStageErrorCode.RANGE">RowStageErrorCode.RANGE</a>
+  </li>
+  <li class="fd-toc-item" data-depth="2">
+    <a href="#dau_timeseries.temporal.RollingOp">RollingOp</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
+    <a href="#dau_timeseries.temporal.RollingOp.SUM">RollingOp.SUM</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
+    <a href="#dau_timeseries.temporal.RollingOp.MIN">RollingOp.MIN</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
+    <a href="#dau_timeseries.temporal.RollingOp.MAX">RollingOp.MAX</a>
+  </li>
+  <li class="fd-toc-item" data-depth="2">
+    <a href="#dau_timeseries.temporal.rolling_window_rows">rolling_window_rows()</a>
+  </li>
+  <li class="fd-toc-item" data-depth="2">
+    <a href="#dau_timeseries.temporal.ScanOp">ScanOp</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
+    <a href="#dau_timeseries.temporal.ScanOp.DIFF">ScanOp.DIFF</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
+    <a href="#dau_timeseries.temporal.ScanOp.CUM_SUM">ScanOp.CUM_SUM</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
+    <a href="#dau_timeseries.temporal.ScanOp.CUM_COUNT">ScanOp.CUM_COUNT</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
+    <a href="#dau_timeseries.temporal.ScanOp.CUM_MAX">ScanOp.CUM_MAX</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
+    <a href="#dau_timeseries.temporal.ScanOp.CUM_MIN">ScanOp.CUM_MIN</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
+    <a href="#dau_timeseries.temporal.ScanOp.GAP">ScanOp.GAP</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
+    <a href="#dau_timeseries.temporal.ScanOp.SESSION">ScanOp.SESSION</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
+    <a href="#dau_timeseries.temporal.ScanOp.INCREASE">ScanOp.INCREASE</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
+    <a href="#dau_timeseries.temporal.ScanOp.SHIFT">ScanOp.SHIFT</a>
+  </li>
+  <li class="fd-toc-item" data-depth="2">
+    <a href="#dau_timeseries.temporal.partition_scan_rows">partition_scan_rows()</a>
+  </li>
+  <li class="fd-toc-item" data-depth="2">
+    <a href="#dau_timeseries.temporal.partition_skip_rows">partition_skip_rows()</a>
   </li>
   <li class="fd-toc-item" data-depth="2">
     <a href="#dau_timeseries.temporal.GridVarianceErrorCode">GridVarianceErrorCode</a>

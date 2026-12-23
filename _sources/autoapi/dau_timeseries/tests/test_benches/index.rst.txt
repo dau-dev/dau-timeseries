@@ -32,6 +32,9 @@ Functions
    dau_timeseries.tests.test_benches.test_rolling_moments_window_two
    dau_timeseries.tests.test_benches.test_rolling_extremum
    dau_timeseries.tests.test_benches.test_rolling_extremum_window_eight
+   dau_timeseries.tests.test_benches.test_rolling_window
+   dau_timeseries.tests.test_benches.test_partition_scan
+   dau_timeseries.tests.test_benches.test_partition_skip
    dau_timeseries.tests.test_benches.test_grid_sampled_variance
    dau_timeseries.tests.test_benches.test_bucket_agg_chain
 
@@ -74,6 +77,16 @@ Module Contents
    A second window depth: the Hillis-Steele network gains a stage, and the
    per-symbol reset has to keep working across it.
 
+
+.. py:function:: test_rolling_window(tmp_path: pathlib.Path, monkeypatch: pytest.MonkeyPatch, window: int) -> None
+
+   The declared minimum, the default and a deeper network: each window
+   adds a stage, and the per-partition reset has to hold across all of them.
+
+
+.. py:function:: test_partition_scan(tmp_path: pathlib.Path) -> None
+
+.. py:function:: test_partition_skip(tmp_path: pathlib.Path) -> None
 
 .. py:function:: test_grid_sampled_variance(tmp_path: pathlib.Path) -> None
 

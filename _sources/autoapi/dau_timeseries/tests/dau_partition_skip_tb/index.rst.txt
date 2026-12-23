@@ -1,0 +1,90 @@
+dau_timeseries.tests.dau_partition_skip_tb
+==========================================
+
+.. py:module:: dau_timeseries.tests.dau_partition_skip_tb
+
+.. autoapi-nested-parse::
+
+   The cocotb bench for ``partition-skip``: the forwarded rows against the
+   golden for a range of counts, under backpressure on both sides, plus
+   output_last on the last forwarded row, the empty-batch close-out, batch reuse,
+   the torn-row error and the declared rate.
+
+
+
+Attributes
+----------
+
+.. autoapisummary::
+
+   dau_timeseries.tests.dau_partition_skip_tb._ROWS
+
+
+Functions
+---------
+
+.. autoapisummary::
+
+   dau_timeseries.tests.dau_partition_skip_tb._config
+   dau_timeseries.tests.dau_partition_skip_tb._golden
+   dau_timeseries.tests.dau_partition_skip_tb.every_count_matches_golden
+   dau_timeseries.tests.dau_partition_skip_tb.backpressure_on_both_sides
+   dau_timeseries.tests.dau_partition_skip_tb.last_rides_the_final_forwarded_row
+   dau_timeseries.tests.dau_partition_skip_tb.a_batch_that_forwards_nothing_closes_out_once
+   dau_timeseries.tests.dau_partition_skip_tb.a_second_batch_starts_fresh_on_the_same_key
+   dau_timeseries.tests.dau_partition_skip_tb.configuration_latches_per_batch
+   dau_timeseries.tests.dau_partition_skip_tb.a_torn_row_reports_stream_and_recovers
+   dau_timeseries.tests.dau_partition_skip_tb.constrained_random_batches_match_golden
+   dau_timeseries.tests.dau_partition_skip_tb.sustained_ingest_meets_registry_floor
+
+
+Module Contents
+---------------
+
+.. py:data:: _ROWS
+
+.. py:function:: _config(count: int) -> dict[str, int]
+
+.. py:function:: _golden(rows, count: int)
+
+.. py:function:: every_count_matches_golden(dut)
+   :async:
+
+
+.. py:function:: backpressure_on_both_sides(dut)
+   :async:
+
+
+.. py:function:: last_rides_the_final_forwarded_row(dut)
+   :async:
+
+
+   The trailing partition drops whole; output_last still lands on the
+   last row forwarded (run checks it closes the batch). And when the final
+   row is itself forwarded, right behind another.
+
+
+.. py:function:: a_batch_that_forwards_nothing_closes_out_once(dut)
+   :async:
+
+
+.. py:function:: a_second_batch_starts_fresh_on_the_same_key(dut)
+   :async:
+
+
+.. py:function:: configuration_latches_per_batch(dut)
+   :async:
+
+
+.. py:function:: a_torn_row_reports_stream_and_recovers(dut)
+   :async:
+
+
+.. py:function:: constrained_random_batches_match_golden(dut)
+   :async:
+
+
+.. py:function:: sustained_ingest_meets_registry_floor(dut)
+   :async:
+
+

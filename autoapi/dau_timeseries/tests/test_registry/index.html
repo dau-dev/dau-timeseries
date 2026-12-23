@@ -123,6 +123,11 @@
     </a>
   </li>
   <li class="fd-tree-item">
+    <a class="fd-link" href="../../scans/index.html">
+      <span class="fd-link-text">dau_timeseries.scans</span>
+    </a>
+  </li>
+  <li class="fd-tree-item">
     <a class="fd-link" href="../../temporal/index.html">
       <span class="fd-link-text">dau_timeseries.temporal</span>
     </a>
@@ -158,6 +163,16 @@
     </a>
   </li>
   <li class="fd-tree-item">
+    <a class="fd-link" href="../dau_partition_scan_tb/index.html">
+      <span class="fd-link-text">dau_timeseries.tests.dau_partition_scan_tb</span>
+    </a>
+  </li>
+  <li class="fd-tree-item">
+    <a class="fd-link" href="../dau_partition_skip_tb/index.html">
+      <span class="fd-link-text">dau_timeseries.tests.dau_partition_skip_tb</span>
+    </a>
+  </li>
+  <li class="fd-tree-item">
     <a class="fd-link" href="../dau_rolling_extremum_tb/index.html">
       <span class="fd-link-text">dau_timeseries.tests.dau_rolling_extremum_tb</span>
     </a>
@@ -168,8 +183,18 @@
     </a>
   </li>
   <li class="fd-tree-item">
+    <a class="fd-link" href="../dau_rolling_window_tb/index.html">
+      <span class="fd-link-text">dau_timeseries.tests.dau_rolling_window_tb</span>
+    </a>
+  </li>
+  <li class="fd-tree-item">
     <a class="fd-link" href="../dau_time_bucket_key_tb/index.html">
       <span class="fd-link-text">dau_timeseries.tests.dau_time_bucket_key_tb</span>
+    </a>
+  </li>
+  <li class="fd-tree-item">
+    <a class="fd-link" href="../row_stage_tb/index.html">
+      <span class="fd-link-text">dau_timeseries.tests.row_stage_tb</span>
     </a>
   </li>
   <li class="fd-tree-item">
@@ -205,6 +230,16 @@
   <li class="fd-tree-item">
     <a class="fd-link" href="../test_rolling/index.html">
       <span class="fd-link-text">dau_timeseries.tests.test_rolling</span>
+    </a>
+  </li>
+  <li class="fd-tree-item">
+    <a class="fd-link" href="../test_row_stages/index.html">
+      <span class="fd-link-text">dau_timeseries.tests.test_row_stages</span>
+    </a>
+  </li>
+  <li class="fd-tree-item">
+    <a class="fd-link" href="../test_scans/index.html">
+      <span class="fd-link-text">dau_timeseries.tests.test_scans</span>
     </a>
   </li>
   <li class="fd-tree-item">
@@ -258,6 +293,9 @@
   </li>
   <li class="fd-toc-item" data-depth="2">
     <a href="#dau_timeseries.tests.test_registry.CORES">CORES</a>
+  </li>
+  <li class="fd-toc-item" data-depth="2">
+    <a href="#dau_timeseries.tests.test_registry.UNMEASURED">UNMEASURED</a>
   </li>
   <li class="fd-toc-item" data-depth="2">
     <a href="#dau_timeseries.tests.test_registry.TILES">TILES</a>
@@ -318,7 +356,10 @@
 <tr class="row-odd"><td><p><a class="reference internal" href="#dau_timeseries.tests.test_registry.CORES" title="dau_timeseries.tests.test_registry.CORES"><code class="xref py py-obj docutils literal notranslate"><span class="pre">CORES</span></code></a></p></td>
 <td><p></p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="#dau_timeseries.tests.test_registry.TILES" title="dau_timeseries.tests.test_registry.TILES"><code class="xref py py-obj docutils literal notranslate"><span class="pre">TILES</span></code></a></p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="#dau_timeseries.tests.test_registry.UNMEASURED" title="dau_timeseries.tests.test_registry.UNMEASURED"><code class="xref py py-obj docutils literal notranslate"><span class="pre">UNMEASURED</span></code></a></p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#dau_timeseries.tests.test_registry.TILES" title="dau_timeseries.tests.test_registry.TILES"><code class="xref py py-obj docutils literal notranslate"><span class="pre">TILES</span></code></a></p></td>
 <td><p></p></td>
 </tr>
 </tbody>
@@ -356,7 +397,12 @@
 <h2>Module Contents<a class="headerlink" href="#module-contents" title="Link to this heading">¶</a></h2>
 <dl class="py data">
 <dt class="sig sig-object py" id="dau_timeseries.tests.test_registry.CORES">
-<span class="sig-prename descclassname"><span class="pre">dau_timeseries.tests.test_registry.</span></span><span class="sig-name descname"><span class="pre">CORES</span></span><em class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">('asof-backward',</span> <span class="pre">'time-bucket-key',</span> <span class="pre">'rolling-moments',</span> <span class="pre">'rolling-extremum',</span> <span class="pre">'grid-sampled-variance')</span></em><a class="headerlink" href="#dau_timeseries.tests.test_registry.CORES" title="Link to this definition">¶</a></dt>
+<span class="sig-prename descclassname"><span class="pre">dau_timeseries.tests.test_registry.</span></span><span class="sig-name descname"><span class="pre">CORES</span></span><em class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">('asof-backward',</span> <span class="pre">'time-bucket-key',</span> <span class="pre">'rolling-moments',</span> <span class="pre">'rolling-extremum',...</span></em><a class="headerlink" href="#dau_timeseries.tests.test_registry.CORES" title="Link to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="py data">
+<dt class="sig sig-object py" id="dau_timeseries.tests.test_registry.UNMEASURED">
+<span class="sig-prename descclassname"><span class="pre">dau_timeseries.tests.test_registry.</span></span><span class="sig-name descname"><span class="pre">UNMEASURED</span></span><a class="headerlink" href="#dau_timeseries.tests.test_registry.UNMEASURED" title="Link to this definition">¶</a></dt>
 <dd></dd></dl>
 
 <dl class="py data">
@@ -449,6 +495,9 @@ copy. The copy must stay byte-identical to the installed dau-core’s.</p>
   </li>
   <li class="fd-toc-item" data-depth="2">
     <a href="#dau_timeseries.tests.test_registry.CORES">CORES</a>
+  </li>
+  <li class="fd-toc-item" data-depth="2">
+    <a href="#dau_timeseries.tests.test_registry.UNMEASURED">UNMEASURED</a>
   </li>
   <li class="fd-toc-item" data-depth="2">
     <a href="#dau_timeseries.tests.test_registry.TILES">TILES</a>

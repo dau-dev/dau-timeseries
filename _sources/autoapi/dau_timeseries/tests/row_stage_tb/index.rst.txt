@@ -1,0 +1,106 @@
+dau_timeseries.tests.row_stage_tb
+=================================
+
+.. py:module:: dau_timeseries.tests.row_stage_tb
+
+.. autoapi-nested-parse::
+
+   Shared cocotb driving for the row-stage cores: quad rows in, quad rows out,
+   config ports set by name.
+
+
+
+Attributes
+----------
+
+.. autoapisummary::
+
+   dau_timeseries.tests.row_stage_tb.MASK32
+   dau_timeseries.tests.row_stage_tb.INT32_MIN
+   dau_timeseries.tests.row_stage_tb.INT32_MAX
+   dau_timeseries.tests.row_stage_tb.Row
+
+
+Functions
+---------
+
+.. autoapisummary::
+
+   dau_timeseries.tests.row_stage_tb.signed32
+   dau_timeseries.tests.row_stage_tb.drive_config
+   dau_timeseries.tests.row_stage_tb.start
+   dau_timeseries.tests.row_stage_tb.pack_rows
+   dau_timeseries.tests.row_stage_tb.unpack_rows
+   dau_timeseries.tests.row_stage_tb.send_words
+   dau_timeseries.tests.row_stage_tb.collect
+   dau_timeseries.tests.row_stage_tb.assert_quiet
+   dau_timeseries.tests.row_stage_tb.run
+   dau_timeseries.tests.row_stage_tb.expect_error
+   dau_timeseries.tests.row_stage_tb.status_fires_once
+
+
+Module Contents
+---------------
+
+.. py:data:: MASK32
+   :value: 4294967295
+
+
+.. py:data:: INT32_MIN
+   :value: -2147483648
+
+
+.. py:data:: INT32_MAX
+   :value: 2147483647
+
+
+.. py:data:: Row
+
+.. py:function:: signed32(value: int) -> int
+
+.. py:function:: drive_config(dut, config: collections.abc.Mapping[str, int]) -> None
+
+.. py:function:: start(dut, config: collections.abc.Mapping[str, int]) -> None
+   :async:
+
+
+.. py:function:: pack_rows(rows: collections.abc.Sequence[Row]) -> list[int]
+
+.. py:function:: unpack_rows(words: collections.abc.Sequence[int]) -> list[Row]
+
+.. py:function:: send_words(dut, words: collections.abc.Sequence[int], *, valid_pattern: collections.abc.Sequence[int] = (1, )) -> None
+   :async:
+
+
+.. py:function:: collect(dut, *, ready_pattern: collections.abc.Sequence[int] = (1, ), expect_close_out: bool = False) -> list[int]
+   :async:
+
+
+   Output words up to the one carrying output_last, or none and a clean
+   close-out when ``expect_close_out``. A stalled beat must stay asserted and
+   unchanged until it fires.
+
+
+.. py:function:: assert_quiet(dut, cycles: int = 8) -> None
+   :async:
+
+
+   A batch that forwarded rows is silent: the downstream core closes it
+   out, and nothing follows the last row.
+
+
+.. py:function:: run(dut, rows: collections.abc.Sequence[Row], config: collections.abc.Mapping[str, int], *, ready_pattern: collections.abc.Sequence[int] = (1, ), valid_pattern: collections.abc.Sequence[int] = (1, ), expect_close_out: bool = False) -> list[Row]
+   :async:
+
+
+.. py:function:: expect_error(dut, code: int) -> None
+   :async:
+
+
+.. py:function:: status_fires_once(dut, cycles: int = 64) -> None
+   :async:
+
+
+   No further status after a close-out was accepted: it is a pulse.
+
+

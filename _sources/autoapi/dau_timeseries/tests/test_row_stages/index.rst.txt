@@ -1,0 +1,94 @@
+dau_timeseries.tests.test_row_stages
+====================================
+
+.. py:module:: dau_timeseries.tests.test_row_stages
+
+.. autoapi-nested-parse::
+
+   The row-stage goldens against polars itself, on quad rows staged grouped by
+   partition: every row of a row stage matches polars' total form exactly, the
+   skip filter keeps the rows polars keeps, and a result outside int32 is
+   refused rather than wrapped.
+
+
+
+Attributes
+----------
+
+.. autoapisummary::
+
+   dau_timeseries.tests.test_row_stages._FIELDS
+
+
+Functions
+---------
+
+.. autoapisummary::
+
+   dau_timeseries.tests.test_row_stages._quad_rows
+   dau_timeseries.tests.test_row_stages._frame
+   dau_timeseries.tests.test_row_stages._through_polars
+   dau_timeseries.tests.test_row_stages.test_rolling_window_rows_is_polars
+   dau_timeseries.tests.test_row_stages.test_rolling_window_rows_restarts_on_a_later_run_of_the_same_key
+   dau_timeseries.tests.test_row_stages.test_rolling_window_rows_refuses_a_sum_outside_int32_but_not_one_on_its_bounds
+   dau_timeseries.tests.test_row_stages.test_row_stage_goldens_refuse_a_fifth_field
+   dau_timeseries.tests.test_row_stages.test_rolling_window_rows_refuses_an_empty_window_and_an_unknown_operation
+   dau_timeseries.tests.test_row_stages.test_partition_scan_rows_is_polars
+   dau_timeseries.tests.test_row_stages.test_partition_scan_rows_refuses_a_result_outside_int32
+   dau_timeseries.tests.test_row_stages.test_partition_scan_rows_compares_the_exact_difference
+   dau_timeseries.tests.test_row_stages.test_partition_scan_rows_refuses_a_config_value_outside_int32
+   dau_timeseries.tests.test_row_stages.test_partition_skip_rows_is_polars
+   dau_timeseries.tests.test_row_stages.test_partition_skip_rows_refuses_a_count_outside_int32
+   dau_timeseries.tests.test_row_stages.test_rolling_and_skip_give_the_full_windows
+
+
+Module Contents
+---------------
+
+.. py:data:: _FIELDS
+   :value: ('f0', 'f1', 'f2', 'f3')
+
+
+.. py:function:: _quad_rows(seed: int, rows: int = 400) -> list[tuple[int, int, int, int]]
+
+.. py:function:: _frame(rows) -> polars.DataFrame
+
+.. py:function:: _through_polars(rows, dst: int, expression: polars.Expr) -> list[tuple[int, ...]]
+
+.. py:function:: test_rolling_window_rows_is_polars(seed, window, op, src, dst) -> None
+
+.. py:function:: test_rolling_window_rows_restarts_on_a_later_run_of_the_same_key() -> None
+
+   Partitions are runs of equal keys, as the core sees them: a key that
+   comes back starts a fresh window.
+
+
+.. py:function:: test_rolling_window_rows_refuses_a_sum_outside_int32_but_not_one_on_its_bounds() -> None
+
+.. py:function:: test_row_stage_goldens_refuse_a_fifth_field(src, dst) -> None
+
+.. py:function:: test_rolling_window_rows_refuses_an_empty_window_and_an_unknown_operation() -> None
+
+.. py:function:: test_partition_scan_rows_is_polars(seed, op, src, dst, threshold, fill) -> None
+
+.. py:function:: test_partition_scan_rows_refuses_a_result_outside_int32(op, values) -> None
+
+.. py:function:: test_partition_scan_rows_compares_the_exact_difference() -> None
+
+   The gap test reads the difference before any narrowing: INT32_MAX -
+   INT32_MIN is past int32 but still compares, and wrapping would get it
+   wrong.
+
+
+.. py:function:: test_partition_scan_rows_refuses_a_config_value_outside_int32(name) -> None
+
+.. py:function:: test_partition_skip_rows_is_polars(seed, count) -> None
+
+.. py:function:: test_partition_skip_rows_refuses_a_count_outside_int32() -> None
+
+.. py:function:: test_rolling_and_skip_give_the_full_windows() -> None
+
+   A query keeping full windows only, rolling_sum(window) then
+   drop_nulls, is the partial-window stage followed by the skip filter.
+
+

@@ -1,0 +1,25 @@
+dau_timeseries.tests.test_scans
+===============================
+
+.. py:module:: dau_timeseries.tests.test_scans
+
+
+Functions
+---------
+
+.. autoapisummary::
+
+   dau_timeseries.tests.test_scans.test_partition_scan_forms_agree
+   dau_timeseries.tests.test_scans.test_partition_scan_numpy_on_no_rows
+   dau_timeseries.tests.test_scans.test_partition_skip_forms_agree
+
+
+Module Contents
+---------------
+
+.. py:function:: test_partition_scan_forms_agree(seed, op, column, threshold, fill)
+
+.. py:function:: test_partition_scan_numpy_on_no_rows(op)
+
+.. py:function:: test_partition_skip_forms_agree(seed, count)
+

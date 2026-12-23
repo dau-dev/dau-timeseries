@@ -39,6 +39,7 @@ Attributes
    dau_timeseries.temporal.QuoteRow
    dau_timeseries.temporal.TradeRow
    dau_timeseries.temporal.MarketRow
+   dau_timeseries.temporal.QuadRow
 
 
 Classes
@@ -48,6 +49,9 @@ Classes
 
    dau_timeseries.temporal.TemporalBar
    dau_timeseries.temporal.RollingMoment
+   dau_timeseries.temporal.RowStageErrorCode
+   dau_timeseries.temporal.RollingOp
+   dau_timeseries.temporal.ScanOp
    dau_timeseries.temporal.GridVarianceErrorCode
    dau_timeseries.temporal.GridVariance
    dau_timeseries.temporal.MarketStream
@@ -80,6 +84,12 @@ Functions
    dau_timeseries.temporal.moment_mean
    dau_timeseries.temporal.moment_var
    dau_timeseries.temporal.moment_std
+   dau_timeseries.temporal._check_fields
+   dau_timeseries.temporal._write_field
+   dau_timeseries.temporal._partitions
+   dau_timeseries.temporal.rolling_window_rows
+   dau_timeseries.temporal.partition_scan_rows
+   dau_timeseries.temporal.partition_skip_rows
    dau_timeseries.temporal.grid_sampled_variance
    dau_timeseries.temporal.ewma
    dau_timeseries.temporal.deltas
@@ -349,6 +359,188 @@ Module Contents
    On device this is where the divide and sqrt cores land -- variance
    divides before it roots -- which is why the numerator stays exact
    integers right up to the single divide.
+
+
+.. py:data:: QuadRow
+
+   four int32 fields, field 0 the partition key. On the
+   wire it is two 64-bit words, ``w0 = {field1, field0}`` and
+   ``w1 = {field3, field2}``.
+
+   :type: A row-stream row
+
+.. py:function:: _check_fields(src: int, dst: int) -> None
+
+.. py:function:: _write_field(row: QuadRow, dst: int, value: int, what: str) -> QuadRow
+
+   ``row`` with field ``dst`` set to ``value``, refusing a value outside
+   int32: the fields encode the user's columns, so a wrapped value would be
+   a wrong answer. The core reports RANGE for the same input.
+
+
+.. py:function:: _partitions(rows: collections.abc.Iterable[QuadRow]) -> collections.abc.Iterable[list[QuadRow]]
+
+   The runs of equal keys (field 0): a row stage's partitions. A key that
+   comes back later is a new partition, as it is in the core.
+
+
+.. py:class:: RowStageErrorCode
+
+   Bases: :py:obj:`enum.IntEnum`
+
+
+   Status codes of the row-stage cores (rolling-window, partition-scan,
+   partition-skip); the values are their ``status_error_code`` wire
+   encoding.
+
+   Initialize self.  See help(type(self)) for accurate signature.
+
+
+   .. py:attribute:: OK
+      :value: 0
+
+
+
+   .. py:attribute:: CONFIG
+      :value: 1
+
+
+
+   .. py:attribute:: STREAM
+      :value: 2
+
+
+
+   .. py:attribute:: RANGE
+      :value: 4
+
+
+
+.. py:class:: RollingOp
+
+   Bases: :py:obj:`enum.IntEnum`
+
+
+   What the rolling-window core computes over a window; the values are its
+   ``cfg_op`` encoding.
+
+   Initialize self.  See help(type(self)) for accurate signature.
+
+
+   .. py:attribute:: SUM
+      :value: 0
+
+
+
+   .. py:attribute:: MIN
+      :value: 1
+
+
+
+   .. py:attribute:: MAX
+      :value: 2
+
+
+
+.. py:function:: rolling_window_rows(rows: collections.abc.Iterable[QuadRow], *, cfg_src_field: int, cfg_dst_field: int, cfg_op: int, WINDOW: int) -> list[QuadRow]
+
+   Golden semantics for the rolling-window row stage: every row, with field
+   ``cfg_dst_field`` replaced by the sum, minimum or maximum
+   (:class:`RollingOp`) of field ``cfg_src_field`` over the last ``WINDOW``
+   rows of its partition (field 0), the row itself included. The keywords
+   are the core's config ports and module parameter, by name.
+
+   Matches ``pl.col(x).rolling_sum/min/max(window_size=WINDOW,
+   min_samples=1).over(key)``: the first ``WINDOW - 1`` rows of a partition
+   take the partial window of the rows so far, so no row is null and none
+   drops. Rows are staged grouped by partition. Raises ``ValueError`` for a
+   window sum outside int32, where the core reports RANGE.
+
+
+.. py:class:: ScanOp
+
+   Bases: :py:obj:`enum.IntEnum`
+
+
+   What the partition-scan core writes; the values are its ``cfg_op``
+   encoding. ``v`` is the source field, ``prev`` the previous row's in the
+   same partition and ``d = v - prev``; on a partition's first row, where
+   polars has no ``prev``, the scan writes ``fill`` (``cfg_fill``) or 0.
+
+   Initialize self.  See help(type(self)) for accurate signature.
+
+
+   .. py:attribute:: DIFF
+      :value: 0
+
+
+
+   .. py:attribute:: CUM_SUM
+      :value: 1
+
+
+
+   .. py:attribute:: CUM_COUNT
+      :value: 2
+
+
+
+   .. py:attribute:: CUM_MAX
+      :value: 3
+
+
+
+   .. py:attribute:: CUM_MIN
+      :value: 4
+
+
+
+   .. py:attribute:: GAP
+      :value: 5
+
+
+
+   .. py:attribute:: SESSION
+      :value: 6
+
+
+
+   .. py:attribute:: INCREASE
+      :value: 7
+
+
+
+   .. py:attribute:: SHIFT
+      :value: 8
+
+
+
+.. py:function:: partition_scan_rows(rows: collections.abc.Iterable[QuadRow], *, cfg_src_field: int, cfg_dst_field: int, cfg_op: int, cfg_threshold: int, cfg_fill: int) -> list[QuadRow]
+
+   Golden semantics for the partition-scan row stage: every row, with field
+   ``cfg_dst_field`` replaced by a running function of field
+   ``cfg_src_field`` over the rows of its partition (field 0) so far, as
+   :class:`ScanOp` defines; the other fields pass through. The keywords are
+   the core's config ports, by name; ``cfg_threshold`` is read by the gap and
+   session scans and ``cfg_fill`` by diff, increase and shift.
+
+   Matches, each ``.over(key)``: ``diff().fill_null(fill)``, ``cum_sum()``,
+   ``cum_count()``, ``cum_max()``, ``cum_min()``,
+   ``(diff() > threshold).fill_null(False)``,
+   ``(diff() > threshold).fill_null(False).cum_sum()``,
+   ``when(diff() < 0).then(x).otherwise(diff()).fill_null(fill)`` and
+   ``shift(1).fill_null(fill)``. ``d`` is exact; a written value outside
+   int32 (a difference, an increase or a running sum) raises ``ValueError``,
+   where the core reports RANGE.
+
+
+.. py:function:: partition_skip_rows(rows: collections.abc.Iterable[QuadRow], *, cfg_count: int) -> list[QuadRow]
+
+   Golden semantics for the partition-skip filter: the rows of each
+   partition (field 0) after its first ``cfg_count``, untouched; a
+   ``cfg_count`` of zero or less keeps every row. Matches
+   ``frame.filter(pl.int_range(pl.len()).over(key) >= count)``, which is how
+   a query keeps the full windows of a rolling statistic.
 
 
 .. py:class:: GridVarianceErrorCode

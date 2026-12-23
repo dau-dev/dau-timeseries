@@ -1,0 +1,75 @@
+dau_timeseries.scans
+====================
+
+.. py:module:: dau_timeseries.scans
+
+.. autoapi-nested-parse::
+
+   Running scans per key, and dropping each key's first rows.
+
+   ``partition_scan_*`` give one value per row: a difference from the key's
+   previous row, a cumulative sum, count, maximum or minimum, a gap flag, a
+   session number, a counter increase or the previous value (:class:`ScanOp`).
+   A key's first row has no previous row; where polars would give null the
+   scans take ``fill`` (``0`` for the gap flag), so every row has a value.
+   ``partition_skip_*`` keep the rows of each key after its first ``count``.
+
+   Rows must be sorted by key (and by time within a key). Values are integers
+   and results are exact int64.
+
+
+
+Functions
+---------
+
+.. autoapisummary::
+
+   dau_timeseries.scans.partition_scan_reference
+   dau_timeseries.scans.partition_scan_numpy
+   dau_timeseries.scans.partition_scan_expression
+   dau_timeseries.scans.partition_scan_polars
+   dau_timeseries.scans.partition_skip_reference
+   dau_timeseries.scans.partition_skip_numpy
+   dau_timeseries.scans.partition_skip_polars
+
+
+Module Contents
+---------------
+
+.. py:function:: partition_scan_reference(key: numpy.ndarray, value: numpy.ndarray, *, op: dau_timeseries.temporal.ScanOp, threshold: int = 0, fill: int = 0) -> numpy.ndarray
+
+   One value per row, from a loop carrying each key's previous value and
+   running total.
+
+
+.. py:function:: partition_scan_numpy(key: numpy.ndarray, value: numpy.ndarray, *, op: dau_timeseries.temporal.ScanOp, threshold: int = 0, fill: int = 0) -> numpy.ndarray
+
+   One value per row, from whole-array operations over the key runs.
+
+
+.. py:function:: partition_scan_expression(op: dau_timeseries.temporal.ScanOp, *, key: str = 'key', value: str = 'value', threshold: int = 0, fill: int = 0) -> polars.Expr
+
+   The polars expression for ``op``, as the ``partition-scan`` tiles
+   declare it.
+
+
+.. py:function:: partition_scan_polars(frame: polars.LazyFrame, *, op: dau_timeseries.temporal.ScanOp, threshold: int = 0, fill: int = 0, key: str = 'key', value: str = 'value') -> polars.LazyFrame
+
+   ``frame`` with a ``scan`` column (Int64).
+
+
+.. py:function:: partition_skip_reference(key: numpy.ndarray, *, count: int) -> numpy.ndarray
+
+   Whether each row is kept: it is not among its key's first ``count``.
+
+
+.. py:function:: partition_skip_numpy(key: numpy.ndarray, *, count: int) -> numpy.ndarray
+
+   Whether each row is kept, from each row's index within its key run.
+
+
+.. py:function:: partition_skip_polars(frame: polars.LazyFrame, *, count: int, key: str = 'key') -> polars.LazyFrame
+
+   ``frame`` less each key's first ``count`` rows.
+
+

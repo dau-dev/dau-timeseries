@@ -10,10 +10,16 @@ Functions
 .. autoapisummary::
 
    dau_timeseries.tests.test_rolling.test_forms_agree
+   dau_timeseries.tests.test_rolling.test_rolling_window_forms_agree
+   dau_timeseries.tests.test_rolling.test_rolling_window_numpy_on_no_rows
 
 
 Module Contents
 ---------------
 
 .. py:function:: test_forms_agree(seed, window)
+
+.. py:function:: test_rolling_window_forms_agree(seed, window, op)
+
+.. py:function:: test_rolling_window_numpy_on_no_rows()
 

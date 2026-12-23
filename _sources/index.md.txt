@@ -26,6 +26,9 @@ a plain reference loop, a whole-array NumPy form, and a polars form.
 - `asof_backward_*`: backward as-of match by key, with an optional tolerance. On equal times the last right row wins, as in polars `join_asof`.
 - `time_bars_*` and `threshold_bars_*`: OHLCV bars per key with exact volume, notional (`price * size`), VWAP and count. Threshold bars cover volume bars (weight = size) and dollar bars (weight = `price * size`).
 - `rolling_moments_*`: rolling sum and sum of squares over the last `window` rows of each key.
+- `rolling_window_*`: rolling sum, minimum or maximum over the last `window` rows of each key, the first rows taking the partial window (`min_samples=1`).
+- `partition_scan_*`: per key, the difference from the previous row, cumulative sum, count, maximum or minimum, a gap flag, a session number, a counter increase or the previous value.
+- `partition_skip_*`: drops the first `count` rows of each key.
 
 Inputs are sorted by `(key, time)`. Times are int64 nanoseconds, prices are int64 fixed point at a scale you choose (for example micro-dollars, `1_000_000` per dollar) and sizes are int64 shares.
 
@@ -51,6 +54,8 @@ print(bars["high"], bars["volume"])
 
 The package also carries the hardware for these shapes: SystemVerilog cores for [dau-core](https://github.com/dau-dev/dau-core)'s registry, each with an exact integer golden in `dau_timeseries.temporal` and a cocotb bench.
 
+`rolling-window` and `partition-scan` are row stages: every row in is a row out, with one field written and the others passed through, so several of them can sit in one lane ahead of a filter or a grouped aggregation. A result that does not fit the int32 field is an error, never a wrapped value.
+
 | Core                    | What it computes                                                                           |
 | ----------------------- | ------------------------------------------------------------------------------------------ |
 | `asof-backward`         | Keyed backward as-of join over one merged, `(key, time)`-sorted stream, optional tolerance |
@@ -58,6 +63,9 @@ The package also carries the hardware for these shapes: SystemVerilog cores for 
 | `rolling-moments`       | Count, sum and sum of squares over the last `WINDOW` values of each key                    |
 | `rolling-extremum`      | Rolling maximum or minimum over the last `WINDOW` values of each key                       |
 | `grid-sampled-variance` | Per key, the sum of squared changes of a value sampled on an evenly spaced time grid       |
+| `rolling-window`        | Writes the rolling sum, minimum or maximum of one field over the last `WINDOW` rows        |
+| `partition-scan`        | Writes a running function of one field over the key's rows so far (diff, cum_sum, ...)     |
+| `partition-skip`        | Drops the first `cfg_count` rows of each key                                               |
 
 Four tiles put them behind polars shapes: `asof-join` (`join_asof`), `time-bars` (`group_by_dynamic`, on `time-bucket-key` and dau-core's `grouped-field-aggregation`), `rolling` (`rolling_sum`, `rolling_mean`, `rolling_var`, `rolling_std`) and `realized-variance`.
 

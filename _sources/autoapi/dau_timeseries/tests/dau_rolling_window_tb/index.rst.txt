@@ -1,0 +1,123 @@
+dau_timeseries.tests.dau_rolling_window_tb
+==========================================
+
+.. py:module:: dau_timeseries.tests.dau_rolling_window_tb
+
+.. autoapi-nested-parse::
+
+   The cocotb bench for ``rolling-window``: every row against the golden, for
+   each operation, under backpressure on both sides, plus the partial windows at
+   a partition start, batch reuse, the three error close-outs and the declared
+   rate.
+
+
+
+Attributes
+----------
+
+.. autoapisummary::
+
+   dau_timeseries.tests.dau_rolling_window_tb.WINDOW
+   dau_timeseries.tests.dau_rolling_window_tb._RNG
+   dau_timeseries.tests.dau_rolling_window_tb._ROWS
+
+
+Functions
+---------
+
+.. autoapisummary::
+
+   dau_timeseries.tests.dau_rolling_window_tb._config
+   dau_timeseries.tests.dau_rolling_window_tb._golden
+   dau_timeseries.tests.dau_rolling_window_tb.every_operation_matches_golden
+   dau_timeseries.tests.dau_rolling_window_tb.sums_reaching_the_int32_bounds_are_exact
+   dau_timeseries.tests.dau_rolling_window_tb.a_sum_outside_int32_drains_the_batch_then_reports_range
+   dau_timeseries.tests.dau_rolling_window_tb.backpressure_on_both_sides
+   dau_timeseries.tests.dau_rolling_window_tb.a_new_partition_starts_a_fresh_window
+   dau_timeseries.tests.dau_rolling_window_tb.a_single_row_batch_is_its_own_window
+   dau_timeseries.tests.dau_rolling_window_tb.a_second_batch_starts_fresh_on_the_same_key
+   dau_timeseries.tests.dau_rolling_window_tb.configuration_latches_per_batch
+   dau_timeseries.tests.dau_rolling_window_tb.an_unknown_operation_drains_the_batch_then_reports_config
+   dau_timeseries.tests.dau_rolling_window_tb.a_torn_row_reports_stream_and_recovers
+   dau_timeseries.tests.dau_rolling_window_tb.constrained_random_batches_match_golden
+   dau_timeseries.tests.dau_rolling_window_tb.sustained_ingest_meets_registry_floor
+
+
+Module Contents
+---------------
+
+.. py:data:: WINDOW
+
+.. py:data:: _RNG
+
+.. py:data:: _ROWS
+
+.. py:function:: _config(src: int, dst: int, op: int) -> dict[str, int]
+
+.. py:function:: _golden(rows, src: int, dst: int, op: int)
+
+.. py:function:: every_operation_matches_golden(dut)
+   :async:
+
+
+.. py:function:: sums_reaching_the_int32_bounds_are_exact(dut)
+   :async:
+
+
+   Partial sums run wider than int32, so a window whose sub-sums leave
+   int32 but whose total is back inside is written exactly, and a total of
+   exactly INT32_MAX or INT32_MIN is not an error.
+
+
+.. py:function:: a_sum_outside_int32_drains_the_batch_then_reports_range(dut)
+   :async:
+
+
+.. py:function:: backpressure_on_both_sides(dut)
+   :async:
+
+
+.. py:function:: a_new_partition_starts_a_fresh_window(dut)
+   :async:
+
+
+   A key change is a window boundary: the next partition never sees the
+   previous partition's values, however extreme.
+
+
+.. py:function:: a_single_row_batch_is_its_own_window(dut)
+   :async:
+
+
+.. py:function:: a_second_batch_starts_fresh_on_the_same_key(dut)
+   :async:
+
+
+   No reset between batches: the second opens on the key the first closed
+   on, and must start its window again rather than continue the first.
+
+
+.. py:function:: configuration_latches_per_batch(dut)
+   :async:
+
+
+   Changing the config ports mid-batch changes nothing until the next
+   batch's first row.
+
+
+.. py:function:: an_unknown_operation_drains_the_batch_then_reports_config(dut)
+   :async:
+
+
+.. py:function:: a_torn_row_reports_stream_and_recovers(dut)
+   :async:
+
+
+.. py:function:: constrained_random_batches_match_golden(dut)
+   :async:
+
+
+.. py:function:: sustained_ingest_meets_registry_floor(dut)
+   :async:
+
+
