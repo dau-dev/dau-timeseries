@@ -88,6 +88,22 @@ def test_rolling_extremum_window_eight(tmp_path: Path, monkeypatch: pytest.Monke
     _core(tmp_path, "rolling-extremum", {"WINDOW": 8})
 
 
+@pytest.mark.parametrize("window", [2, 4, 16])
+def test_rolling_window(tmp_path: Path, monkeypatch: pytest.MonkeyPatch, window: int) -> None:
+    """The declared minimum, the default and a deeper network: each window
+    adds a stage, and the per-partition reset has to hold across all of them."""
+    monkeypatch.setenv("DAU_ROLLING_WINDOW", str(window))
+    _core(tmp_path, "rolling-window", {"WINDOW": window})
+
+
+def test_partition_scan(tmp_path: Path) -> None:
+    _core(tmp_path, "partition-scan")
+
+
+def test_partition_skip(tmp_path: Path) -> None:
+    _core(tmp_path, "partition-skip")
+
+
 def test_grid_sampled_variance(tmp_path: Path) -> None:
     _core(tmp_path, "grid-sampled-variance")
 

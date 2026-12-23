@@ -13,7 +13,19 @@ from omegaconf import OmegaConf
 from dau_timeseries import temporal
 from dau_timeseries.config import CONFIG_DIR
 
-CORES = ("asof-backward", "time-bucket-key", "rolling-moments", "rolling-extremum", "grid-sampled-variance")
+CORES = (
+    "asof-backward",
+    "time-bucket-key",
+    "rolling-moments",
+    "rolling-extremum",
+    "grid-sampled-variance",
+    "rolling-window",
+    "partition-scan",
+    "partition-skip",
+)
+# cores with no synthesis point yet: they price no design until measured, and
+# this set only shrinks
+UNMEASURED = frozenset({"rolling-window", "partition-scan", "partition-skip"})
 TILES = ("asof-join", "time-bars", "rolling", "realized-variance")
 
 
@@ -38,7 +50,10 @@ def test_the_measured_envelopes_name_the_hdl_they_describe() -> None:
 
     cores = loaded_cores()
     for name in CORES:
-        assert cores[name].measured_from == cores[name].hdl_closure_digest(cores.get), name
+        if name in UNMEASURED:
+            assert cores[name].resources is None and cores[name].measured_from is None, name
+        else:
+            assert cores[name].measured_from == cores[name].hdl_closure_digest(cores.get), name
 
 
 def test_the_tiles_compose_and_name_cores_the_registry_resolves() -> None:
