@@ -3,6 +3,7 @@
 
 from __future__ import annotations
 
+import re
 from importlib.util import find_spec
 from pathlib import Path
 
@@ -26,7 +27,17 @@ CORES = (
 # cores with no synthesis point yet: they price no design until measured, and
 # this set only shrinks
 UNMEASURED = frozenset({"rolling-window", "partition-scan", "partition-skip"})
-TILES = ("asof-join", "time-bars", "rolling", "realized-variance")
+TILES = (
+    "asof-join",
+    "time-bars",
+    "rolling",
+    "realized-variance",
+    "rolling-row",
+    "cumulative",
+    "difference",
+    "sessions",
+    "skip-first",
+)
 
 
 def test_the_cores_compose_under_this_packages_group() -> None:
@@ -66,6 +77,34 @@ def test_the_tiles_compose_and_name_cores_the_registry_resolves() -> None:
             core(used.core)
     # the bar tile chains this package's bucket key into dau-core's generic aggregator
     assert [used.core for used in tiles["time-bars"].cores] == ["time-bucket-key", "grouped-field-aggregation"]
+
+
+def _input_ports(name: str) -> set[str]:
+    from dau_core.registry import core
+
+    return set(re.findall(r"input\s+wire\s+logic\s*(?:\[[^\]]*\])?\s*(\w+)", core(name).source_path().read_text()))
+
+
+@pytest.mark.parametrize("name", TILES)
+def test_the_tiles_set_ports_parameters_and_operators_their_cores_declare(name: str) -> None:
+    """Every config port a tile wires or fixes is an input of the core's
+    HDL, every parameter it sets is declared, and every operator it names is
+    one of the port's operators."""
+    from dau_core.registry import contributed_tiles, core
+
+    declared = contributed_tiles()[name]
+    for used in declared.cores:
+        definition = core(used.core)
+        ports = {port for expression in declared.expressions for port in declared.config_for(expression)[used.label]} | set(used.wired_ports())
+        assert ports <= _input_ports(used.core), sorted(ports - _input_ports(used.core))
+        assert set(used.parameters()) <= set(definition.parameters)
+        for expression in declared.expressions:
+            for port, value in declared.config_for(expression)[used.label].items():
+                operator = definition.config_operator(port)
+                if isinstance(value, str):
+                    assert operator is not None and value in operator.__members__, (port, value)
+                else:
+                    assert operator is None, (port, value)
 
 
 def test_a_second_declaration_of_a_core_is_refused() -> None:

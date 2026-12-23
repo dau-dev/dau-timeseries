@@ -58,6 +58,16 @@ The package also carries the hardware for these shapes: SystemVerilog cores for 
 
 Four tiles put them behind polars shapes: `asof-join` (`join_asof`), `time-bars` (`group_by_dynamic`, on `time-bucket-key` and dau-core's `grouped-field-aggregation`), `rolling` (`rolling_sum`, `rolling_mean`, `rolling_var`, `rolling_std`) and `realized-variance`.
 
+Five more answer the per-partition snippets:
+
+| Tile          | Core             | Polars, each `.over("partition")`                                                        |
+| ------------- | ---------------- | ---------------------------------------------------------------------------------------- |
+| `rolling-row` | `rolling-window` | `rolling_sum` / `rolling_min` / `rolling_max` with `min_samples=1`, written into the row |
+| `cumulative`  | `partition-scan` | `cum_sum`, `cum_count`, `cum_max`, `cum_min`                                             |
+| `difference`  | `partition-scan` | `diff`, `shift(1)` and the counter increase, the first row filled with a constant        |
+| `sessions`    | `partition-scan` | `diff() > max_gap` and its running count, a session number                               |
+| `skip-first`  | `partition-skip` | `filter(pl.int_range(pl.len()).over("partition") >= count)`: full windows only           |
+
 They are a hydra config group, `dau-timeseries`, that the package's `hydra.lernaplugins` entry point puts on the search path.
 Being on the search path makes the group available; a design that places one of the cores selects it in its defaults list, and an override selects it by hand:
 
