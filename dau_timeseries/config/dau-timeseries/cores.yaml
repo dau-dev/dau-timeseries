@@ -647,6 +647,49 @@ partition-skip:
     per_cycles: 2
   success_close_out: false
 
+rolling-time-window:
+  _target_: dau_core.cores.CoreDefinition
+  name: rolling-time-window
+  kind: operator
+  module: dau_rolling_time_window
+  source: dau_rolling_time_window.sv
+  source_package: dau_timeseries.hdl
+  description: 'Row stage: writes the sum of one int32 field (cfg_op 0, cfg_src_field), or the number of rows (cfg_op
+    1), over the rows of each quad row''s partition whose time, the int32 field cfg_time_field, is in (t - cfg_period,
+    t] for the row''s time t, into another field (cfg_dst_field); every row in is a row out and the other fields pass through.
+    Rows of equal time share one window, the later rows of that time included, so a row is forwarded once a later time,
+    a new partition or the batch''s end closes its run of equal times. Field 0 is the partition key; rows are staged grouped
+    by partition in time order, so a key change, or a new batch, starts a fresh window. The window''s rows wait in a buffer
+    of DEPTH rows with their sum, which runs 32 + log2(DEPTH) bits wide and never wraps; time differences are exact in
+    33 bits. Config latches on a batch''s first row. Silent on success. Errors consume the rest of the batch, then close
+    it out: cfg_period below 1 is ERR_CONFIG, a row torn by input_last on its first word ERR_STREAM, a window of more than
+    DEPTH rows ERR_CAPACITY, a window sum outside int32 ERR_RANGE, a time earlier than the previous row''s in the partition
+    ERR_TIME_ORDER.'
+  golden: dau_timeseries.temporal:rolling_time_window_rows
+  bench: dau_timeseries.tests.dau_rolling_time_window_tb
+  config_operators:
+    cfg_op: dau_timeseries.temporal:TimeWindowOp
+  contract_kind: row-stream
+  record_words: 2
+  # static bound: a row takes two cycles to arrive, one for each row it evicts
+  # (at most one a row over a batch), and it may wait while the run before it
+  # is forwarded at the output's two cycles a row. The bench's rate probes
+  # measure one row per two cycles where each row evicts one, and one per
+  # 4.4 at DEPTH=16 on runs of DEPTH-1 equal times with a single row between
+  # them, the slowest stream found
+  ingest:
+    rows: 1
+    per_cycles: 5
+  success_close_out: false
+  parameters:
+    DEPTH:
+      default: 16
+      minimum: 2
+      # both bounds mirror the RTL elaboration guards: the buffer's pointers
+      # wrap at DEPTH
+      maximum: 256
+      power_of_two: true
+
 asof-join:
   _target_: dau_core.tiles.TileDefinition
   name: asof-join
@@ -832,3 +875,22 @@ skip-first:
   cores:
     - core: partition-skip
       inputs: {partition: {source: row-key}, count: cfg_count}
+
+rolling-by-time:
+  _target_: dau_core.tiles.TileDefinition
+  name: rolling-by-time
+  kind: map
+  description: Writes into each row the sum of a column, or the number of rows, over the rows of its partition less than
+    a period before it in time, rows of the same time included, for a table staged grouped by partition in time order.
+  arguments: [period]
+  expressions:
+    - expression: pl.col("value").rolling_sum_by("time", window_size=f"{period}i").over("partition")
+      config: {cfg_op: SUM}
+    - expression: pl.col("value").sum().rolling(index_column="time", period=f"{period}i").over("partition")
+      config: {cfg_op: SUM}
+    - expression: pl.col("value").count().rolling(index_column="time", period=f"{period}i").over("partition")
+      config: {cfg_op: COUNT}
+  cores:
+    - core: rolling-time-window
+      inputs: {value: cfg_src_field, time: cfg_time_field, partition: {source: row-key}, period: cfg_period}
+      output: {name: rolling, ports: [cfg_dst_field]}

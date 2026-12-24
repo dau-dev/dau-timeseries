@@ -6,11 +6,14 @@ from dau_timeseries import (
     rolling_moments_numpy,
     rolling_moments_polars,
     rolling_moments_reference,
+    rolling_time_window_numpy,
+    rolling_time_window_polars,
+    rolling_time_window_reference,
     rolling_window_numpy,
     rolling_window_polars,
     rolling_window_reference,
 )
-from dau_timeseries.temporal import RollingOp
+from dau_timeseries.temporal import RollingOp, TimeWindowOp
 from dau_timeseries.tests.streams import frame, sorted_rows
 
 
@@ -43,3 +46,21 @@ def test_rolling_window_forms_agree(seed, window, op):
 
 def test_rolling_window_numpy_on_no_rows():
     assert rolling_window_numpy(np.array([], dtype=np.int64), np.array([], dtype=np.int64), window=3, op=RollingOp.MAX).tolist() == []
+
+
+@pytest.mark.parametrize("seed", range(3))
+@pytest.mark.parametrize("span", [30, 500])
+@pytest.mark.parametrize("period", [1, 3, 50, 1 << 40])
+@pytest.mark.parametrize("op", list(TimeWindowOp))
+def test_rolling_time_window_forms_agree(seed, span, period, op):
+    """Over rows with many equal times (span 30) and few."""
+    rows = sorted_rows(seed, 300, span=span)
+    reference = rolling_time_window_reference(rows["key"], rows["time"], rows["value"], period=period, op=op)
+    assert (rolling_time_window_numpy(rows["key"], rows["time"], rows["value"], period=period, op=op) == reference).all()
+    rolled = rolling_time_window_polars(pl.LazyFrame(rows), period=period, op=op).collect()["rolling"]
+    assert rolled.to_list() == reference.tolist()
+
+
+def test_rolling_time_window_numpy_on_no_rows():
+    empty = np.array([], dtype=np.int64)
+    assert rolling_time_window_numpy(empty, empty, empty, period=3, op=TimeWindowOp.SUM).tolist() == []

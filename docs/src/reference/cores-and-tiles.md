@@ -1,6 +1,6 @@
 # Cores and tiles
 
-The `dau-timeseries` config group declares eight cores and nine tiles in
+The `dau-timeseries` config group declares nine cores and ten tiles in
 `dau_timeseries/config/dau-timeseries/cores.yaml`. The package's
 `hydra.lernaplugins` entry point puts the group on the Hydra search path.
 Selecting it, with the override `+dau-timeseries=cores` or from a defaults
@@ -26,10 +26,12 @@ and [tile catalog](https://github.com/dau-dev/dau-core/blob/main/docs/src/refere
 | `rolling-extremum`      | Rolling maximum or minimum over the last `WINDOW` values of each key         |
 | `grid-sampled-variance` | Per key, the sum of squared changes of a value sampled on a time grid        |
 | `rolling-window`        | Writes a rolling sum, minimum or maximum of one field into another           |
+| `rolling-time-window`   | Writes the sum or count of the rows within a time period into another field  |
 | `partition-scan`        | Writes a running function of one field into another                          |
 | `partition-skip`        | Drops the first `cfg_count` rows of each key                                 |
 
-The row stages, `rolling-window`, `partition-scan` and `partition-skip`, work
+The row stages, `rolling-window`, `rolling-time-window`, `partition-scan` and
+`partition-skip`, work
 on quad rows: four int32 fields in two 64-bit words, `w0 = {field1, field0}`
 and `w1 = {field3, field2}`, with field 0 the partition key. Rows are staged
 grouped by partition, so a key change or a new batch starts fresh state.
@@ -154,6 +156,27 @@ Row stage. Writes the rolling sum, minimum or maximum (`cfg_op`) of field `cfg_s
 | --------- | ------- | ------------------------ |
 | `WINDOW`  | 4       | 2 to 256, a power of two |
 
+### `rolling-time-window`
+
+Row stage. Writes the sum of field `cfg_src_field` (`cfg_op` 0), or the number of rows (`cfg_op` 1), over the partition's rows whose time, field `cfg_time_field`, is in `(t - cfg_period, t]` for the row's time `t`, into field `cfg_dst_field`. Rows of equal time share one window, the later rows of that time included, so a row is forwarded once a later time, a new partition or the batch's end closes its run of equal times. Rows are staged grouped by partition in time order. The window waits in a buffer of `DEPTH` rows. `cfg_period` below 1 is `ERR_CONFIG`, a window of more than `DEPTH` rows `ERR_CAPACITY`, a sum outside int32 `ERR_RANGE`, and a time earlier than the previous row's in the partition `ERR_TIME_ORDER`. Rows sustain one per two cycles when each evicts at most one row; the declared rate is the worst case over a batch.
+
+| Field                   | Value                                              |
+| ----------------------- | -------------------------------------------------- |
+| Module                  | `dau_rolling_time_window`                          |
+| Golden                  | `dau_timeseries.temporal:rolling_time_window_rows` |
+| Bench                   | `dau_timeseries.tests.dau_rolling_time_window_tb`  |
+| Contract                | `row-stream`                                       |
+| Words per input record  | 2                                                  |
+| Words per output record | same as input                                      |
+| Declared ingest         | 1 row per 5 cycles                                 |
+| Closes out on success   | no                                                 |
+| Config operators        | `cfg_op`: `dau_timeseries.temporal:TimeWindowOp`   |
+| Resource points         | none yet                                           |
+
+| Parameter | Default | Allowed                  |
+| --------- | ------- | ------------------------ |
+| `DEPTH`   | 16      | 2 to 256, a power of two |
+
 ### `partition-scan`
 
 Row stage. Writes a running function of field `cfg_src_field` over the partition's rows so far into field `cfg_dst_field`: a difference, cumulative sum, count, maximum or minimum, a gap flag or session number against `cfg_threshold`, a counter increase, or the previous value. A partition's first row takes `cfg_fill` where polars would leave a null. A result outside int32 is `ERR_RANGE`, and `cfg_op` 9 to 15 is `ERR_CONFIG`.
@@ -194,8 +217,9 @@ The values of each enum are the wire encoding of the port it describes.
 | Enum                    | Port                                        | Members                                                                                                       |
 | ----------------------- | ------------------------------------------- | ------------------------------------------------------------------------------------------------------------- |
 | `RollingOp`             | `rolling-window` `cfg_op`                   | `SUM` 0, `MIN` 1, `MAX` 2                                                                                     |
+| `TimeWindowOp`          | `rolling-time-window` `cfg_op`              | `SUM` 0, `COUNT` 1                                                                                            |
 | `ScanOp`                | `partition-scan` `cfg_op`                   | `DIFF` 0, `CUM_SUM` 1, `CUM_COUNT` 2, `CUM_MAX` 3, `CUM_MIN` 4, `GAP` 5, `SESSION` 6, `INCREASE` 7, `SHIFT` 8 |
-| `RowStageErrorCode`     | row stages' `status_error_code`             | `OK` 0, `CONFIG` 1, `STREAM` 2, `RANGE` 4                                                                     |
+| `RowStageErrorCode`     | row stages' `status_error_code`             | `OK` 0, `CONFIG` 1, `STREAM` 2, `CAPACITY` 3, `RANGE` 4, `TIME_ORDER` 5                                       |
 | `GridVarianceErrorCode` | `grid-sampled-variance` `status_error_code` | `OK` 0, `STREAM` 2, `RANGE` 3                                                                                 |
 
 ## Tiles
@@ -330,3 +354,17 @@ Keeps the rows of each partition after its first `count` rows. After a rolling s
 | Literals | `count`          |
 
 - `pl.int_range(pl.len()).over("partition") >= pl.col("count")`
+
+### `rolling-by-time`
+
+Writes the sum of a column, or the number of rows, over the rows of the partition less than `period` before each row in time, rows of the same time included. The table is staged grouped by partition in time order.
+
+| Field     | Value                 |
+| --------- | --------------------- |
+| Kind      | `map`                 |
+| Cores     | `rolling-time-window` |
+| Arguments | `period`              |
+
+- `pl.col("value").rolling_sum_by("time", window_size=f"{period}i").over("partition")` (cfg_op=SUM)
+- `pl.col("value").sum().rolling(index_column="time", period=f"{period}i").over("partition")` (cfg_op=SUM)
+- `pl.col("value").count().rolling(index_column="time", period=f"{period}i").over("partition")` (cfg_op=COUNT)
