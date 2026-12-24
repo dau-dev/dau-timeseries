@@ -330,10 +330,16 @@
     <a href="#dau_timeseries.tests.dau_partition_skip_tb._ROWS">_ROWS</a>
   </li>
   <li class="fd-toc-item" data-depth="2">
+    <a href="#dau_timeseries.tests.dau_partition_skip_tb._REPEATS">_REPEATS</a>
+  </li>
+  <li class="fd-toc-item" data-depth="2">
     <a href="#dau_timeseries.tests.dau_partition_skip_tb._config">_config()</a>
   </li>
   <li class="fd-toc-item" data-depth="2">
     <a href="#dau_timeseries.tests.dau_partition_skip_tb._golden">_golden()</a>
+  </li>
+  <li class="fd-toc-item" data-depth="2">
+    <a href="#dau_timeseries.tests.dau_partition_skip_tb._repeats">_repeats()</a>
   </li>
   <li class="fd-toc-item" data-depth="2">
     <a href="#dau_timeseries.tests.dau_partition_skip_tb.every_count_matches_golden">every_count_matches_golden()</a>
@@ -358,6 +364,21 @@
   </li>
   <li class="fd-toc-item" data-depth="2">
     <a href="#dau_timeseries.tests.dau_partition_skip_tb.constrained_random_batches_match_golden">constrained_random_batches_match_golden()</a>
+  </li>
+  <li class="fd-toc-item" data-depth="2">
+    <a href="#dau_timeseries.tests.dau_partition_skip_tb.repeats_of_every_field_match_golden">repeats_of_every_field_match_golden()</a>
+  </li>
+  <li class="fd-toc-item" data-depth="2">
+    <a href="#dau_timeseries.tests.dau_partition_skip_tb.dropped_repeats_at_the_end_leave_last_on_the_final_forwarded_row">dropped_repeats_at_the_end_leave_last_on_the_final_forwarded_row()</a>
+  </li>
+  <li class="fd-toc-item" data-depth="2">
+    <a href="#dau_timeseries.tests.dau_partition_skip_tb.repeats_under_backpressure_on_both_sides">repeats_under_backpressure_on_both_sides()</a>
+  </li>
+  <li class="fd-toc-item" data-depth="2">
+    <a href="#dau_timeseries.tests.dau_partition_skip_tb.a_second_batch_keeps_its_first_row_on_the_same_key_and_value">a_second_batch_keeps_its_first_row_on_the_same_key_and_value()</a>
+  </li>
+  <li class="fd-toc-item" data-depth="2">
+    <a href="#dau_timeseries.tests.dau_partition_skip_tb.random_repeats_match_golden">random_repeats_match_golden()</a>
   </li>
   <li class="fd-toc-item" data-depth="2">
     <a href="#dau_timeseries.tests.dau_partition_skip_tb.sustained_ingest_meets_registry_floor">sustained_ingest_meets_registry_floor()</a>
@@ -389,14 +410,18 @@
   <section id="module-dau_timeseries.tests.dau_partition_skip_tb">
 <span id="dau-timeseries-tests-dau-partition-skip-tb"></span><h1>dau_timeseries.tests.dau_partition_skip_tb<a class="headerlink" href="#module-dau_timeseries.tests.dau_partition_skip_tb" title="Link to this heading">¶</a></h1>
 <p>The cocotb bench for <code class="docutils literal notranslate"><span class="pre">partition-skip</span></code>: the forwarded rows against the
-golden for a range of counts, under backpressure on both sides, plus
-output_last on the last forwarded row, the empty-batch close-out, batch reuse,
-the torn-row error and the declared rate.</p>
+golden for a range of counts and for dropped repeats of each field, under
+backpressure on both sides, plus output_last on the last forwarded row, the
+empty-batch close-out, batch reuse, the torn-row error and the declared
+rate.</p>
 <section id="attributes">
 <h2>Attributes<a class="headerlink" href="#attributes" title="Link to this heading">¶</a></h2>
 <table class="autosummary longtable docutils align-default">
 <tbody>
 <tr class="row-odd"><td><p><a class="reference internal" href="#dau_timeseries.tests.dau_partition_skip_tb._ROWS" title="dau_timeseries.tests.dau_partition_skip_tb._ROWS"><code class="xref py py-obj docutils literal notranslate"><span class="pre">_ROWS</span></code></a></p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#dau_timeseries.tests.dau_partition_skip_tb._REPEATS" title="dau_timeseries.tests.dau_partition_skip_tb._REPEATS"><code class="xref py py-obj docutils literal notranslate"><span class="pre">_REPEATS</span></code></a></p></td>
 <td><p></p></td>
 </tr>
 </tbody>
@@ -406,34 +431,52 @@ the torn-row error and the declared rate.</p>
 <h2>Functions<a class="headerlink" href="#functions" title="Link to this heading">¶</a></h2>
 <table class="autosummary longtable docutils align-default">
 <tbody>
-<tr class="row-odd"><td><p><a class="reference internal" href="#dau_timeseries.tests.dau_partition_skip_tb._config" title="dau_timeseries.tests.dau_partition_skip_tb._config"><code class="xref py py-obj docutils literal notranslate"><span class="pre">_config</span></code></a>(count) → dict[str, int]</p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="#dau_timeseries.tests.dau_partition_skip_tb._config" title="dau_timeseries.tests.dau_partition_skip_tb._config"><code class="xref py py-obj docutils literal notranslate"><span class="pre">_config</span></code></a>(count[, op, src]) → dict[str, int]</p></td>
 <td><p></p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="#dau_timeseries.tests.dau_partition_skip_tb._golden" title="dau_timeseries.tests.dau_partition_skip_tb._golden"><code class="xref py py-obj docutils literal notranslate"><span class="pre">_golden</span></code></a>(rows, count)</p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="#dau_timeseries.tests.dau_partition_skip_tb._golden" title="dau_timeseries.tests.dau_partition_skip_tb._golden"><code class="xref py py-obj docutils literal notranslate"><span class="pre">_golden</span></code></a>(rows, count[, op, src])</p></td>
 <td><p></p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="#dau_timeseries.tests.dau_partition_skip_tb.every_count_matches_golden" title="dau_timeseries.tests.dau_partition_skip_tb.every_count_matches_golden"><code class="xref py py-obj docutils literal notranslate"><span class="pre">every_count_matches_golden</span></code></a>(dut)</p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="#dau_timeseries.tests.dau_partition_skip_tb._repeats" title="dau_timeseries.tests.dau_partition_skip_tb._repeats"><code class="xref py py-obj docutils literal notranslate"><span class="pre">_repeats</span></code></a>(src) → dict[str, int]</p></td>
 <td><p></p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="#dau_timeseries.tests.dau_partition_skip_tb.backpressure_on_both_sides" title="dau_timeseries.tests.dau_partition_skip_tb.backpressure_on_both_sides"><code class="xref py py-obj docutils literal notranslate"><span class="pre">backpressure_on_both_sides</span></code></a>(dut)</p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="#dau_timeseries.tests.dau_partition_skip_tb.every_count_matches_golden" title="dau_timeseries.tests.dau_partition_skip_tb.every_count_matches_golden"><code class="xref py py-obj docutils literal notranslate"><span class="pre">every_count_matches_golden</span></code></a>(dut)</p></td>
 <td><p></p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="#dau_timeseries.tests.dau_partition_skip_tb.last_rides_the_final_forwarded_row" title="dau_timeseries.tests.dau_partition_skip_tb.last_rides_the_final_forwarded_row"><code class="xref py py-obj docutils literal notranslate"><span class="pre">last_rides_the_final_forwarded_row</span></code></a>(dut)</p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="#dau_timeseries.tests.dau_partition_skip_tb.backpressure_on_both_sides" title="dau_timeseries.tests.dau_partition_skip_tb.backpressure_on_both_sides"><code class="xref py py-obj docutils literal notranslate"><span class="pre">backpressure_on_both_sides</span></code></a>(dut)</p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#dau_timeseries.tests.dau_partition_skip_tb.last_rides_the_final_forwarded_row" title="dau_timeseries.tests.dau_partition_skip_tb.last_rides_the_final_forwarded_row"><code class="xref py py-obj docutils literal notranslate"><span class="pre">last_rides_the_final_forwarded_row</span></code></a>(dut)</p></td>
 <td><p>The trailing partition drops whole; output_last still lands on the</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="#dau_timeseries.tests.dau_partition_skip_tb.a_batch_that_forwards_nothing_closes_out_once" title="dau_timeseries.tests.dau_partition_skip_tb.a_batch_that_forwards_nothing_closes_out_once"><code class="xref py py-obj docutils literal notranslate"><span class="pre">a_batch_that_forwards_nothing_closes_out_once</span></code></a>(dut)</p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="#dau_timeseries.tests.dau_partition_skip_tb.a_batch_that_forwards_nothing_closes_out_once" title="dau_timeseries.tests.dau_partition_skip_tb.a_batch_that_forwards_nothing_closes_out_once"><code class="xref py py-obj docutils literal notranslate"><span class="pre">a_batch_that_forwards_nothing_closes_out_once</span></code></a>(dut)</p></td>
 <td><p></p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="#dau_timeseries.tests.dau_partition_skip_tb.a_second_batch_starts_fresh_on_the_same_key" title="dau_timeseries.tests.dau_partition_skip_tb.a_second_batch_starts_fresh_on_the_same_key"><code class="xref py py-obj docutils literal notranslate"><span class="pre">a_second_batch_starts_fresh_on_the_same_key</span></code></a>(dut)</p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="#dau_timeseries.tests.dau_partition_skip_tb.a_second_batch_starts_fresh_on_the_same_key" title="dau_timeseries.tests.dau_partition_skip_tb.a_second_batch_starts_fresh_on_the_same_key"><code class="xref py py-obj docutils literal notranslate"><span class="pre">a_second_batch_starts_fresh_on_the_same_key</span></code></a>(dut)</p></td>
 <td><p></p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="#dau_timeseries.tests.dau_partition_skip_tb.configuration_latches_per_batch" title="dau_timeseries.tests.dau_partition_skip_tb.configuration_latches_per_batch"><code class="xref py py-obj docutils literal notranslate"><span class="pre">configuration_latches_per_batch</span></code></a>(dut)</p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="#dau_timeseries.tests.dau_partition_skip_tb.configuration_latches_per_batch" title="dau_timeseries.tests.dau_partition_skip_tb.configuration_latches_per_batch"><code class="xref py py-obj docutils literal notranslate"><span class="pre">configuration_latches_per_batch</span></code></a>(dut)</p></td>
 <td><p></p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="#dau_timeseries.tests.dau_partition_skip_tb.a_torn_row_reports_stream_and_recovers" title="dau_timeseries.tests.dau_partition_skip_tb.a_torn_row_reports_stream_and_recovers"><code class="xref py py-obj docutils literal notranslate"><span class="pre">a_torn_row_reports_stream_and_recovers</span></code></a>(dut)</p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="#dau_timeseries.tests.dau_partition_skip_tb.a_torn_row_reports_stream_and_recovers" title="dau_timeseries.tests.dau_partition_skip_tb.a_torn_row_reports_stream_and_recovers"><code class="xref py py-obj docutils literal notranslate"><span class="pre">a_torn_row_reports_stream_and_recovers</span></code></a>(dut)</p></td>
 <td><p></p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="#dau_timeseries.tests.dau_partition_skip_tb.constrained_random_batches_match_golden" title="dau_timeseries.tests.dau_partition_skip_tb.constrained_random_batches_match_golden"><code class="xref py py-obj docutils literal notranslate"><span class="pre">constrained_random_batches_match_golden</span></code></a>(dut)</p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="#dau_timeseries.tests.dau_partition_skip_tb.constrained_random_batches_match_golden" title="dau_timeseries.tests.dau_partition_skip_tb.constrained_random_batches_match_golden"><code class="xref py py-obj docutils literal notranslate"><span class="pre">constrained_random_batches_match_golden</span></code></a>(dut)</p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#dau_timeseries.tests.dau_partition_skip_tb.repeats_of_every_field_match_golden" title="dau_timeseries.tests.dau_partition_skip_tb.repeats_of_every_field_match_golden"><code class="xref py py-obj docutils literal notranslate"><span class="pre">repeats_of_every_field_match_golden</span></code></a>(dut)</p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#dau_timeseries.tests.dau_partition_skip_tb.dropped_repeats_at_the_end_leave_last_on_the_final_forwarded_row" title="dau_timeseries.tests.dau_partition_skip_tb.dropped_repeats_at_the_end_leave_last_on_the_final_forwarded_row"><code class="xref py py-obj docutils literal notranslate"><span class="pre">dropped_repeats_at_the_end_leave_last_on_the_final_forwarded_row</span></code></a>(dut)</p></td>
+<td><p>The batch ends in a run of repeats: output_last is set on the run's</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#dau_timeseries.tests.dau_partition_skip_tb.repeats_under_backpressure_on_both_sides" title="dau_timeseries.tests.dau_partition_skip_tb.repeats_under_backpressure_on_both_sides"><code class="xref py py-obj docutils literal notranslate"><span class="pre">repeats_under_backpressure_on_both_sides</span></code></a>(dut)</p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#dau_timeseries.tests.dau_partition_skip_tb.a_second_batch_keeps_its_first_row_on_the_same_key_and_value" title="dau_timeseries.tests.dau_partition_skip_tb.a_second_batch_keeps_its_first_row_on_the_same_key_and_value"><code class="xref py py-obj docutils literal notranslate"><span class="pre">a_second_batch_keeps_its_first_row_on_the_same_key_and_value</span></code></a>(dut)</p></td>
+<td><p>No reset between batches: the second opens on the key and value the</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#dau_timeseries.tests.dau_partition_skip_tb.random_repeats_match_golden" title="dau_timeseries.tests.dau_partition_skip_tb.random_repeats_match_golden"><code class="xref py py-obj docutils literal notranslate"><span class="pre">random_repeats_match_golden</span></code></a>(dut)</p></td>
 <td><p></p></td>
 </tr>
 <tr class="row-odd"><td><p><a class="reference internal" href="#dau_timeseries.tests.dau_partition_skip_tb.sustained_ingest_meets_registry_floor" title="dau_timeseries.tests.dau_partition_skip_tb.sustained_ingest_meets_registry_floor"><code class="xref py py-obj docutils literal notranslate"><span class="pre">sustained_ingest_meets_registry_floor</span></code></a>(dut)</p></td>
@@ -449,14 +492,24 @@ the torn-row error and the declared rate.</p>
 <span class="sig-prename descclassname"><span class="pre">dau_timeseries.tests.dau_partition_skip_tb.</span></span><span class="sig-name descname"><span class="pre">_ROWS</span></span><a class="headerlink" href="#dau_timeseries.tests.dau_partition_skip_tb._ROWS" title="Link to this definition">¶</a></dt>
 <dd></dd></dl>
 
+<dl class="py data">
+<dt class="sig sig-object py" id="dau_timeseries.tests.dau_partition_skip_tb._REPEATS">
+<span class="sig-prename descclassname"><span class="pre">dau_timeseries.tests.dau_partition_skip_tb.</span></span><span class="sig-name descname"><span class="pre">_REPEATS</span></span><em class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">[(1,</span> <span class="pre">5,</span> <span class="pre">0,</span> <span class="pre">0),</span> <span class="pre">(1,</span> <span class="pre">5,</span> <span class="pre">0,</span> <span class="pre">1),</span> <span class="pre">(1,</span> <span class="pre">6,</span> <span class="pre">0,</span> <span class="pre">2),</span> <span class="pre">(1,</span> <span class="pre">6,</span> <span class="pre">1,</span> <span class="pre">3),</span> <span class="pre">(1,</span> <span class="pre">5,</span> <span class="pre">1,</span> <span class="pre">4),</span> <span class="pre">(2,</span> <span class="pre">5,</span> <span class="pre">1,</span> <span class="pre">5),</span> <span class="pre">(2,</span> <span class="pre">5,</span> <span class="pre">2,...</span></em><a class="headerlink" href="#dau_timeseries.tests.dau_partition_skip_tb._REPEATS" title="Link to this definition">¶</a></dt>
+<dd></dd></dl>
+
 <dl class="py function">
 <dt class="sig sig-object py" id="dau_timeseries.tests.dau_partition_skip_tb._config">
-<span class="sig-prename descclassname"><span class="pre">dau_timeseries.tests.dau_partition_skip_tb.</span></span><span class="sig-name descname"><span class="pre">_config</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">count</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">dict</span><span class="p"><span class="pre">[</span></span><span class="pre">str</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">int</span><span class="p"><span class="pre">]</span></span></span></span><a class="headerlink" href="#dau_timeseries.tests.dau_partition_skip_tb._config" title="Link to this definition">¶</a></dt>
+<span class="sig-prename descclassname"><span class="pre">dau_timeseries.tests.dau_partition_skip_tb.</span></span><span class="sig-name descname"><span class="pre">_config</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">count</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">op</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">SkipOp.FIRST</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">src</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">0</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">dict</span><span class="p"><span class="pre">[</span></span><span class="pre">str</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">int</span><span class="p"><span class="pre">]</span></span></span></span><a class="headerlink" href="#dau_timeseries.tests.dau_partition_skip_tb._config" title="Link to this definition">¶</a></dt>
 <dd></dd></dl>
 
 <dl class="py function">
 <dt class="sig sig-object py" id="dau_timeseries.tests.dau_partition_skip_tb._golden">
-<span class="sig-prename descclassname"><span class="pre">dau_timeseries.tests.dau_partition_skip_tb.</span></span><span class="sig-name descname"><span class="pre">_golden</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">rows</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">count</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#dau_timeseries.tests.dau_partition_skip_tb._golden" title="Link to this definition">¶</a></dt>
+<span class="sig-prename descclassname"><span class="pre">dau_timeseries.tests.dau_partition_skip_tb.</span></span><span class="sig-name descname"><span class="pre">_golden</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">rows</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">count</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">op</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">SkipOp.FIRST</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">src</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">0</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#dau_timeseries.tests.dau_partition_skip_tb._golden" title="Link to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="dau_timeseries.tests.dau_partition_skip_tb._repeats">
+<span class="sig-prename descclassname"><span class="pre">dau_timeseries.tests.dau_partition_skip_tb.</span></span><span class="sig-name descname"><span class="pre">_repeats</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">src</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">dict</span><span class="p"><span class="pre">[</span></span><span class="pre">str</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">int</span><span class="p"><span class="pre">]</span></span></span></span><a class="headerlink" href="#dau_timeseries.tests.dau_partition_skip_tb._repeats" title="Link to this definition">¶</a></dt>
 <dd></dd></dl>
 
 <dl class="py function">
@@ -500,6 +553,35 @@ row is itself forwarded, right behind another.</p>
 <dl class="py function">
 <dt class="sig sig-object py" id="dau_timeseries.tests.dau_partition_skip_tb.constrained_random_batches_match_golden">
 <em class="property"><span class="k"><span class="pre">async</span></span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">dau_timeseries.tests.dau_partition_skip_tb.</span></span><span class="sig-name descname"><span class="pre">constrained_random_batches_match_golden</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">dut</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#dau_timeseries.tests.dau_partition_skip_tb.constrained_random_batches_match_golden" title="Link to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="dau_timeseries.tests.dau_partition_skip_tb.repeats_of_every_field_match_golden">
+<em class="property"><span class="k"><span class="pre">async</span></span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">dau_timeseries.tests.dau_partition_skip_tb.</span></span><span class="sig-name descname"><span class="pre">repeats_of_every_field_match_golden</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">dut</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#dau_timeseries.tests.dau_partition_skip_tb.repeats_of_every_field_match_golden" title="Link to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="dau_timeseries.tests.dau_partition_skip_tb.dropped_repeats_at_the_end_leave_last_on_the_final_forwarded_row">
+<em class="property"><span class="k"><span class="pre">async</span></span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">dau_timeseries.tests.dau_partition_skip_tb.</span></span><span class="sig-name descname"><span class="pre">dropped_repeats_at_the_end_leave_last_on_the_final_forwarded_row</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">dut</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#dau_timeseries.tests.dau_partition_skip_tb.dropped_repeats_at_the_end_leave_last_on_the_final_forwarded_row" title="Link to this definition">¶</a></dt>
+<dd><p>The batch ends in a run of repeats: output_last is set on the run’s
+first row, the last one forwarded.</p>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="dau_timeseries.tests.dau_partition_skip_tb.repeats_under_backpressure_on_both_sides">
+<em class="property"><span class="k"><span class="pre">async</span></span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">dau_timeseries.tests.dau_partition_skip_tb.</span></span><span class="sig-name descname"><span class="pre">repeats_under_backpressure_on_both_sides</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">dut</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#dau_timeseries.tests.dau_partition_skip_tb.repeats_under_backpressure_on_both_sides" title="Link to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="dau_timeseries.tests.dau_partition_skip_tb.a_second_batch_keeps_its_first_row_on_the_same_key_and_value">
+<em class="property"><span class="k"><span class="pre">async</span></span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">dau_timeseries.tests.dau_partition_skip_tb.</span></span><span class="sig-name descname"><span class="pre">a_second_batch_keeps_its_first_row_on_the_same_key_and_value</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">dut</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#dau_timeseries.tests.dau_partition_skip_tb.a_second_batch_keeps_its_first_row_on_the_same_key_and_value" title="Link to this definition">¶</a></dt>
+<dd><p>No reset between batches: the second opens on the key and value the
+first closed on, and its first row is still a partition’s first.</p>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="dau_timeseries.tests.dau_partition_skip_tb.random_repeats_match_golden">
+<em class="property"><span class="k"><span class="pre">async</span></span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">dau_timeseries.tests.dau_partition_skip_tb.</span></span><span class="sig-name descname"><span class="pre">random_repeats_match_golden</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">dut</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#dau_timeseries.tests.dau_partition_skip_tb.random_repeats_match_golden" title="Link to this definition">¶</a></dt>
 <dd></dd></dl>
 
 <dl class="py function">
@@ -556,10 +638,16 @@ row is itself forwarded, right behind another.</p>
     <a href="#dau_timeseries.tests.dau_partition_skip_tb._ROWS">_ROWS</a>
   </li>
   <li class="fd-toc-item" data-depth="2">
+    <a href="#dau_timeseries.tests.dau_partition_skip_tb._REPEATS">_REPEATS</a>
+  </li>
+  <li class="fd-toc-item" data-depth="2">
     <a href="#dau_timeseries.tests.dau_partition_skip_tb._config">_config()</a>
   </li>
   <li class="fd-toc-item" data-depth="2">
     <a href="#dau_timeseries.tests.dau_partition_skip_tb._golden">_golden()</a>
+  </li>
+  <li class="fd-toc-item" data-depth="2">
+    <a href="#dau_timeseries.tests.dau_partition_skip_tb._repeats">_repeats()</a>
   </li>
   <li class="fd-toc-item" data-depth="2">
     <a href="#dau_timeseries.tests.dau_partition_skip_tb.every_count_matches_golden">every_count_matches_golden()</a>
@@ -584,6 +672,21 @@ row is itself forwarded, right behind another.</p>
   </li>
   <li class="fd-toc-item" data-depth="2">
     <a href="#dau_timeseries.tests.dau_partition_skip_tb.constrained_random_batches_match_golden">constrained_random_batches_match_golden()</a>
+  </li>
+  <li class="fd-toc-item" data-depth="2">
+    <a href="#dau_timeseries.tests.dau_partition_skip_tb.repeats_of_every_field_match_golden">repeats_of_every_field_match_golden()</a>
+  </li>
+  <li class="fd-toc-item" data-depth="2">
+    <a href="#dau_timeseries.tests.dau_partition_skip_tb.dropped_repeats_at_the_end_leave_last_on_the_final_forwarded_row">dropped_repeats_at_the_end_leave_last_on_the_final_forwarded_row()</a>
+  </li>
+  <li class="fd-toc-item" data-depth="2">
+    <a href="#dau_timeseries.tests.dau_partition_skip_tb.repeats_under_backpressure_on_both_sides">repeats_under_backpressure_on_both_sides()</a>
+  </li>
+  <li class="fd-toc-item" data-depth="2">
+    <a href="#dau_timeseries.tests.dau_partition_skip_tb.a_second_batch_keeps_its_first_row_on_the_same_key_and_value">a_second_batch_keeps_its_first_row_on_the_same_key_and_value()</a>
+  </li>
+  <li class="fd-toc-item" data-depth="2">
+    <a href="#dau_timeseries.tests.dau_partition_skip_tb.random_repeats_match_golden">random_repeats_match_golden()</a>
   </li>
   <li class="fd-toc-item" data-depth="2">
     <a href="#dau_timeseries.tests.dau_partition_skip_tb.sustained_ingest_meets_registry_floor">sustained_ingest_meets_registry_floor()</a>

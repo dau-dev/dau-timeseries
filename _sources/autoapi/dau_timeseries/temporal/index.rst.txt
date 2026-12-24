@@ -52,6 +52,7 @@ Classes
    dau_timeseries.temporal.RowStageErrorCode
    dau_timeseries.temporal.RollingOp
    dau_timeseries.temporal.ScanOp
+   dau_timeseries.temporal.SkipOp
    dau_timeseries.temporal.TimeWindowOp
    dau_timeseries.temporal.GridVarianceErrorCode
    dau_timeseries.temporal.GridVariance
@@ -528,6 +529,11 @@ Module Contents
 
 
 
+   .. py:attribute:: RUN_ID
+      :value: 9
+
+
+
 .. py:function:: partition_scan_rows(rows: collections.abc.Iterable[QuadRow], *, cfg_src_field: int, cfg_dst_field: int, cfg_op: int, cfg_threshold: int, cfg_fill: int) -> list[QuadRow]
 
    Golden semantics for the partition-scan row stage: every row, with field
@@ -541,19 +547,46 @@ Module Contents
    ``cum_count()``, ``cum_max()``, ``cum_min()``,
    ``(diff() > threshold).fill_null(False)``,
    ``(diff() > threshold).fill_null(False).cum_sum()``,
-   ``when(diff() < 0).then(x).otherwise(diff()).fill_null(fill)`` and
-   ``shift(1).fill_null(fill)``. ``d`` is exact; a written value outside
+   ``when(diff() < 0).then(x).otherwise(diff()).fill_null(fill)``,
+   ``shift(1).fill_null(fill)`` and ``rle_id()``. ``d`` is exact; a written value outside
    int32 (a difference, an increase or a running sum) raises ``ValueError``,
    where the core reports RANGE.
 
 
-.. py:function:: partition_skip_rows(rows: collections.abc.Iterable[QuadRow], *, cfg_count: int) -> list[QuadRow]
+.. py:class:: SkipOp
 
-   Golden semantics for the partition-skip filter: the rows of each
-   partition (field 0) after its first ``cfg_count``, untouched; a
-   ``cfg_count`` of zero or less keeps every row. Matches
-   ``frame.filter(pl.int_range(pl.len()).over(key) >= count)``, which is how
-   a query keeps the full windows of a rolling statistic.
+   Bases: :py:obj:`enum.IntEnum`
+
+
+   Which rows the partition-skip filter drops; the values are its
+   ``cfg_op`` encoding.
+
+   Initialize self.  See help(type(self)) for accurate signature.
+
+
+   .. py:attribute:: FIRST
+      :value: 0
+
+
+
+   .. py:attribute:: REPEAT
+      :value: 1
+
+
+
+.. py:function:: partition_skip_rows(rows: collections.abc.Iterable[QuadRow], *, cfg_op: int, cfg_src_field: int, cfg_count: int) -> list[QuadRow]
+
+   Golden semantics for the partition-skip filter: the rows it keeps,
+   untouched. The keywords are the core's config ports, by name.
+
+   With :attr:`SkipOp.FIRST`, the rows of each partition (field 0) after its
+   first ``cfg_count``; a ``cfg_count`` of zero or less keeps every row.
+   Matches ``frame.filter(pl.int_range(pl.len()).over(key) >= count)``,
+   which is how a query keeps the full windows of a rolling statistic. With
+   :attr:`SkipOp.REPEAT`, each partition's first row and every row whose
+   field ``cfg_src_field`` differs from the previous row's, which drops
+   consecutive repeats. Matches
+   ``frame.filter(pl.col(x).ne_missing(pl.col(x).shift(1)).over(key))``.
 
 
 .. py:class:: TimeWindowOp

@@ -354,7 +354,7 @@ a plain reference loop, a whole-array NumPy form, and a polars form.</p>
 <li><p><code class="docutils literal notranslate"><span class="pre">rolling_moments_*</span></code>: rolling sum and sum of squares over the last <code class="docutils literal notranslate"><span class="pre">window</span></code> rows of each key.</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">rolling_window_*</span></code>: rolling sum, minimum or maximum over the last <code class="docutils literal notranslate"><span class="pre">window</span></code> rows of each key, the first rows taking the partial window (<code class="docutils literal notranslate"><span class="pre">min_samples=1</span></code>).</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">rolling_time_window_*</span></code>: per key, the sum or number of rows with time in <code class="docutils literal notranslate"><span class="pre">(t</span> <span class="pre">-</span> <span class="pre">period,</span> <span class="pre">t]</span></code> for each row’s time <code class="docutils literal notranslate"><span class="pre">t</span></code>, rows of equal time sharing one window.</p></li>
-<li><p><code class="docutils literal notranslate"><span class="pre">partition_scan_*</span></code>: per key, the difference from the previous row, cumulative sum, count, maximum or minimum, a gap flag, a session number, a counter increase or the previous value.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">partition_scan_*</span></code>: per key, the difference from the previous row, cumulative sum, count, maximum or minimum, a gap flag, a session number, a counter increase, the previous value or the number of the run of equal values.</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">partition_skip_*</span></code>: drops the first <code class="docutils literal notranslate"><span class="pre">count</span></code> rows of each key.</p></li>
 </ul>
 <p>Inputs are sorted by <code class="docutils literal notranslate"><span class="pre">(key,</span> <span class="pre">time)</span></code>. Times are int64 nanoseconds, prices are int64 fixed point at a scale you choose (for example micro-dollars, <code class="docutils literal notranslate"><span class="pre">1_000_000</span></code> per dollar) and sizes are int64 shares.</p>
@@ -428,12 +428,12 @@ group declares, with their parameters and polars shapes.</p></li>
 <td><p>Writes a running function of one field over the key’s rows so far (diff, cum_sum, …)</p></td>
 </tr>
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">partition-skip</span></code></p></td>
-<td><p>Drops the first <code class="docutils literal notranslate"><span class="pre">cfg_count</span></code> rows of each key</p></td>
+<td><p>Drops the first <code class="docutils literal notranslate"><span class="pre">cfg_count</span></code> rows of each key, or rows repeating the previous row’s value</p></td>
 </tr>
 </tbody>
 </table>
 <p>Four tiles put them behind polars shapes: <code class="docutils literal notranslate"><span class="pre">asof-join</span></code> (<code class="docutils literal notranslate"><span class="pre">join_asof</span></code>), <code class="docutils literal notranslate"><span class="pre">time-bars</span></code> (<code class="docutils literal notranslate"><span class="pre">group_by_dynamic</span></code>, on <code class="docutils literal notranslate"><span class="pre">time-bucket-key</span></code> and dau-core’s <code class="docutils literal notranslate"><span class="pre">grouped-field-aggregation</span></code>), <code class="docutils literal notranslate"><span class="pre">rolling</span></code> (<code class="docutils literal notranslate"><span class="pre">rolling_sum</span></code>, <code class="docutils literal notranslate"><span class="pre">rolling_mean</span></code>, <code class="docutils literal notranslate"><span class="pre">rolling_var</span></code>, <code class="docutils literal notranslate"><span class="pre">rolling_std</span></code>) and <code class="docutils literal notranslate"><span class="pre">realized-variance</span></code>.</p>
-<p>Six more answer the per-partition snippets:</p>
+<p>Eight more answer the per-partition snippets:</p>
 <table class="docutils align-default">
 <thead>
 <tr class="row-odd"><th class="head"><p>Tile</p></th>
@@ -465,6 +465,14 @@ group declares, with their parameters and polars shapes.</p></li>
 <tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">rolling-by-time</span></code></p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">rolling-time-window</span></code></p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">rolling_sum_by(&quot;time&quot;,</span> <span class="pre">window_size=...)</span></code>, and <code class="docutils literal notranslate"><span class="pre">sum()</span></code> / <code class="docutils literal notranslate"><span class="pre">count()</span></code> <code class="docutils literal notranslate"><span class="pre">.rolling(index_column=&quot;time&quot;,</span> <span class="pre">period=...)</span></code></p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">runs</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">partition-scan</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">rle_id()</span></code>, the number of the run of equal values</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">skip-repeats</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">partition-skip</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">filter(pl.col(&quot;value&quot;).ne_missing(pl.col(&quot;value&quot;).shift(1)))</span></code>: drops consecutive repeats</p></td>
 </tr>
 </tbody>
 </table>

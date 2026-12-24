@@ -533,8 +533,20 @@
   <li class="fd-toc-item" data-depth="3">
     <a href="#dau_timeseries.temporal.ScanOp.SHIFT">ScanOp.SHIFT</a>
   </li>
+  <li class="fd-toc-item" data-depth="3">
+    <a href="#dau_timeseries.temporal.ScanOp.RUN_ID">ScanOp.RUN_ID</a>
+  </li>
   <li class="fd-toc-item" data-depth="2">
     <a href="#dau_timeseries.temporal.partition_scan_rows">partition_scan_rows()</a>
+  </li>
+  <li class="fd-toc-item" data-depth="2">
+    <a href="#dau_timeseries.temporal.SkipOp">SkipOp</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
+    <a href="#dau_timeseries.temporal.SkipOp.FIRST">SkipOp.FIRST</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
+    <a href="#dau_timeseries.temporal.SkipOp.REPEAT">SkipOp.REPEAT</a>
   </li>
   <li class="fd-toc-item" data-depth="2">
     <a href="#dau_timeseries.temporal.partition_skip_rows">partition_skip_rows()</a>
@@ -682,16 +694,19 @@ Both streams are ordered by <code class="docutils literal notranslate"><span cla
 <tr class="row-odd"><td><p><a class="reference internal" href="#dau_timeseries.temporal.ScanOp" title="dau_timeseries.temporal.ScanOp"><code class="xref py py-obj docutils literal notranslate"><span class="pre">ScanOp</span></code></a></p></td>
 <td><p>What the partition-scan core writes; the values are its <code class="docutils literal notranslate"><span class="pre">cfg_op</span></code></p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="#dau_timeseries.temporal.TimeWindowOp" title="dau_timeseries.temporal.TimeWindowOp"><code class="xref py py-obj docutils literal notranslate"><span class="pre">TimeWindowOp</span></code></a></p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="#dau_timeseries.temporal.SkipOp" title="dau_timeseries.temporal.SkipOp"><code class="xref py py-obj docutils literal notranslate"><span class="pre">SkipOp</span></code></a></p></td>
+<td><p>Which rows the partition-skip filter drops; the values are its</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#dau_timeseries.temporal.TimeWindowOp" title="dau_timeseries.temporal.TimeWindowOp"><code class="xref py py-obj docutils literal notranslate"><span class="pre">TimeWindowOp</span></code></a></p></td>
 <td><p>What the rolling-time-window core computes over a window; the values</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="#dau_timeseries.temporal.GridVarianceErrorCode" title="dau_timeseries.temporal.GridVarianceErrorCode"><code class="xref py py-obj docutils literal notranslate"><span class="pre">GridVarianceErrorCode</span></code></a></p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="#dau_timeseries.temporal.GridVarianceErrorCode" title="dau_timeseries.temporal.GridVarianceErrorCode"><code class="xref py py-obj docutils literal notranslate"><span class="pre">GridVarianceErrorCode</span></code></a></p></td>
 <td><p>Status codes for the grid-sampled-variance core; the values are its</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="#dau_timeseries.temporal.GridVariance" title="dau_timeseries.temporal.GridVariance"><code class="xref py py-obj docutils literal notranslate"><span class="pre">GridVariance</span></code></a></p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="#dau_timeseries.temporal.GridVariance" title="dau_timeseries.temporal.GridVariance"><code class="xref py py-obj docutils literal notranslate"><span class="pre">GridVariance</span></code></a></p></td>
 <td><p>One key's realized variance on the grid: the sum of squared steps</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="#dau_timeseries.temporal.MarketStream" title="dau_timeseries.temporal.MarketStream"><code class="xref py py-obj docutils literal notranslate"><span class="pre">MarketStream</span></code></a></p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="#dau_timeseries.temporal.MarketStream" title="dau_timeseries.temporal.MarketStream"><code class="xref py py-obj docutils literal notranslate"><span class="pre">MarketStream</span></code></a></p></td>
 <td><p>A deterministic (seeded) quote/trade fixture in the encoded domain, both</p></td>
 </tr>
 </tbody>
@@ -782,8 +797,8 @@ Both streams are ordered by <code class="docutils literal notranslate"><span cla
 <tr class="row-odd"><td><p><a class="reference internal" href="#dau_timeseries.temporal.partition_scan_rows" title="dau_timeseries.temporal.partition_scan_rows"><code class="xref py py-obj docutils literal notranslate"><span class="pre">partition_scan_rows</span></code></a>(rows, *, cfg_src_field, ...) → list[QuadRow]</p></td>
 <td><p>Golden semantics for the partition-scan row stage: every row, with field</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="#dau_timeseries.temporal.partition_skip_rows" title="dau_timeseries.temporal.partition_skip_rows"><code class="xref py py-obj docutils literal notranslate"><span class="pre">partition_skip_rows</span></code></a>(rows, *, cfg_count) → list[QuadRow]</p></td>
-<td><p>Golden semantics for the partition-skip filter: the rows of each</p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="#dau_timeseries.temporal.partition_skip_rows" title="dau_timeseries.temporal.partition_skip_rows"><code class="xref py py-obj docutils literal notranslate"><span class="pre">partition_skip_rows</span></code></a>(rows, *, cfg_op, cfg_src_field, ...) → list[QuadRow]</p></td>
+<td><p>Golden semantics for the partition-skip filter: the rows it keeps,</p></td>
 </tr>
 <tr class="row-odd"><td><p><a class="reference internal" href="#dau_timeseries.temporal.rolling_time_window_rows" title="dau_timeseries.temporal.rolling_time_window_rows"><code class="xref py py-obj docutils literal notranslate"><span class="pre">rolling_time_window_rows</span></code></a>(rows, *, cfg_src_field, ...) → list[QuadRow]</p></td>
 <td><p>Golden semantics for the rolling-time-window row stage: every row, with</p></td>
@@ -1283,6 +1298,11 @@ polars has no <code class="docutils literal notranslate"><span class="pre">prev<
 <span class="sig-name descname"><span class="pre">SHIFT</span></span><em class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">8</span></em><a class="headerlink" href="#dau_timeseries.temporal.ScanOp.SHIFT" title="Link to this definition">¶</a></dt>
 <dd></dd></dl>
 
+<dl class="py attribute">
+<dt class="sig sig-object py" id="dau_timeseries.temporal.ScanOp.RUN_ID">
+<span class="sig-name descname"><span class="pre">RUN_ID</span></span><em class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">9</span></em><a class="headerlink" href="#dau_timeseries.temporal.ScanOp.RUN_ID" title="Link to this definition">¶</a></dt>
+<dd></dd></dl>
+
 </dd></dl>
 
 <dl class="py function">
@@ -1298,20 +1318,44 @@ session scans and <code class="docutils literal notranslate"><span class="pre">c
 <code class="docutils literal notranslate"><span class="pre">cum_count()</span></code>, <code class="docutils literal notranslate"><span class="pre">cum_max()</span></code>, <code class="docutils literal notranslate"><span class="pre">cum_min()</span></code>,
 <code class="docutils literal notranslate"><span class="pre">(diff()</span> <span class="pre">&gt;</span> <span class="pre">threshold).fill_null(False)</span></code>,
 <code class="docutils literal notranslate"><span class="pre">(diff()</span> <span class="pre">&gt;</span> <span class="pre">threshold).fill_null(False).cum_sum()</span></code>,
-<code class="docutils literal notranslate"><span class="pre">when(diff()</span> <span class="pre">&lt;</span> <span class="pre">0).then(x).otherwise(diff()).fill_null(fill)</span></code> and
-<code class="docutils literal notranslate"><span class="pre">shift(1).fill_null(fill)</span></code>. <code class="docutils literal notranslate"><span class="pre">d</span></code> is exact; a written value outside
+<code class="docutils literal notranslate"><span class="pre">when(diff()</span> <span class="pre">&lt;</span> <span class="pre">0).then(x).otherwise(diff()).fill_null(fill)</span></code>,
+<code class="docutils literal notranslate"><span class="pre">shift(1).fill_null(fill)</span></code> and <code class="docutils literal notranslate"><span class="pre">rle_id()</span></code>. <code class="docutils literal notranslate"><span class="pre">d</span></code> is exact; a written value outside
 int32 (a difference, an increase or a running sum) raises <code class="docutils literal notranslate"><span class="pre">ValueError</span></code>,
 where the core reports RANGE.</p>
 </dd></dl>
 
+<dl class="py class">
+<dt class="sig sig-object py" id="dau_timeseries.temporal.SkipOp">
+<em class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">dau_timeseries.temporal.</span></span><span class="sig-name descname"><span class="pre">SkipOp</span></span><a class="reference internal" href="../../../_modules/dau_timeseries/temporal.html#SkipOp"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#dau_timeseries.temporal.SkipOp" title="Link to this definition">¶</a></dt>
+<dd><p>Bases: <code class="xref py py-obj docutils literal notranslate"><span class="pre">enum.IntEnum</span></code></p>
+<p>Which rows the partition-skip filter drops; the values are its
+<code class="docutils literal notranslate"><span class="pre">cfg_op</span></code> encoding.</p>
+<p>Initialize self.  See help(type(self)) for accurate signature.</p>
+<dl class="py attribute">
+<dt class="sig sig-object py" id="dau_timeseries.temporal.SkipOp.FIRST">
+<span class="sig-name descname"><span class="pre">FIRST</span></span><em class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">0</span></em><a class="headerlink" href="#dau_timeseries.temporal.SkipOp.FIRST" title="Link to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="dau_timeseries.temporal.SkipOp.REPEAT">
+<span class="sig-name descname"><span class="pre">REPEAT</span></span><em class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">1</span></em><a class="headerlink" href="#dau_timeseries.temporal.SkipOp.REPEAT" title="Link to this definition">¶</a></dt>
+<dd></dd></dl>
+
+</dd></dl>
+
 <dl class="py function">
 <dt class="sig sig-object py" id="dau_timeseries.temporal.partition_skip_rows">
-<span class="sig-prename descclassname"><span class="pre">dau_timeseries.temporal.</span></span><span class="sig-name descname"><span class="pre">partition_skip_rows</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">rows</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">collections.abc.Iterable</span><span class="p"><span class="pre">[</span></span><span class="pre">QuadRow</span><span class="p"><span class="pre">]</span></span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">cfg_count</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">list</span><span class="p"><span class="pre">[</span></span><span class="pre">QuadRow</span><span class="p"><span class="pre">]</span></span></span></span><a class="reference internal" href="../../../_modules/dau_timeseries/temporal.html#partition_skip_rows"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#dau_timeseries.temporal.partition_skip_rows" title="Link to this definition">¶</a></dt>
-<dd><p>Golden semantics for the partition-skip filter: the rows of each
-partition (field 0) after its first <code class="docutils literal notranslate"><span class="pre">cfg_count</span></code>, untouched; a
-<code class="docutils literal notranslate"><span class="pre">cfg_count</span></code> of zero or less keeps every row. Matches
-<code class="docutils literal notranslate"><span class="pre">frame.filter(pl.int_range(pl.len()).over(key)</span> <span class="pre">&gt;=</span> <span class="pre">count)</span></code>, which is how
-a query keeps the full windows of a rolling statistic.</p>
+<span class="sig-prename descclassname"><span class="pre">dau_timeseries.temporal.</span></span><span class="sig-name descname"><span class="pre">partition_skip_rows</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">rows</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">collections.abc.Iterable</span><span class="p"><span class="pre">[</span></span><span class="pre">QuadRow</span><span class="p"><span class="pre">]</span></span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">cfg_op</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">cfg_src_field</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">cfg_count</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">list</span><span class="p"><span class="pre">[</span></span><span class="pre">QuadRow</span><span class="p"><span class="pre">]</span></span></span></span><a class="reference internal" href="../../../_modules/dau_timeseries/temporal.html#partition_skip_rows"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#dau_timeseries.temporal.partition_skip_rows" title="Link to this definition">¶</a></dt>
+<dd><p>Golden semantics for the partition-skip filter: the rows it keeps,
+untouched. The keywords are the core’s config ports, by name.</p>
+<p>With <a class="reference internal" href="#dau_timeseries.temporal.SkipOp.FIRST" title="dau_timeseries.temporal.SkipOp.FIRST"><code class="xref py py-attr docutils literal notranslate"><span class="pre">SkipOp.FIRST</span></code></a>, the rows of each partition (field 0) after its
+first <code class="docutils literal notranslate"><span class="pre">cfg_count</span></code>; a <code class="docutils literal notranslate"><span class="pre">cfg_count</span></code> of zero or less keeps every row.
+Matches <code class="docutils literal notranslate"><span class="pre">frame.filter(pl.int_range(pl.len()).over(key)</span> <span class="pre">&gt;=</span> <span class="pre">count)</span></code>,
+which is how a query keeps the full windows of a rolling statistic. With
+<a class="reference internal" href="#dau_timeseries.temporal.SkipOp.REPEAT" title="dau_timeseries.temporal.SkipOp.REPEAT"><code class="xref py py-attr docutils literal notranslate"><span class="pre">SkipOp.REPEAT</span></code></a>, each partition’s first row and every row whose
+field <code class="docutils literal notranslate"><span class="pre">cfg_src_field</span></code> differs from the previous row’s, which drops
+consecutive repeats. Matches
+<code class="docutils literal notranslate"><span class="pre">frame.filter(pl.col(x).ne_missing(pl.col(x).shift(1)).over(key))</span></code>.</p>
 </dd></dl>
 
 <dl class="py class">
@@ -1729,8 +1773,20 @@ produces at least one miss as well as matches.</p>
   <li class="fd-toc-item" data-depth="3">
     <a href="#dau_timeseries.temporal.ScanOp.SHIFT">ScanOp.SHIFT</a>
   </li>
+  <li class="fd-toc-item" data-depth="3">
+    <a href="#dau_timeseries.temporal.ScanOp.RUN_ID">ScanOp.RUN_ID</a>
+  </li>
   <li class="fd-toc-item" data-depth="2">
     <a href="#dau_timeseries.temporal.partition_scan_rows">partition_scan_rows()</a>
+  </li>
+  <li class="fd-toc-item" data-depth="2">
+    <a href="#dau_timeseries.temporal.SkipOp">SkipOp</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
+    <a href="#dau_timeseries.temporal.SkipOp.FIRST">SkipOp.FIRST</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
+    <a href="#dau_timeseries.temporal.SkipOp.REPEAT">SkipOp.REPEAT</a>
   </li>
   <li class="fd-toc-item" data-depth="2">
     <a href="#dau_timeseries.temporal.partition_skip_rows">partition_skip_rows()</a>

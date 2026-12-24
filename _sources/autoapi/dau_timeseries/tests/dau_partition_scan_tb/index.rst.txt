@@ -30,6 +30,7 @@ Functions
    dau_timeseries.tests.dau_partition_scan_tb._golden
    dau_timeseries.tests.dau_partition_scan_tb.every_scan_matches_golden
    dau_timeseries.tests.dau_partition_scan_tb.comparisons_read_the_exact_difference
+   dau_timeseries.tests.dau_partition_scan_tb.runs_of_equal_values_number_from_zero_in_each_partition
    dau_timeseries.tests.dau_partition_scan_tb.a_result_outside_int32_drains_the_batch_then_reports_range
    dau_timeseries.tests.dau_partition_scan_tb.backpressure_on_both_sides
    dau_timeseries.tests.dau_partition_scan_tb.first_rows_take_the_fill
@@ -65,6 +66,14 @@ Module Contents
    The gap and session tests compare the exact 33-bit difference, so a
    difference past int32 still compares right, and results that reach the
    int32 bounds exactly are written, not refused.
+
+
+.. py:function:: runs_of_equal_values_number_from_zero_in_each_partition(dut)
+   :async:
+
+
+   A run that continues across a key change is a new run in the new
+   partition, and a partition that is one run numbers every row 0.
 
 
 .. py:function:: a_result_outside_int32_drains_the_batch_then_reports_range(dut)

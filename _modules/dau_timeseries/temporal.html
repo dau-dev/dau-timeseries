@@ -1337,7 +1337,8 @@ window.runMermaid = runMermaid;</script>
     <span class="n">GAP</span> <span class="o">=</span> <span class="mi">5</span>  <span class="c1"># 1 where d &gt; threshold, else 0; 0 on the first row</span>
     <span class="n">SESSION</span> <span class="o">=</span> <span class="mi">6</span>  <span class="c1"># how many rows so far had d &gt; threshold, from 0</span>
     <span class="n">INCREASE</span> <span class="o">=</span> <span class="mi">7</span>  <span class="c1"># v where d &lt; 0 (a counter reset), else d; fill on the first row</span>
-    <span class="n">SHIFT</span> <span class="o">=</span> <span class="mi">8</span>  <span class="c1"># prev; fill on the first row</span></div>
+    <span class="n">SHIFT</span> <span class="o">=</span> <span class="mi">8</span>  <span class="c1"># prev; fill on the first row</span>
+    <span class="n">RUN_ID</span> <span class="o">=</span> <span class="mi">9</span>  <span class="c1"># how many rows so far had d != 0, from 0: the run of equal values</span></div>
 
 
 
@@ -1357,8 +1358,8 @@ window.runMermaid = runMermaid;</script>
 <span class="sd">    ``cum_count()``, ``cum_max()``, ``cum_min()``,</span>
 <span class="sd">    ``(diff() &gt; threshold).fill_null(False)``,</span>
 <span class="sd">    ``(diff() &gt; threshold).fill_null(False).cum_sum()``,</span>
-<span class="sd">    ``when(diff() &lt; 0).then(x).otherwise(diff()).fill_null(fill)`` and</span>
-<span class="sd">    ``shift(1).fill_null(fill)``. ``d`` is exact; a written value outside</span>
+<span class="sd">    ``when(diff() &lt; 0).then(x).otherwise(diff()).fill_null(fill)``,</span>
+<span class="sd">    ``shift(1).fill_null(fill)`` and ``rle_id()``. ``d`` is exact; a written value outside</span>
 <span class="sd">    int32 (a difference, an increase or a running sum) raises ``ValueError``,</span>
 <span class="sd">    where the core reports RANGE."""</span>
     <span class="n">_check_fields</span><span class="p">(</span><span class="n">cfg_src_field</span><span class="p">,</span> <span class="n">cfg_dst_field</span><span class="p">)</span>
@@ -1394,6 +1395,8 @@ window.runMermaid = runMermaid;</script>
                     <span class="n">acc</span> <span class="o">+=</span> <span class="n">delta</span> <span class="o">&gt;</span> <span class="n">cfg_threshold</span>
                 <span class="k">elif</span> <span class="n">scan</span> <span class="ow">is</span> <span class="n">ScanOp</span><span class="o">.</span><span class="n">INCREASE</span><span class="p">:</span>
                     <span class="n">acc</span> <span class="o">=</span> <span class="n">value</span> <span class="k">if</span> <span class="n">delta</span> <span class="o">&lt;</span> <span class="mi">0</span> <span class="k">else</span> <span class="n">delta</span>
+                <span class="k">elif</span> <span class="n">scan</span> <span class="ow">is</span> <span class="n">ScanOp</span><span class="o">.</span><span class="n">RUN_ID</span><span class="p">:</span>
+                    <span class="n">acc</span> <span class="o">+=</span> <span class="n">delta</span> <span class="o">!=</span> <span class="mi">0</span>
                 <span class="k">else</span><span class="p">:</span>
                     <span class="n">acc</span> <span class="o">=</span> <span class="n">prev</span>
             <span class="n">prev</span> <span class="o">=</span> <span class="n">value</span>
@@ -1402,17 +1405,44 @@ window.runMermaid = runMermaid;</script>
 
 
 
+<div class="viewcode-block" id="SkipOp">
+<a class="viewcode-back" href="../../autoapi/dau_timeseries/temporal/index.html#dau_timeseries.temporal.SkipOp">[docs]</a>
+<span class="k">class</span><span class="w"> </span><span class="nc">SkipOp</span><span class="p">(</span><span class="n">IntEnum</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""Which rows the partition-skip filter drops; the values are its</span>
+<span class="sd">    ``cfg_op`` encoding."""</span>
+
+    <span class="n">FIRST</span> <span class="o">=</span> <span class="mi">0</span>  <span class="c1"># a partition's first cfg_count rows</span>
+    <span class="n">REPEAT</span> <span class="o">=</span> <span class="mi">1</span>  <span class="c1"># a row whose source field equals the previous row's in its partition</span></div>
+
+
+
 <div class="viewcode-block" id="partition_skip_rows">
 <a class="viewcode-back" href="../../autoapi/dau_timeseries/temporal/index.html#dau_timeseries.temporal.partition_skip_rows">[docs]</a>
-<span class="k">def</span><span class="w"> </span><span class="nf">partition_skip_rows</span><span class="p">(</span><span class="n">rows</span><span class="p">:</span> <span class="n">Iterable</span><span class="p">[</span><span class="n">QuadRow</span><span class="p">],</span> <span class="o">*</span><span class="p">,</span> <span class="n">cfg_count</span><span class="p">:</span> <span class="nb">int</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">[</span><span class="n">QuadRow</span><span class="p">]:</span>
-<span class="w">    </span><span class="sd">"""Golden semantics for the partition-skip filter: the rows of each</span>
-<span class="sd">    partition (field 0) after its first ``cfg_count``, untouched; a</span>
-<span class="sd">    ``cfg_count`` of zero or less keeps every row. Matches</span>
-<span class="sd">    ``frame.filter(pl.int_range(pl.len()).over(key) &gt;= count)``, which is how</span>
-<span class="sd">    a query keeps the full windows of a rolling statistic."""</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">partition_skip_rows</span><span class="p">(</span><span class="n">rows</span><span class="p">:</span> <span class="n">Iterable</span><span class="p">[</span><span class="n">QuadRow</span><span class="p">],</span> <span class="o">*</span><span class="p">,</span> <span class="n">cfg_op</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span> <span class="n">cfg_src_field</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span> <span class="n">cfg_count</span><span class="p">:</span> <span class="nb">int</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">[</span><span class="n">QuadRow</span><span class="p">]:</span>
+<span class="w">    </span><span class="sd">"""Golden semantics for the partition-skip filter: the rows it keeps,</span>
+<span class="sd">    untouched. The keywords are the core's config ports, by name.</span>
+
+<span class="sd">    With :attr:`SkipOp.FIRST`, the rows of each partition (field 0) after its</span>
+<span class="sd">    first ``cfg_count``; a ``cfg_count`` of zero or less keeps every row.</span>
+<span class="sd">    Matches ``frame.filter(pl.int_range(pl.len()).over(key) &gt;= count)``,</span>
+<span class="sd">    which is how a query keeps the full windows of a rolling statistic. With</span>
+<span class="sd">    :attr:`SkipOp.REPEAT`, each partition's first row and every row whose</span>
+<span class="sd">    field ``cfg_src_field`` differs from the previous row's, which drops</span>
+<span class="sd">    consecutive repeats. Matches</span>
+<span class="sd">    ``frame.filter(pl.col(x).ne_missing(pl.col(x).shift(1)).over(key))``."""</span>
+    <span class="n">skip</span> <span class="o">=</span> <span class="n">SkipOp</span><span class="p">(</span><span class="n">cfg_op</span><span class="p">)</span>
+    <span class="k">if</span> <span class="ow">not</span> <span class="mi">0</span> <span class="o">&lt;=</span> <span class="n">cfg_src_field</span> <span class="o">&lt;=</span> <span class="mi">3</span><span class="p">:</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"a quad row has four fields: source </span><span class="si">{</span><span class="n">cfg_src_field</span><span class="si">}</span><span class="s2"> must be in [0, 3]"</span><span class="p">)</span>
     <span class="k">if</span> <span class="ow">not</span> <span class="n">INT32_MIN</span> <span class="o">&lt;=</span> <span class="n">cfg_count</span> <span class="o">&lt;=</span> <span class="n">INT32_MAX</span><span class="p">:</span>
         <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"cfg_count </span><span class="si">{</span><span class="n">cfg_count</span><span class="si">}</span><span class="s2"> is not an int32"</span><span class="p">)</span>
-    <span class="k">return</span> <span class="p">[</span><span class="n">row</span> <span class="k">for</span> <span class="n">partition</span> <span class="ow">in</span> <span class="n">_partitions</span><span class="p">(</span><span class="n">rows</span><span class="p">)</span> <span class="k">for</span> <span class="n">index</span><span class="p">,</span> <span class="n">row</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">partition</span><span class="p">)</span> <span class="k">if</span> <span class="n">index</span> <span class="o">&gt;=</span> <span class="n">cfg_count</span><span class="p">]</span></div>
+    <span class="k">if</span> <span class="n">skip</span> <span class="ow">is</span> <span class="n">SkipOp</span><span class="o">.</span><span class="n">FIRST</span><span class="p">:</span>
+        <span class="k">return</span> <span class="p">[</span><span class="n">row</span> <span class="k">for</span> <span class="n">partition</span> <span class="ow">in</span> <span class="n">_partitions</span><span class="p">(</span><span class="n">rows</span><span class="p">)</span> <span class="k">for</span> <span class="n">index</span><span class="p">,</span> <span class="n">row</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">partition</span><span class="p">)</span> <span class="k">if</span> <span class="n">index</span> <span class="o">&gt;=</span> <span class="n">cfg_count</span><span class="p">]</span>
+    <span class="k">return</span> <span class="p">[</span>
+        <span class="n">row</span>
+        <span class="k">for</span> <span class="n">partition</span> <span class="ow">in</span> <span class="n">_partitions</span><span class="p">(</span><span class="n">rows</span><span class="p">)</span>
+        <span class="k">for</span> <span class="n">index</span><span class="p">,</span> <span class="n">row</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">partition</span><span class="p">)</span>
+        <span class="k">if</span> <span class="n">index</span> <span class="o">==</span> <span class="mi">0</span> <span class="ow">or</span> <span class="n">row</span><span class="p">[</span><span class="n">cfg_src_field</span><span class="p">]</span> <span class="o">!=</span> <span class="n">partition</span><span class="p">[</span><span class="n">index</span> <span class="o">-</span> <span class="mi">1</span><span class="p">][</span><span class="n">cfg_src_field</span><span class="p">]</span>
+    <span class="p">]</span></div>
 
 
 

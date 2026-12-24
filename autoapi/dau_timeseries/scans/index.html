@@ -369,7 +369,8 @@
 <p>Running scans per key, and dropping each key’s first rows.</p>
 <p><code class="docutils literal notranslate"><span class="pre">partition_scan_*</span></code> give one value per row: a difference from the key’s
 previous row, a cumulative sum, count, maximum or minimum, a gap flag, a
-session number, a counter increase or the previous value (<code class="xref py py-class docutils literal notranslate"><span class="pre">ScanOp</span></code>).
+session number, a counter increase, the previous value or the number of the
+run of equal values the row is in (<code class="xref py py-class docutils literal notranslate"><span class="pre">ScanOp</span></code>).
 A key’s first row has no previous row; where polars would give null the
 scans take <code class="docutils literal notranslate"><span class="pre">fill</span></code> (<code class="docutils literal notranslate"><span class="pre">0</span></code> for the gap flag), so every row has a value.
 <code class="docutils literal notranslate"><span class="pre">partition_skip_*</span></code> keep the rows of each key after its first <code class="docutils literal notranslate"><span class="pre">count</span></code>.</p>

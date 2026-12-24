@@ -9,7 +9,8 @@ dau_timeseries.scans
 
    ``partition_scan_*`` give one value per row: a difference from the key's
    previous row, a cumulative sum, count, maximum or minimum, a gap flag, a
-   session number, a counter increase or the previous value (:class:`ScanOp`).
+   session number, a counter increase, the previous value or the number of the
+   run of equal values the row is in (:class:`ScanOp`).
    A key's first row has no previous row; where polars would give null the
    scans take ``fill`` (``0`` for the gap flag), so every row has a value.
    ``partition_skip_*`` keep the rows of each key after its first ``count``.

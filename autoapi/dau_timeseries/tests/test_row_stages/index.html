@@ -389,6 +389,24 @@
   <li class="fd-toc-item" data-depth="2">
     <a href="#dau_timeseries.tests.test_row_stages.test_rolling_time_window_rows_defaults_depth_to_the_cores_default">test_rolling_time_window_rows_defaults_depth_to_the_cores_default()</a>
   </li>
+  <li class="fd-toc-item" data-depth="2">
+    <a href="#dau_timeseries.tests.test_row_stages._tile_shapes">_tile_shapes()</a>
+  </li>
+  <li class="fd-toc-item" data-depth="2">
+    <a href="#dau_timeseries.tests.test_row_stages.test_run_ids_are_the_tiles_polars">test_run_ids_are_the_tiles_polars()</a>
+  </li>
+  <li class="fd-toc-item" data-depth="2">
+    <a href="#dau_timeseries.tests.test_row_stages.test_partition_skip_rows_drops_repeats_as_the_tiles_polars">test_partition_skip_rows_drops_repeats_as_the_tiles_polars()</a>
+  </li>
+  <li class="fd-toc-item" data-depth="2">
+    <a href="#dau_timeseries.tests.test_row_stages.test_partition_skip_rows_keeps_a_repeat_across_a_key_change_and_reads_no_count_for_repeats">test_partition_skip_rows_keeps_a_repeat_across_a_key_change_and_reads_no_count_for_repeats()</a>
+  </li>
+  <li class="fd-toc-item" data-depth="2">
+    <a href="#dau_timeseries.tests.test_row_stages.test_partition_skip_rows_refuses_an_unknown_operation_and_a_fifth_field">test_partition_skip_rows_refuses_an_unknown_operation_and_a_fifth_field()</a>
+  </li>
+  <li class="fd-toc-item" data-depth="2">
+    <a href="#dau_timeseries.tests.test_row_stages.test_run_ids_compare_the_exact_difference">test_run_ids_compare_the_exact_difference()</a>
+  </li>
 </ul>
 </div>
   </div>
@@ -433,8 +451,8 @@ refused rather than wrapped.</p>
 <h2>Functions<a class="headerlink" href="#functions" title="Link to this heading">¶</a></h2>
 <table class="autosummary longtable docutils align-default">
 <tbody>
-<tr class="row-odd"><td><p><a class="reference internal" href="#dau_timeseries.tests.test_row_stages._quad_rows" title="dau_timeseries.tests.test_row_stages._quad_rows"><code class="xref py py-obj docutils literal notranslate"><span class="pre">_quad_rows</span></code></a>(seed[, rows, span]) → list[tuple[int, int, int, int]]</p></td>
-<td><p></p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="#dau_timeseries.tests.test_row_stages._quad_rows" title="dau_timeseries.tests.test_row_stages._quad_rows"><code class="xref py py-obj docutils literal notranslate"><span class="pre">_quad_rows</span></code></a>(seed[, rows, span, values]) → list[tuple[int, int, int, int]]</p></td>
+<td><p>Rows sorted by key and time; <code class="docutils literal notranslate"><span class="pre">values</span></code> draws field 1 from that many</p></td>
 </tr>
 <tr class="row-even"><td><p><a class="reference internal" href="#dau_timeseries.tests.test_row_stages._frame" title="dau_timeseries.tests.test_row_stages._frame"><code class="xref py py-obj docutils literal notranslate"><span class="pre">_frame</span></code></a>(rows) → polars.DataFrame</p></td>
 <td><p></p></td>
@@ -493,6 +511,24 @@ refused rather than wrapped.</p>
 <tr class="row-even"><td><p><a class="reference internal" href="#dau_timeseries.tests.test_row_stages.test_rolling_time_window_rows_defaults_depth_to_the_cores_default" title="dau_timeseries.tests.test_row_stages.test_rolling_time_window_rows_defaults_depth_to_the_cores_default"><code class="xref py py-obj docutils literal notranslate"><span class="pre">test_rolling_time_window_rows_defaults_depth_to_the_cores_default</span></code></a>() → None</p></td>
 <td><p>A tile fixes no DEPTH, so a compiler calls the golden without one and</p></td>
 </tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#dau_timeseries.tests.test_row_stages._tile_shapes" title="dau_timeseries.tests.test_row_stages._tile_shapes"><code class="xref py py-obj docutils literal notranslate"><span class="pre">_tile_shapes</span></code></a>(name, columns)</p></td>
+<td><p>Each shape the tile declares, over the frame's columns, with the</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#dau_timeseries.tests.test_row_stages.test_run_ids_are_the_tiles_polars" title="dau_timeseries.tests.test_row_stages.test_run_ids_are_the_tiles_polars"><code class="xref py py-obj docutils literal notranslate"><span class="pre">test_run_ids_are_the_tiles_polars</span></code></a>(seed, values, src, dst) → None</p></td>
+<td><p>The runs tile's shapes against the RUN_ID scan, on rows where runs of</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#dau_timeseries.tests.test_row_stages.test_partition_skip_rows_drops_repeats_as_the_tiles_polars" title="dau_timeseries.tests.test_row_stages.test_partition_skip_rows_drops_repeats_as_the_tiles_polars"><code class="xref py py-obj docutils literal notranslate"><span class="pre">test_partition_skip_rows_drops_repeats_as_the_tiles_polars</span></code></a>(...) → None</p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#dau_timeseries.tests.test_row_stages.test_partition_skip_rows_keeps_a_repeat_across_a_key_change_and_reads_no_count_for_repeats" title="dau_timeseries.tests.test_row_stages.test_partition_skip_rows_keeps_a_repeat_across_a_key_change_and_reads_no_count_for_repeats"><code class="xref py py-obj docutils literal notranslate"><span class="pre">test_partition_skip_rows_keeps_a_repeat_across_a_key_change_and_reads_no_count_for_repeats</span></code></a>() → None</p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#dau_timeseries.tests.test_row_stages.test_partition_skip_rows_refuses_an_unknown_operation_and_a_fifth_field" title="dau_timeseries.tests.test_row_stages.test_partition_skip_rows_refuses_an_unknown_operation_and_a_fifth_field"><code class="xref py py-obj docutils literal notranslate"><span class="pre">test_partition_skip_rows_refuses_an_unknown_operation_and_a_fifth_field</span></code></a>() → None</p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#dau_timeseries.tests.test_row_stages.test_run_ids_compare_the_exact_difference" title="dau_timeseries.tests.test_row_stages.test_run_ids_compare_the_exact_difference"><code class="xref py py-obj docutils literal notranslate"><span class="pre">test_run_ids_compare_the_exact_difference</span></code></a>() → None</p></td>
+<td><p>A change from INT32_MIN to INT32_MAX, a difference past int32, starts</p></td>
+</tr>
 </tbody>
 </table>
 </section>
@@ -505,8 +541,10 @@ refused rather than wrapped.</p>
 
 <dl class="py function">
 <dt class="sig sig-object py" id="dau_timeseries.tests.test_row_stages._quad_rows">
-<span class="sig-prename descclassname"><span class="pre">dau_timeseries.tests.test_row_stages.</span></span><span class="sig-name descname"><span class="pre">_quad_rows</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">seed</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">rows</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">400</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">span</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">500</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">list</span><span class="p"><span class="pre">[</span></span><span class="pre">tuple</span><span class="p"><span class="pre">[</span></span><span class="pre">int</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">int</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">int</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">int</span><span class="p"><span class="pre">]</span></span><span class="p"><span class="pre">]</span></span></span></span><a class="headerlink" href="#dau_timeseries.tests.test_row_stages._quad_rows" title="Link to this definition">¶</a></dt>
-<dd></dd></dl>
+<span class="sig-prename descclassname"><span class="pre">dau_timeseries.tests.test_row_stages.</span></span><span class="sig-name descname"><span class="pre">_quad_rows</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">seed</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">rows</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">400</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">span</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">500</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">values</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">list</span><span class="p"><span class="pre">[</span></span><span class="pre">tuple</span><span class="p"><span class="pre">[</span></span><span class="pre">int</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">int</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">int</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">int</span><span class="p"><span class="pre">]</span></span><span class="p"><span class="pre">]</span></span></span></span><a class="headerlink" href="#dau_timeseries.tests.test_row_stages._quad_rows" title="Link to this definition">¶</a></dt>
+<dd><p>Rows sorted by key and time; <code class="docutils literal notranslate"><span class="pre">values</span></code> draws field 1 from that many
+values, so runs of equal values are common.</p>
+</dd></dl>
 
 <dl class="py function">
 <dt class="sig sig-object py" id="dau_timeseries.tests.test_row_stages._frame">
@@ -613,6 +651,42 @@ the golden with the operator the shape selects.</p>
 <span class="sig-prename descclassname"><span class="pre">dau_timeseries.tests.test_row_stages.</span></span><span class="sig-name descname"><span class="pre">test_rolling_time_window_rows_defaults_depth_to_the_cores_default</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">None</span></span></span><a class="headerlink" href="#dau_timeseries.tests.test_row_stages.test_rolling_time_window_rows_defaults_depth_to_the_cores_default" title="Link to this definition">¶</a></dt>
 <dd><p>A tile fixes no DEPTH, so a compiler calls the golden without one and
 places the core’s default build.</p>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="dau_timeseries.tests.test_row_stages._tile_shapes">
+<span class="sig-prename descclassname"><span class="pre">dau_timeseries.tests.test_row_stages.</span></span><span class="sig-name descname"><span class="pre">_tile_shapes</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">name</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">columns</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">dict</span><span class="p"><span class="pre">[</span></span><span class="pre">str</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">str</span><span class="p"><span class="pre">]</span></span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#dau_timeseries.tests.test_row_stages._tile_shapes" title="Link to this definition">¶</a></dt>
+<dd><p>Each shape the tile declares, over the frame’s columns, with the
+config it selects.</p>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="dau_timeseries.tests.test_row_stages.test_run_ids_are_the_tiles_polars">
+<span class="sig-prename descclassname"><span class="pre">dau_timeseries.tests.test_row_stages.</span></span><span class="sig-name descname"><span class="pre">test_run_ids_are_the_tiles_polars</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">seed</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">values</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">src</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">dst</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">None</span></span></span><a class="headerlink" href="#dau_timeseries.tests.test_row_stages.test_run_ids_are_the_tiles_polars" title="Link to this definition">¶</a></dt>
+<dd><p>The runs tile’s shapes against the RUN_ID scan, on rows where runs of
+equal values are common (values drawn from 2 or 5) or rare.</p>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="dau_timeseries.tests.test_row_stages.test_partition_skip_rows_drops_repeats_as_the_tiles_polars">
+<span class="sig-prename descclassname"><span class="pre">dau_timeseries.tests.test_row_stages.</span></span><span class="sig-name descname"><span class="pre">test_partition_skip_rows_drops_repeats_as_the_tiles_polars</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">seed</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">values</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">src</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">None</span></span></span><a class="headerlink" href="#dau_timeseries.tests.test_row_stages.test_partition_skip_rows_drops_repeats_as_the_tiles_polars" title="Link to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="dau_timeseries.tests.test_row_stages.test_partition_skip_rows_keeps_a_repeat_across_a_key_change_and_reads_no_count_for_repeats">
+<span class="sig-prename descclassname"><span class="pre">dau_timeseries.tests.test_row_stages.</span></span><span class="sig-name descname"><span class="pre">test_partition_skip_rows_keeps_a_repeat_across_a_key_change_and_reads_no_count_for_repeats</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">None</span></span></span><a class="headerlink" href="#dau_timeseries.tests.test_row_stages.test_partition_skip_rows_keeps_a_repeat_across_a_key_change_and_reads_no_count_for_repeats" title="Link to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="dau_timeseries.tests.test_row_stages.test_partition_skip_rows_refuses_an_unknown_operation_and_a_fifth_field">
+<span class="sig-prename descclassname"><span class="pre">dau_timeseries.tests.test_row_stages.</span></span><span class="sig-name descname"><span class="pre">test_partition_skip_rows_refuses_an_unknown_operation_and_a_fifth_field</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">None</span></span></span><a class="headerlink" href="#dau_timeseries.tests.test_row_stages.test_partition_skip_rows_refuses_an_unknown_operation_and_a_fifth_field" title="Link to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="dau_timeseries.tests.test_row_stages.test_run_ids_compare_the_exact_difference">
+<span class="sig-prename descclassname"><span class="pre">dau_timeseries.tests.test_row_stages.</span></span><span class="sig-name descname"><span class="pre">test_run_ids_compare_the_exact_difference</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">None</span></span></span><a class="headerlink" href="#dau_timeseries.tests.test_row_stages.test_run_ids_compare_the_exact_difference" title="Link to this definition">¶</a></dt>
+<dd><p>A change from INT32_MIN to INT32_MAX, a difference past int32, starts
+a new run like any other.</p>
 </dd></dl>
 
 </section>
@@ -722,6 +796,24 @@ places the core’s default build.</p>
   </li>
   <li class="fd-toc-item" data-depth="2">
     <a href="#dau_timeseries.tests.test_row_stages.test_rolling_time_window_rows_defaults_depth_to_the_cores_default">test_rolling_time_window_rows_defaults_depth_to_the_cores_default()</a>
+  </li>
+  <li class="fd-toc-item" data-depth="2">
+    <a href="#dau_timeseries.tests.test_row_stages._tile_shapes">_tile_shapes()</a>
+  </li>
+  <li class="fd-toc-item" data-depth="2">
+    <a href="#dau_timeseries.tests.test_row_stages.test_run_ids_are_the_tiles_polars">test_run_ids_are_the_tiles_polars()</a>
+  </li>
+  <li class="fd-toc-item" data-depth="2">
+    <a href="#dau_timeseries.tests.test_row_stages.test_partition_skip_rows_drops_repeats_as_the_tiles_polars">test_partition_skip_rows_drops_repeats_as_the_tiles_polars()</a>
+  </li>
+  <li class="fd-toc-item" data-depth="2">
+    <a href="#dau_timeseries.tests.test_row_stages.test_partition_skip_rows_keeps_a_repeat_across_a_key_change_and_reads_no_count_for_repeats">test_partition_skip_rows_keeps_a_repeat_across_a_key_change_and_reads_no_count_for_repeats()</a>
+  </li>
+  <li class="fd-toc-item" data-depth="2">
+    <a href="#dau_timeseries.tests.test_row_stages.test_partition_skip_rows_refuses_an_unknown_operation_and_a_fifth_field">test_partition_skip_rows_refuses_an_unknown_operation_and_a_fifth_field()</a>
+  </li>
+  <li class="fd-toc-item" data-depth="2">
+    <a href="#dau_timeseries.tests.test_row_stages.test_run_ids_compare_the_exact_difference">test_run_ids_compare_the_exact_difference()</a>
   </li>
 </ul>
 

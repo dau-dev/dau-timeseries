@@ -45,6 +45,12 @@ Functions
    dau_timeseries.tests.test_row_stages.test_rolling_time_window_rows_shares_a_window_across_equal_times
    dau_timeseries.tests.test_row_stages.test_rolling_time_window_rows_refuses_what_the_core_reports
    dau_timeseries.tests.test_row_stages.test_rolling_time_window_rows_defaults_depth_to_the_cores_default
+   dau_timeseries.tests.test_row_stages._tile_shapes
+   dau_timeseries.tests.test_row_stages.test_run_ids_are_the_tiles_polars
+   dau_timeseries.tests.test_row_stages.test_partition_skip_rows_drops_repeats_as_the_tiles_polars
+   dau_timeseries.tests.test_row_stages.test_partition_skip_rows_keeps_a_repeat_across_a_key_change_and_reads_no_count_for_repeats
+   dau_timeseries.tests.test_row_stages.test_partition_skip_rows_refuses_an_unknown_operation_and_a_fifth_field
+   dau_timeseries.tests.test_row_stages.test_run_ids_compare_the_exact_difference
 
 
 Module Contents
@@ -54,7 +60,11 @@ Module Contents
    :value: ('f0', 'f1', 'f2', 'f3')
 
 
-.. py:function:: _quad_rows(seed: int, rows: int = 400, *, span: int = 500) -> list[tuple[int, int, int, int]]
+.. py:function:: _quad_rows(seed: int, rows: int = 400, *, span: int = 500, values: int | None = None) -> list[tuple[int, int, int, int]]
+
+   Rows sorted by key and time; ``values`` draws field 1 from that many
+   values, so runs of equal values are common.
+
 
 .. py:function:: _frame(rows) -> polars.DataFrame
 
@@ -114,5 +124,29 @@ Module Contents
 
    A tile fixes no DEPTH, so a compiler calls the golden without one and
    places the core's default build.
+
+
+.. py:function:: _tile_shapes(name: str, columns: dict[str, str])
+
+   Each shape the tile declares, over the frame's columns, with the
+   config it selects.
+
+
+.. py:function:: test_run_ids_are_the_tiles_polars(seed, values, src, dst) -> None
+
+   The runs tile's shapes against the RUN_ID scan, on rows where runs of
+   equal values are common (values drawn from 2 or 5) or rare.
+
+
+.. py:function:: test_partition_skip_rows_drops_repeats_as_the_tiles_polars(seed, values, src) -> None
+
+.. py:function:: test_partition_skip_rows_keeps_a_repeat_across_a_key_change_and_reads_no_count_for_repeats() -> None
+
+.. py:function:: test_partition_skip_rows_refuses_an_unknown_operation_and_a_fifth_field() -> None
+
+.. py:function:: test_run_ids_compare_the_exact_difference() -> None
+
+   A change from INT32_MIN to INT32_MAX, a difference past int32, starts
+   a new run like any other.
 
 

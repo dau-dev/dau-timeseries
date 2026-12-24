@@ -348,6 +348,9 @@
     <a href="#dau_timeseries.tests.dau_partition_scan_tb.comparisons_read_the_exact_difference">comparisons_read_the_exact_difference()</a>
   </li>
   <li class="fd-toc-item" data-depth="2">
+    <a href="#dau_timeseries.tests.dau_partition_scan_tb.runs_of_equal_values_number_from_zero_in_each_partition">runs_of_equal_values_number_from_zero_in_each_partition()</a>
+  </li>
+  <li class="fd-toc-item" data-depth="2">
     <a href="#dau_timeseries.tests.dau_partition_scan_tb.a_result_outside_int32_drains_the_batch_then_reports_range">a_result_outside_int32_drains_the_batch_then_reports_range()</a>
   </li>
   <li class="fd-toc-item" data-depth="2">
@@ -435,31 +438,34 @@ batch reuse, the three error close-outs and the declared rate.</p>
 <tr class="row-even"><td><p><a class="reference internal" href="#dau_timeseries.tests.dau_partition_scan_tb.comparisons_read_the_exact_difference" title="dau_timeseries.tests.dau_partition_scan_tb.comparisons_read_the_exact_difference"><code class="xref py py-obj docutils literal notranslate"><span class="pre">comparisons_read_the_exact_difference</span></code></a>(dut)</p></td>
 <td><p>The gap and session tests compare the exact 33-bit difference, so a</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="#dau_timeseries.tests.dau_partition_scan_tb.a_result_outside_int32_drains_the_batch_then_reports_range" title="dau_timeseries.tests.dau_partition_scan_tb.a_result_outside_int32_drains_the_batch_then_reports_range"><code class="xref py py-obj docutils literal notranslate"><span class="pre">a_result_outside_int32_drains_the_batch_then_reports_range</span></code></a>(dut)</p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="#dau_timeseries.tests.dau_partition_scan_tb.runs_of_equal_values_number_from_zero_in_each_partition" title="dau_timeseries.tests.dau_partition_scan_tb.runs_of_equal_values_number_from_zero_in_each_partition"><code class="xref py py-obj docutils literal notranslate"><span class="pre">runs_of_equal_values_number_from_zero_in_each_partition</span></code></a>(dut)</p></td>
+<td><p>A run that continues across a key change is a new run in the new</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#dau_timeseries.tests.dau_partition_scan_tb.a_result_outside_int32_drains_the_batch_then_reports_range" title="dau_timeseries.tests.dau_partition_scan_tb.a_result_outside_int32_drains_the_batch_then_reports_range"><code class="xref py py-obj docutils literal notranslate"><span class="pre">a_result_outside_int32_drains_the_batch_then_reports_range</span></code></a>(dut)</p></td>
 <td><p></p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="#dau_timeseries.tests.dau_partition_scan_tb.backpressure_on_both_sides" title="dau_timeseries.tests.dau_partition_scan_tb.backpressure_on_both_sides"><code class="xref py py-obj docutils literal notranslate"><span class="pre">backpressure_on_both_sides</span></code></a>(dut)</p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="#dau_timeseries.tests.dau_partition_scan_tb.backpressure_on_both_sides" title="dau_timeseries.tests.dau_partition_scan_tb.backpressure_on_both_sides"><code class="xref py py-obj docutils literal notranslate"><span class="pre">backpressure_on_both_sides</span></code></a>(dut)</p></td>
 <td><p></p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="#dau_timeseries.tests.dau_partition_scan_tb.first_rows_take_the_fill" title="dau_timeseries.tests.dau_partition_scan_tb.first_rows_take_the_fill"><code class="xref py py-obj docutils literal notranslate"><span class="pre">first_rows_take_the_fill</span></code></a>(dut)</p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="#dau_timeseries.tests.dau_partition_scan_tb.first_rows_take_the_fill" title="dau_timeseries.tests.dau_partition_scan_tb.first_rows_take_the_fill"><code class="xref py py-obj docutils literal notranslate"><span class="pre">first_rows_take_the_fill</span></code></a>(dut)</p></td>
 <td><p></p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="#dau_timeseries.tests.dau_partition_scan_tb.a_second_batch_starts_fresh_on_the_same_key" title="dau_timeseries.tests.dau_partition_scan_tb.a_second_batch_starts_fresh_on_the_same_key"><code class="xref py py-obj docutils literal notranslate"><span class="pre">a_second_batch_starts_fresh_on_the_same_key</span></code></a>(dut)</p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="#dau_timeseries.tests.dau_partition_scan_tb.a_second_batch_starts_fresh_on_the_same_key" title="dau_timeseries.tests.dau_partition_scan_tb.a_second_batch_starts_fresh_on_the_same_key"><code class="xref py py-obj docutils literal notranslate"><span class="pre">a_second_batch_starts_fresh_on_the_same_key</span></code></a>(dut)</p></td>
 <td><p>No reset between batches: the second opens on the key the first closed</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="#dau_timeseries.tests.dau_partition_scan_tb.configuration_latches_per_batch" title="dau_timeseries.tests.dau_partition_scan_tb.configuration_latches_per_batch"><code class="xref py py-obj docutils literal notranslate"><span class="pre">configuration_latches_per_batch</span></code></a>(dut)</p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="#dau_timeseries.tests.dau_partition_scan_tb.configuration_latches_per_batch" title="dau_timeseries.tests.dau_partition_scan_tb.configuration_latches_per_batch"><code class="xref py py-obj docutils literal notranslate"><span class="pre">configuration_latches_per_batch</span></code></a>(dut)</p></td>
 <td><p></p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="#dau_timeseries.tests.dau_partition_scan_tb.an_unknown_operation_drains_the_batch_then_reports_config" title="dau_timeseries.tests.dau_partition_scan_tb.an_unknown_operation_drains_the_batch_then_reports_config"><code class="xref py py-obj docutils literal notranslate"><span class="pre">an_unknown_operation_drains_the_batch_then_reports_config</span></code></a>(dut)</p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="#dau_timeseries.tests.dau_partition_scan_tb.an_unknown_operation_drains_the_batch_then_reports_config" title="dau_timeseries.tests.dau_partition_scan_tb.an_unknown_operation_drains_the_batch_then_reports_config"><code class="xref py py-obj docutils literal notranslate"><span class="pre">an_unknown_operation_drains_the_batch_then_reports_config</span></code></a>(dut)</p></td>
 <td><p></p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="#dau_timeseries.tests.dau_partition_scan_tb.a_torn_row_reports_stream_and_recovers" title="dau_timeseries.tests.dau_partition_scan_tb.a_torn_row_reports_stream_and_recovers"><code class="xref py py-obj docutils literal notranslate"><span class="pre">a_torn_row_reports_stream_and_recovers</span></code></a>(dut)</p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="#dau_timeseries.tests.dau_partition_scan_tb.a_torn_row_reports_stream_and_recovers" title="dau_timeseries.tests.dau_partition_scan_tb.a_torn_row_reports_stream_and_recovers"><code class="xref py py-obj docutils literal notranslate"><span class="pre">a_torn_row_reports_stream_and_recovers</span></code></a>(dut)</p></td>
 <td><p></p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="#dau_timeseries.tests.dau_partition_scan_tb.constrained_random_batches_match_golden" title="dau_timeseries.tests.dau_partition_scan_tb.constrained_random_batches_match_golden"><code class="xref py py-obj docutils literal notranslate"><span class="pre">constrained_random_batches_match_golden</span></code></a>(dut)</p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="#dau_timeseries.tests.dau_partition_scan_tb.constrained_random_batches_match_golden" title="dau_timeseries.tests.dau_partition_scan_tb.constrained_random_batches_match_golden"><code class="xref py py-obj docutils literal notranslate"><span class="pre">constrained_random_batches_match_golden</span></code></a>(dut)</p></td>
 <td><p></p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="#dau_timeseries.tests.dau_partition_scan_tb.sustained_ingest_meets_registry_floor" title="dau_timeseries.tests.dau_partition_scan_tb.sustained_ingest_meets_registry_floor"><code class="xref py py-obj docutils literal notranslate"><span class="pre">sustained_ingest_meets_registry_floor</span></code></a>(dut)</p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="#dau_timeseries.tests.dau_partition_scan_tb.sustained_ingest_meets_registry_floor" title="dau_timeseries.tests.dau_partition_scan_tb.sustained_ingest_meets_registry_floor"><code class="xref py py-obj docutils literal notranslate"><span class="pre">sustained_ingest_meets_registry_floor</span></code></a>(dut)</p></td>
 <td><p></p></td>
 </tr>
 </tbody>
@@ -503,6 +509,13 @@ batch reuse, the three error close-outs and the declared rate.</p>
 <dd><p>The gap and session tests compare the exact 33-bit difference, so a
 difference past int32 still compares right, and results that reach the
 int32 bounds exactly are written, not refused.</p>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="dau_timeseries.tests.dau_partition_scan_tb.runs_of_equal_values_number_from_zero_in_each_partition">
+<em class="property"><span class="k"><span class="pre">async</span></span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">dau_timeseries.tests.dau_partition_scan_tb.</span></span><span class="sig-name descname"><span class="pre">runs_of_equal_values_number_from_zero_in_each_partition</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">dut</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#dau_timeseries.tests.dau_partition_scan_tb.runs_of_equal_values_number_from_zero_in_each_partition" title="Link to this definition">¶</a></dt>
+<dd><p>A run that continues across a key change is a new run in the new
+partition, and a partition that is one run numbers every row 0.</p>
 </dd></dl>
 
 <dl class="py function">
@@ -617,6 +630,9 @@ on, and must scan from its own first row.</p>
   </li>
   <li class="fd-toc-item" data-depth="2">
     <a href="#dau_timeseries.tests.dau_partition_scan_tb.comparisons_read_the_exact_difference">comparisons_read_the_exact_difference()</a>
+  </li>
+  <li class="fd-toc-item" data-depth="2">
+    <a href="#dau_timeseries.tests.dau_partition_scan_tb.runs_of_equal_values_number_from_zero_in_each_partition">runs_of_equal_values_number_from_zero_in_each_partition()</a>
   </li>
   <li class="fd-toc-item" data-depth="2">
     <a href="#dau_timeseries.tests.dau_partition_scan_tb.a_result_outside_int32_drains_the_batch_then_reports_range">a_result_outside_int32_drains_the_batch_then_reports_range()</a>

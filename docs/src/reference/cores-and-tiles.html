@@ -383,6 +383,12 @@
   <li class="fd-toc-item" data-depth="2">
     <a href="#rolling-by-time">rolling-by-time</a>
   </li>
+  <li class="fd-toc-item" data-depth="2">
+    <a href="#runs">runs</a>
+  </li>
+  <li class="fd-toc-item" data-depth="2">
+    <a href="#skip-repeats">skip-repeats</a>
+  </li>
 </ul>
 </div>
   </div>
@@ -392,7 +398,7 @@
       <div class="fd-prose">
   <section class="tex2jax_ignore mathjax_ignore" id="cores-and-tiles">
 <h1>Cores and tiles<a class="headerlink" href="#cores-and-tiles" title="Link to this heading">¶</a></h1>
-<p>The <code class="docutils literal notranslate"><span class="pre">dau-timeseries</span></code> config group declares nine cores and ten tiles in
+<p>The <code class="docutils literal notranslate"><span class="pre">dau-timeseries</span></code> config group declares nine cores and twelve tiles in
 <code class="docutils literal notranslate"><span class="pre">dau_timeseries/config/dau-timeseries/cores.yaml</span></code>. The package’s
 <code class="docutils literal notranslate"><span class="pre">hydra.lernaplugins</span></code> entry point puts the group on the Hydra search path.
 Selecting it, with the override <code class="docutils literal notranslate"><span class="pre">+dau-timeseries=cores</span></code> or from a defaults
@@ -440,7 +446,7 @@ and <a class="reference external" href="https://github.com/dau-dev/dau-core/blob
 <td><p>Writes a running function of one field into another</p></td>
 </tr>
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">partition-skip</span></code></p></td>
-<td><p>Drops the first <code class="docutils literal notranslate"><span class="pre">cfg_count</span></code> rows of each key</p></td>
+<td><p>Drops the first <code class="docutils literal notranslate"><span class="pre">cfg_count</span></code> rows of each key, or repeats of a field’s value</p></td>
 </tr>
 </tbody>
 </table>
@@ -832,7 +838,7 @@ Config ports latch on a batch’s first row.</p>
 </section>
 <section id="partition-scan">
 <h3><code class="docutils literal notranslate"><span class="pre">partition-scan</span></code><a class="headerlink" href="#partition-scan" title="Link to this heading">¶</a></h3>
-<p>Row stage. Writes a running function of field <code class="docutils literal notranslate"><span class="pre">cfg_src_field</span></code> over the partition’s rows so far into field <code class="docutils literal notranslate"><span class="pre">cfg_dst_field</span></code>: a difference, cumulative sum, count, maximum or minimum, a gap flag or session number against <code class="docutils literal notranslate"><span class="pre">cfg_threshold</span></code>, a counter increase, or the previous value. A partition’s first row takes <code class="docutils literal notranslate"><span class="pre">cfg_fill</span></code> where polars would leave a null. A result outside int32 is <code class="docutils literal notranslate"><span class="pre">ERR_RANGE</span></code>, and <code class="docutils literal notranslate"><span class="pre">cfg_op</span></code> 9 to 15 is <code class="docutils literal notranslate"><span class="pre">ERR_CONFIG</span></code>.</p>
+<p>Row stage. Writes a running function of field <code class="docutils literal notranslate"><span class="pre">cfg_src_field</span></code> over the partition’s rows so far into field <code class="docutils literal notranslate"><span class="pre">cfg_dst_field</span></code>: a difference, cumulative sum, count, maximum or minimum, a gap flag or session number against <code class="docutils literal notranslate"><span class="pre">cfg_threshold</span></code>, a counter increase, the previous value, or the number of the run of equal values the row is in. A partition’s first row takes <code class="docutils literal notranslate"><span class="pre">cfg_fill</span></code> where polars would leave a null. A result outside int32 is <code class="docutils literal notranslate"><span class="pre">ERR_RANGE</span></code>, and <code class="docutils literal notranslate"><span class="pre">cfg_op</span></code> 10 to 15 is <code class="docutils literal notranslate"><span class="pre">ERR_CONFIG</span></code>.</p>
 <table class="docutils align-default">
 <thead>
 <tr class="row-odd"><th class="head"><p>Field</p></th>
@@ -875,7 +881,7 @@ Config ports latch on a batch’s first row.</p>
 </section>
 <section id="partition-skip">
 <h3><code class="docutils literal notranslate"><span class="pre">partition-skip</span></code><a class="headerlink" href="#partition-skip" title="Link to this heading">¶</a></h3>
-<p>Filter stage. Drops the first <code class="docutils literal notranslate"><span class="pre">cfg_count</span></code> rows of each partition and forwards the rest unchanged. A batch that forwards no rows still closes out.</p>
+<p>Filter stage. Drops rows of each partition and forwards the rest unchanged. With <code class="docutils literal notranslate"><span class="pre">cfg_op</span></code> <code class="docutils literal notranslate"><span class="pre">FIRST</span></code> it drops the first <code class="docutils literal notranslate"><span class="pre">cfg_count</span></code> rows, and with <code class="docutils literal notranslate"><span class="pre">REPEAT</span></code> it drops a row whose field <code class="docutils literal notranslate"><span class="pre">cfg_src_field</span></code> equals the previous row’s, keeping each partition’s first row. A batch that forwards no rows still closes out.</p>
 <table class="docutils align-default">
 <thead>
 <tr class="row-odd"><th class="head"><p>Field</p></th>
@@ -907,7 +913,10 @@ Config ports latch on a batch’s first row.</p>
 <tr class="row-odd"><td><p>Closes out on success</p></td>
 <td><p>no</p></td>
 </tr>
-<tr class="row-even"><td><p>Resource points</p></td>
+<tr class="row-even"><td><p>Config operators</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">cfg_op</span></code>: <code class="docutils literal notranslate"><span class="pre">dau_timeseries.temporal:SkipOp</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p>Resource points</p></td>
 <td><p>none yet</p></td>
 </tr>
 </tbody>
@@ -935,13 +944,17 @@ Config ports latch on a batch’s first row.</p>
 </tr>
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">ScanOp</span></code></p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">partition-scan</span></code> <code class="docutils literal notranslate"><span class="pre">cfg_op</span></code></p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">DIFF</span></code> 0, <code class="docutils literal notranslate"><span class="pre">CUM_SUM</span></code> 1, <code class="docutils literal notranslate"><span class="pre">CUM_COUNT</span></code> 2, <code class="docutils literal notranslate"><span class="pre">CUM_MAX</span></code> 3, <code class="docutils literal notranslate"><span class="pre">CUM_MIN</span></code> 4, <code class="docutils literal notranslate"><span class="pre">GAP</span></code> 5, <code class="docutils literal notranslate"><span class="pre">SESSION</span></code> 6, <code class="docutils literal notranslate"><span class="pre">INCREASE</span></code> 7, <code class="docutils literal notranslate"><span class="pre">SHIFT</span></code> 8</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">DIFF</span></code> 0, <code class="docutils literal notranslate"><span class="pre">CUM_SUM</span></code> 1, <code class="docutils literal notranslate"><span class="pre">CUM_COUNT</span></code> 2, <code class="docutils literal notranslate"><span class="pre">CUM_MAX</span></code> 3, <code class="docutils literal notranslate"><span class="pre">CUM_MIN</span></code> 4, <code class="docutils literal notranslate"><span class="pre">GAP</span></code> 5, <code class="docutils literal notranslate"><span class="pre">SESSION</span></code> 6, <code class="docutils literal notranslate"><span class="pre">INCREASE</span></code> 7, <code class="docutils literal notranslate"><span class="pre">SHIFT</span></code> 8, <code class="docutils literal notranslate"><span class="pre">RUN_ID</span></code> 9</p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">RowStageErrorCode</span></code></p></td>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">SkipOp</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">partition-skip</span></code> <code class="docutils literal notranslate"><span class="pre">cfg_op</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">FIRST</span></code> 0, <code class="docutils literal notranslate"><span class="pre">REPEAT</span></code> 1</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">RowStageErrorCode</span></code></p></td>
 <td><p>row stages’ <code class="docutils literal notranslate"><span class="pre">status_error_code</span></code></p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">OK</span></code> 0, <code class="docutils literal notranslate"><span class="pre">CONFIG</span></code> 1, <code class="docutils literal notranslate"><span class="pre">STREAM</span></code> 2, <code class="docutils literal notranslate"><span class="pre">CAPACITY</span></code> 3, <code class="docutils literal notranslate"><span class="pre">RANGE</span></code> 4, <code class="docutils literal notranslate"><span class="pre">TIME_ORDER</span></code> 5</p></td>
 </tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">GridVarianceErrorCode</span></code></p></td>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">GridVarianceErrorCode</span></code></p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">grid-sampled-variance</span></code> <code class="docutils literal notranslate"><span class="pre">status_error_code</span></code></p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">OK</span></code> 0, <code class="docutils literal notranslate"><span class="pre">STREAM</span></code> 2, <code class="docutils literal notranslate"><span class="pre">RANGE</span></code> 3</p></td>
 </tr>
@@ -1220,6 +1233,51 @@ parentheses.</p>
 <li><p><code class="docutils literal notranslate"><span class="pre">pl.col(&quot;value&quot;).count().rolling(index_column=&quot;time&quot;,</span> <span class="pre">period=f&quot;{period}i&quot;).over(&quot;partition&quot;)</span></code> (cfg_op=COUNT)</p></li>
 </ul>
 </section>
+<section id="runs">
+<h3><code class="docutils literal notranslate"><span class="pre">runs</span></code><a class="headerlink" href="#runs" title="Link to this heading">¶</a></h3>
+<p>Writes the number of the run of equal values a row is in, counted from 0 in each partition. A row starts a new run when its value differs from the previous row’s.</p>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Field</p></th>
+<th class="head"><p>Value</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>Kind</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">map</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p>Cores</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">partition-scan</span></code></p></td>
+</tr>
+</tbody>
+</table>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">pl.col(&quot;value&quot;).rle_id().over(&quot;partition&quot;)</span></code> (cfg_op=RUN_ID)</p></li>
+</ul>
+</section>
+<section id="skip-repeats">
+<h3><code class="docutils literal notranslate"><span class="pre">skip-repeats</span></code><a class="headerlink" href="#skip-repeats" title="Link to this heading">¶</a></h3>
+<p>Keeps each partition’s first row and every row whose value differs from the previous row’s, dropping consecutive repeats.</p>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Field</p></th>
+<th class="head"><p>Value</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>Kind</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">filter</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p>Cores</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">partition-skip</span></code></p></td>
+</tr>
+</tbody>
+</table>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">pl.col(&quot;value&quot;).ne_missing(pl.col(&quot;value&quot;).shift(1)).over(&quot;partition&quot;)</span></code></p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">(pl.col(&quot;value&quot;).diff().over(&quot;partition&quot;)</span> <span class="pre">!=</span> <span class="pre">0).fill_null(True)</span></code></p></li>
+</ul>
+</section>
 </section>
 </section>
 
@@ -1321,6 +1379,12 @@ parentheses.</p>
   </li>
   <li class="fd-toc-item" data-depth="2">
     <a href="#rolling-by-time">rolling-by-time</a>
+  </li>
+  <li class="fd-toc-item" data-depth="2">
+    <a href="#runs">runs</a>
+  </li>
+  <li class="fd-toc-item" data-depth="2">
+    <a href="#skip-repeats">skip-repeats</a>
   </li>
 </ul>
 

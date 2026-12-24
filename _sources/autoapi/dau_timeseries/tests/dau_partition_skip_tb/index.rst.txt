@@ -6,9 +6,10 @@ dau_timeseries.tests.dau_partition_skip_tb
 .. autoapi-nested-parse::
 
    The cocotb bench for ``partition-skip``: the forwarded rows against the
-   golden for a range of counts, under backpressure on both sides, plus
-   output_last on the last forwarded row, the empty-batch close-out, batch reuse,
-   the torn-row error and the declared rate.
+   golden for a range of counts and for dropped repeats of each field, under
+   backpressure on both sides, plus output_last on the last forwarded row, the
+   empty-batch close-out, batch reuse, the torn-row error and the declared
+   rate.
 
 
 
@@ -18,6 +19,7 @@ Attributes
 .. autoapisummary::
 
    dau_timeseries.tests.dau_partition_skip_tb._ROWS
+   dau_timeseries.tests.dau_partition_skip_tb._REPEATS
 
 
 Functions
@@ -27,6 +29,7 @@ Functions
 
    dau_timeseries.tests.dau_partition_skip_tb._config
    dau_timeseries.tests.dau_partition_skip_tb._golden
+   dau_timeseries.tests.dau_partition_skip_tb._repeats
    dau_timeseries.tests.dau_partition_skip_tb.every_count_matches_golden
    dau_timeseries.tests.dau_partition_skip_tb.backpressure_on_both_sides
    dau_timeseries.tests.dau_partition_skip_tb.last_rides_the_final_forwarded_row
@@ -35,6 +38,11 @@ Functions
    dau_timeseries.tests.dau_partition_skip_tb.configuration_latches_per_batch
    dau_timeseries.tests.dau_partition_skip_tb.a_torn_row_reports_stream_and_recovers
    dau_timeseries.tests.dau_partition_skip_tb.constrained_random_batches_match_golden
+   dau_timeseries.tests.dau_partition_skip_tb.repeats_of_every_field_match_golden
+   dau_timeseries.tests.dau_partition_skip_tb.dropped_repeats_at_the_end_leave_last_on_the_final_forwarded_row
+   dau_timeseries.tests.dau_partition_skip_tb.repeats_under_backpressure_on_both_sides
+   dau_timeseries.tests.dau_partition_skip_tb.a_second_batch_keeps_its_first_row_on_the_same_key_and_value
+   dau_timeseries.tests.dau_partition_skip_tb.random_repeats_match_golden
    dau_timeseries.tests.dau_partition_skip_tb.sustained_ingest_meets_registry_floor
 
 
@@ -43,9 +51,15 @@ Module Contents
 
 .. py:data:: _ROWS
 
-.. py:function:: _config(count: int) -> dict[str, int]
+.. py:data:: _REPEATS
+   :value: [(1, 5, 0, 0), (1, 5, 0, 1), (1, 6, 0, 2), (1, 6, 1, 3), (1, 5, 1, 4), (2, 5, 1, 5), (2, 5, 2,...
 
-.. py:function:: _golden(rows, count: int)
+
+.. py:function:: _config(count: int, op: int = SkipOp.FIRST, src: int = 0) -> dict[str, int]
+
+.. py:function:: _golden(rows, count: int, op: int = SkipOp.FIRST, src: int = 0)
+
+.. py:function:: _repeats(src: int) -> dict[str, int]
 
 .. py:function:: every_count_matches_golden(dut)
    :async:
@@ -81,6 +95,34 @@ Module Contents
 
 
 .. py:function:: constrained_random_batches_match_golden(dut)
+   :async:
+
+
+.. py:function:: repeats_of_every_field_match_golden(dut)
+   :async:
+
+
+.. py:function:: dropped_repeats_at_the_end_leave_last_on_the_final_forwarded_row(dut)
+   :async:
+
+
+   The batch ends in a run of repeats: output_last is set on the run's
+   first row, the last one forwarded.
+
+
+.. py:function:: repeats_under_backpressure_on_both_sides(dut)
+   :async:
+
+
+.. py:function:: a_second_batch_keeps_its_first_row_on_the_same_key_and_value(dut)
+   :async:
+
+
+   No reset between batches: the second opens on the key and value the
+   first closed on, and its first row is still a partition's first.
+
+
+.. py:function:: random_repeats_match_golden(dut)
    :async:
 
 
