@@ -591,7 +591,7 @@ class TimeWindowOp(IntEnum):
 
 
 def rolling_time_window_rows(
-    rows: Iterable[QuadRow], *, cfg_src_field: int, cfg_time_field: int, cfg_dst_field: int, cfg_op: int, cfg_period: int, DEPTH: int
+    rows: Iterable[QuadRow], *, cfg_src_field: int, cfg_time_field: int, cfg_dst_field: int, cfg_op: int, cfg_period: int, DEPTH: int = 16
 ) -> list[QuadRow]:
     """Golden semantics for the rolling-time-window row stage: every row, with
     field ``cfg_dst_field`` replaced by the sum of field ``cfg_src_field``, or
@@ -599,7 +599,8 @@ def rolling_time_window_rows(
     partition (field 0) whose time (field ``cfg_time_field``) is in
     ``(t - cfg_period, t]`` for the row's time ``t``. Rows of equal time share
     one window, so it includes the rows of the same time that follow. The
-    keywords are the core's config ports and module parameter, by name.
+    keywords are the core's config ports and module parameter, by name, and
+    ``DEPTH`` defaults to the core's default, the build a tile places.
 
     Matches ``pl.col(x).rolling_sum_by(time, window_size=f"{cfg_period}i")``,
     ``pl.col(x).sum().rolling(index_column=time, period=f"{cfg_period}i")``

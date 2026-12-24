@@ -210,3 +210,14 @@ def test_rolling_time_window_rows_refuses_what_the_core_reports() -> None:
         _time_window([], src=1, dst=3, op=TimeWindowOp.SUM, period=1, depth=0)
     with pytest.raises(ValueError, match="four fields"):
         rolling_time_window_rows([], cfg_src_field=1, cfg_time_field=4, cfg_dst_field=3, cfg_op=TimeWindowOp.SUM, cfg_period=1, DEPTH=2)
+
+
+def test_rolling_time_window_rows_defaults_depth_to_the_cores_default() -> None:
+    """A tile fixes no DEPTH, so a compiler calls the golden without one and
+    places the core's default build."""
+    import inspect
+
+    from dau_core.registry import core
+
+    default = inspect.signature(rolling_time_window_rows).parameters["DEPTH"].default
+    assert default == core("rolling-time-window").parameters["DEPTH"].default
