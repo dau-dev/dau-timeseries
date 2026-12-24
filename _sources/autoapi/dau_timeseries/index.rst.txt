@@ -49,6 +49,9 @@ Functions
    dau_timeseries.rolling_moments_numpy
    dau_timeseries.rolling_moments_polars
    dau_timeseries.rolling_moments_reference
+   dau_timeseries.rolling_time_window_numpy
+   dau_timeseries.rolling_time_window_polars
+   dau_timeseries.rolling_time_window_reference
    dau_timeseries.rolling_window_numpy
    dau_timeseries.rolling_window_polars
    dau_timeseries.rolling_window_reference
@@ -136,6 +139,25 @@ Package Contents
 .. py:function:: rolling_moments_reference(key: numpy.ndarray, value: numpy.ndarray, *, window: int) -> dict[str, numpy.ndarray]
 
    ``sum``, ``sum_sq`` and ``valid`` arrays, one entry per row.
+
+
+.. py:function:: rolling_time_window_numpy(key: numpy.ndarray, time: numpy.ndarray, value: numpy.ndarray, *, period: int, op: dau_timeseries.temporal.TimeWindowOp) -> numpy.ndarray
+
+   The sum or the number of the rows in each row's time window, one per
+   row: each key run's window bounds by binary search on its times, and the
+   sums as differences of one running sum.
+
+
+.. py:function:: rolling_time_window_polars(frame: polars.LazyFrame, *, period: int, op: dau_timeseries.temporal.TimeWindowOp, key: str = 'key', time: str = 'time', value: str = 'value') -> polars.LazyFrame
+
+   ``frame`` with a ``rolling`` column (Int64): the polars snippet the
+   ``rolling-by-time`` tile answers.
+
+
+.. py:function:: rolling_time_window_reference(key: numpy.ndarray, time: numpy.ndarray, value: numpy.ndarray, *, period: int, op: dau_timeseries.temporal.TimeWindowOp) -> numpy.ndarray
+
+   The sum or the number of the rows in each row's time window, one per
+   row, from a loop over every pair of rows.
 
 
 .. py:function:: rolling_window_numpy(key: numpy.ndarray, value: numpy.ndarray, *, window: int, op: dau_timeseries.temporal.RollingOp) -> numpy.ndarray

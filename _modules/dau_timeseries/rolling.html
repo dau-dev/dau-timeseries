@@ -617,6 +617,11 @@ window.runMermaid = runMermaid;</script>
     </a>
   </li>
   <li class="fd-tree-item">
+    <a class="fd-link" href="../../autoapi/dau_timeseries/tests/dau_rolling_time_window_tb/index.html">
+      <span class="fd-link-text">dau_timeseries.tests.dau_rolling_time_window_tb</span>
+    </a>
+  </li>
+  <li class="fd-tree-item">
     <a class="fd-link" href="../../autoapi/dau_timeseries/tests/dau_rolling_window_tb/index.html">
       <span class="fd-link-text">dau_timeseries.tests.dau_rolling_window_tb</span>
     </a>
@@ -740,6 +745,13 @@ window.runMermaid = runMermaid;</script>
 <span class="sd">``window - 1`` rows of a key take the partial window of its rows so far, as</span>
 <span class="sd">``rolling_*(window, min_samples=1)`` does in polars and as the</span>
 <span class="sd">``rolling-window`` core does. Their results are exact int64.</span>
+
+<span class="sd">The ``rolling_time_window_*`` forms give each row the sum, or the number,</span>
+<span class="sd">of its key's rows with time in ``(t - period, t]`` for the row's time ``t``,</span>
+<span class="sd">as ``rolling_sum_by(time, window_size=period)`` does in polars and as the</span>
+<span class="sd">``rolling-time-window`` core does. Rows of equal time share one window, the</span>
+<span class="sd">later rows of that time included. Rows must also be sorted by time within a</span>
+<span class="sd">key.</span>
 <span class="sd">"""</span>
 
 <span class="kn">from</span><span class="w"> </span><span class="nn">collections</span><span class="w"> </span><span class="kn">import</span> <span class="n">deque</span>
@@ -748,12 +760,15 @@ window.runMermaid = runMermaid;</script>
 <span class="kn">import</span><span class="w"> </span><span class="nn">polars</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pl</span>
 
 <span class="kn">from</span><span class="w"> </span><span class="nn">dau_timeseries.bars</span><span class="w"> </span><span class="kn">import</span> <span class="n">run_starts</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">dau_timeseries.temporal</span><span class="w"> </span><span class="kn">import</span> <span class="n">RollingOp</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">dau_timeseries.temporal</span><span class="w"> </span><span class="kn">import</span> <span class="n">RollingOp</span><span class="p">,</span> <span class="n">TimeWindowOp</span>
 
 <span class="n">__all__</span> <span class="o">=</span> <span class="p">(</span>
     <span class="s2">"rolling_moments_numpy"</span><span class="p">,</span>
     <span class="s2">"rolling_moments_polars"</span><span class="p">,</span>
     <span class="s2">"rolling_moments_reference"</span><span class="p">,</span>
+    <span class="s2">"rolling_time_window_numpy"</span><span class="p">,</span>
+    <span class="s2">"rolling_time_window_polars"</span><span class="p">,</span>
+    <span class="s2">"rolling_time_window_reference"</span><span class="p">,</span>
     <span class="s2">"rolling_window_numpy"</span><span class="p">,</span>
     <span class="s2">"rolling_window_polars"</span><span class="p">,</span>
     <span class="s2">"rolling_window_reference"</span><span class="p">,</span>
@@ -866,6 +881,60 @@ window.runMermaid = runMermaid;</script>
     <span class="n">column</span> <span class="o">=</span> <span class="n">pl</span><span class="o">.</span><span class="n">col</span><span class="p">(</span><span class="n">value</span><span class="p">)</span>
     <span class="n">rolled</span> <span class="o">=</span> <span class="p">{</span><span class="n">RollingOp</span><span class="o">.</span><span class="n">SUM</span><span class="p">:</span> <span class="n">column</span><span class="o">.</span><span class="n">rolling_sum</span><span class="p">,</span> <span class="n">RollingOp</span><span class="o">.</span><span class="n">MIN</span><span class="p">:</span> <span class="n">column</span><span class="o">.</span><span class="n">rolling_min</span><span class="p">,</span> <span class="n">RollingOp</span><span class="o">.</span><span class="n">MAX</span><span class="p">:</span> <span class="n">column</span><span class="o">.</span><span class="n">rolling_max</span><span class="p">}[</span><span class="n">op</span><span class="p">]</span>
     <span class="k">return</span> <span class="n">frame</span><span class="o">.</span><span class="n">with_columns</span><span class="p">(</span><span class="n">rolled</span><span class="p">(</span><span class="n">window_size</span><span class="o">=</span><span class="n">window</span><span class="p">,</span> <span class="n">min_samples</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span><span class="o">.</span><span class="n">over</span><span class="p">(</span><span class="n">key</span><span class="p">)</span><span class="o">.</span><span class="n">alias</span><span class="p">(</span><span class="s2">"rolling"</span><span class="p">))</span></div>
+
+
+
+<div class="viewcode-block" id="rolling_time_window_reference">
+<a class="viewcode-back" href="../../autoapi/dau_timeseries/rolling/index.html#dau_timeseries.rolling_time_window_reference">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">rolling_time_window_reference</span><span class="p">(</span><span class="n">key</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span> <span class="n">time</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span> <span class="n">value</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">period</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span> <span class="n">op</span><span class="p">:</span> <span class="n">TimeWindowOp</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""The sum or the number of the rows in each row's time window, one per</span>
+<span class="sd">    row, from a loop over every pair of rows."""</span>
+    <span class="n">rows</span> <span class="o">=</span> <span class="nb">list</span><span class="p">(</span><span class="nb">zip</span><span class="p">(</span><span class="n">key</span><span class="o">.</span><span class="n">tolist</span><span class="p">(),</span> <span class="n">time</span><span class="o">.</span><span class="n">tolist</span><span class="p">(),</span> <span class="n">value</span><span class="o">.</span><span class="n">tolist</span><span class="p">()))</span>
+    <span class="n">out</span> <span class="o">=</span> <span class="p">[]</span>
+    <span class="k">for</span> <span class="n">k</span><span class="p">,</span> <span class="n">t</span><span class="p">,</span> <span class="n">_</span> <span class="ow">in</span> <span class="n">rows</span><span class="p">:</span>
+        <span class="n">window</span> <span class="o">=</span> <span class="p">[</span><span class="n">v</span> <span class="k">for</span> <span class="n">other</span><span class="p">,</span> <span class="n">when</span><span class="p">,</span> <span class="n">v</span> <span class="ow">in</span> <span class="n">rows</span> <span class="k">if</span> <span class="n">other</span> <span class="o">==</span> <span class="n">k</span> <span class="ow">and</span> <span class="n">t</span> <span class="o">-</span> <span class="n">period</span> <span class="o">&lt;</span> <span class="n">when</span> <span class="o">&lt;=</span> <span class="n">t</span><span class="p">]</span>
+        <span class="n">out</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">window</span><span class="p">)</span> <span class="k">if</span> <span class="n">op</span> <span class="ow">is</span> <span class="n">TimeWindowOp</span><span class="o">.</span><span class="n">COUNT</span> <span class="k">else</span> <span class="nb">sum</span><span class="p">(</span><span class="n">window</span><span class="p">))</span>
+    <span class="k">return</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">(</span><span class="n">out</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">int64</span><span class="p">)</span></div>
+
+
+
+<div class="viewcode-block" id="rolling_time_window_numpy">
+<a class="viewcode-back" href="../../autoapi/dau_timeseries/rolling/index.html#dau_timeseries.rolling_time_window_numpy">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">rolling_time_window_numpy</span><span class="p">(</span><span class="n">key</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span> <span class="n">time</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span> <span class="n">value</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">period</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span> <span class="n">op</span><span class="p">:</span> <span class="n">TimeWindowOp</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""The sum or the number of the rows in each row's time window, one per</span>
+<span class="sd">    row: each key run's window bounds by binary search on its times, and the</span>
+<span class="sd">    sums as differences of one running sum."""</span>
+    <span class="n">value</span> <span class="o">=</span> <span class="n">value</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">int64</span><span class="p">)</span>
+    <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">value</span><span class="p">)</span> <span class="o">==</span> <span class="mi">0</span><span class="p">:</span>
+        <span class="k">return</span> <span class="n">value</span>
+    <span class="n">time</span> <span class="o">=</span> <span class="n">time</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">int64</span><span class="p">)</span>
+    <span class="n">starts</span> <span class="o">=</span> <span class="n">run_starts</span><span class="p">(</span><span class="n">key</span><span class="p">)</span>
+    <span class="n">low</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">empty</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">key</span><span class="p">),</span> <span class="n">dtype</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">int64</span><span class="p">)</span>
+    <span class="n">high</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">empty</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">key</span><span class="p">),</span> <span class="n">dtype</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">int64</span><span class="p">)</span>
+    <span class="k">for</span> <span class="n">start</span><span class="p">,</span> <span class="n">end</span> <span class="ow">in</span> <span class="nb">zip</span><span class="p">(</span><span class="n">starts</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">starts</span><span class="p">[</span><span class="mi">1</span><span class="p">:],</span> <span class="nb">len</span><span class="p">(</span><span class="n">key</span><span class="p">))):</span>
+        <span class="n">times</span> <span class="o">=</span> <span class="n">time</span><span class="p">[</span><span class="n">start</span><span class="p">:</span><span class="n">end</span><span class="p">]</span>
+        <span class="n">low</span><span class="p">[</span><span class="n">start</span><span class="p">:</span><span class="n">end</span><span class="p">]</span> <span class="o">=</span> <span class="n">start</span> <span class="o">+</span> <span class="n">np</span><span class="o">.</span><span class="n">searchsorted</span><span class="p">(</span><span class="n">times</span><span class="p">,</span> <span class="n">times</span> <span class="o">-</span> <span class="n">period</span><span class="p">,</span> <span class="n">side</span><span class="o">=</span><span class="s2">"right"</span><span class="p">)</span>
+        <span class="n">high</span><span class="p">[</span><span class="n">start</span><span class="p">:</span><span class="n">end</span><span class="p">]</span> <span class="o">=</span> <span class="n">start</span> <span class="o">+</span> <span class="n">np</span><span class="o">.</span><span class="n">searchsorted</span><span class="p">(</span><span class="n">times</span><span class="p">,</span> <span class="n">times</span><span class="p">,</span> <span class="n">side</span><span class="o">=</span><span class="s2">"right"</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">op</span> <span class="ow">is</span> <span class="n">TimeWindowOp</span><span class="o">.</span><span class="n">COUNT</span><span class="p">:</span>
+        <span class="k">return</span> <span class="n">high</span> <span class="o">-</span> <span class="n">low</span>
+    <span class="n">running</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">concatenate</span><span class="p">(([</span><span class="mi">0</span><span class="p">],</span> <span class="n">np</span><span class="o">.</span><span class="n">cumsum</span><span class="p">(</span><span class="n">value</span><span class="p">)))</span>
+    <span class="k">return</span> <span class="n">running</span><span class="p">[</span><span class="n">high</span><span class="p">]</span> <span class="o">-</span> <span class="n">running</span><span class="p">[</span><span class="n">low</span><span class="p">]</span></div>
+
+
+
+<div class="viewcode-block" id="rolling_time_window_polars">
+<a class="viewcode-back" href="../../autoapi/dau_timeseries/rolling/index.html#dau_timeseries.rolling_time_window_polars">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">rolling_time_window_polars</span><span class="p">(</span>
+    <span class="n">frame</span><span class="p">:</span> <span class="n">pl</span><span class="o">.</span><span class="n">LazyFrame</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">period</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span> <span class="n">op</span><span class="p">:</span> <span class="n">TimeWindowOp</span><span class="p">,</span> <span class="n">key</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">"key"</span><span class="p">,</span> <span class="n">time</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">"time"</span><span class="p">,</span> <span class="n">value</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">"value"</span>
+<span class="p">)</span> <span class="o">-&gt;</span> <span class="n">pl</span><span class="o">.</span><span class="n">LazyFrame</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""``frame`` with a ``rolling`` column (Int64): the polars snippet the</span>
+<span class="sd">    ``rolling-by-time`` tile answers."""</span>
+    <span class="n">column</span> <span class="o">=</span> <span class="n">pl</span><span class="o">.</span><span class="n">col</span><span class="p">(</span><span class="n">value</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">op</span> <span class="ow">is</span> <span class="n">TimeWindowOp</span><span class="o">.</span><span class="n">COUNT</span><span class="p">:</span>
+        <span class="n">rolled</span> <span class="o">=</span> <span class="n">column</span><span class="o">.</span><span class="n">count</span><span class="p">()</span><span class="o">.</span><span class="n">rolling</span><span class="p">(</span><span class="n">index_column</span><span class="o">=</span><span class="n">time</span><span class="p">,</span> <span class="n">period</span><span class="o">=</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">period</span><span class="si">}</span><span class="s2">i"</span><span class="p">)</span>
+    <span class="k">else</span><span class="p">:</span>
+        <span class="n">rolled</span> <span class="o">=</span> <span class="n">column</span><span class="o">.</span><span class="n">rolling_sum_by</span><span class="p">(</span><span class="n">time</span><span class="p">,</span> <span class="n">window_size</span><span class="o">=</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">period</span><span class="si">}</span><span class="s2">i"</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">frame</span><span class="o">.</span><span class="n">with_columns</span><span class="p">(</span><span class="n">rolled</span><span class="o">.</span><span class="n">over</span><span class="p">(</span><span class="n">key</span><span class="p">)</span><span class="o">.</span><span class="n">cast</span><span class="p">(</span><span class="n">pl</span><span class="o">.</span><span class="n">Int64</span><span class="p">)</span><span class="o">.</span><span class="n">alias</span><span class="p">(</span><span class="s2">"rolling"</span><span class="p">))</span></div>
 
 </pre></div>
 

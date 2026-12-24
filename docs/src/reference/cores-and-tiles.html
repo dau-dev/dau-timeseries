@@ -213,6 +213,11 @@
     </a>
   </li>
   <li class="fd-tree-item">
+    <a class="fd-link" href="../../../autoapi/dau_timeseries/tests/dau_rolling_time_window_tb/index.html">
+      <span class="fd-link-text">dau_timeseries.tests.dau_rolling_time_window_tb</span>
+    </a>
+  </li>
+  <li class="fd-tree-item">
     <a class="fd-link" href="../../../autoapi/dau_timeseries/tests/dau_rolling_window_tb/index.html">
       <span class="fd-link-text">dau_timeseries.tests.dau_rolling_window_tb</span>
     </a>
@@ -334,6 +339,9 @@
     <a href="#rolling-window">rolling-window</a>
   </li>
   <li class="fd-toc-item" data-depth="2">
+    <a href="#rolling-time-window">rolling-time-window</a>
+  </li>
+  <li class="fd-toc-item" data-depth="2">
     <a href="#partition-scan">partition-scan</a>
   </li>
   <li class="fd-toc-item" data-depth="2">
@@ -372,6 +380,9 @@
   <li class="fd-toc-item" data-depth="2">
     <a href="#skip-first">skip-first</a>
   </li>
+  <li class="fd-toc-item" data-depth="2">
+    <a href="#rolling-by-time">rolling-by-time</a>
+  </li>
 </ul>
 </div>
   </div>
@@ -381,7 +392,7 @@
       <div class="fd-prose">
   <section class="tex2jax_ignore mathjax_ignore" id="cores-and-tiles">
 <h1>Cores and tiles<a class="headerlink" href="#cores-and-tiles" title="Link to this heading">¶</a></h1>
-<p>The <code class="docutils literal notranslate"><span class="pre">dau-timeseries</span></code> config group declares eight cores and nine tiles in
+<p>The <code class="docutils literal notranslate"><span class="pre">dau-timeseries</span></code> config group declares nine cores and ten tiles in
 <code class="docutils literal notranslate"><span class="pre">dau_timeseries/config/dau-timeseries/cores.yaml</span></code>. The package’s
 <code class="docutils literal notranslate"><span class="pre">hydra.lernaplugins</span></code> entry point puts the group on the Hydra search path.
 Selecting it, with the override <code class="docutils literal notranslate"><span class="pre">+dau-timeseries=cores</span></code> or from a defaults
@@ -422,15 +433,19 @@ and <a class="reference external" href="https://github.com/dau-dev/dau-core/blob
 <tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">rolling-window</span></code></p></td>
 <td><p>Writes a rolling sum, minimum or maximum of one field into another</p></td>
 </tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">partition-scan</span></code></p></td>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">rolling-time-window</span></code></p></td>
+<td><p>Writes the sum or count of the rows within a time period into another field</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">partition-scan</span></code></p></td>
 <td><p>Writes a running function of one field into another</p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">partition-skip</span></code></p></td>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">partition-skip</span></code></p></td>
 <td><p>Drops the first <code class="docutils literal notranslate"><span class="pre">cfg_count</span></code> rows of each key</p></td>
 </tr>
 </tbody>
 </table>
-<p>The row stages, <code class="docutils literal notranslate"><span class="pre">rolling-window</span></code>, <code class="docutils literal notranslate"><span class="pre">partition-scan</span></code> and <code class="docutils literal notranslate"><span class="pre">partition-skip</span></code>, work
+<p>The row stages, <code class="docutils literal notranslate"><span class="pre">rolling-window</span></code>, <code class="docutils literal notranslate"><span class="pre">rolling-time-window</span></code>, <code class="docutils literal notranslate"><span class="pre">partition-scan</span></code> and
+<code class="docutils literal notranslate"><span class="pre">partition-skip</span></code>, work
 on quad rows: four int32 fields in two 64-bit words, <code class="docutils literal notranslate"><span class="pre">w0</span> <span class="pre">=</span> <span class="pre">{field1,</span> <span class="pre">field0}</span></code>
 and <code class="docutils literal notranslate"><span class="pre">w1</span> <span class="pre">=</span> <span class="pre">{field3,</span> <span class="pre">field2}</span></code>, with field 0 the partition key. Rows are staged
 grouped by partition, so a key change or a new batch starts fresh state.
@@ -758,6 +773,63 @@ Config ports latch on a batch’s first row.</p>
 </tbody>
 </table>
 </section>
+<section id="rolling-time-window">
+<h3><code class="docutils literal notranslate"><span class="pre">rolling-time-window</span></code><a class="headerlink" href="#rolling-time-window" title="Link to this heading">¶</a></h3>
+<p>Row stage. Writes the sum of field <code class="docutils literal notranslate"><span class="pre">cfg_src_field</span></code> (<code class="docutils literal notranslate"><span class="pre">cfg_op</span></code> 0), or the number of rows (<code class="docutils literal notranslate"><span class="pre">cfg_op</span></code> 1), over the partition’s rows whose time, field <code class="docutils literal notranslate"><span class="pre">cfg_time_field</span></code>, is in <code class="docutils literal notranslate"><span class="pre">(t</span> <span class="pre">-</span> <span class="pre">cfg_period,</span> <span class="pre">t]</span></code> for the row’s time <code class="docutils literal notranslate"><span class="pre">t</span></code>, into field <code class="docutils literal notranslate"><span class="pre">cfg_dst_field</span></code>. Rows of equal time share one window, the later rows of that time included, so a row is forwarded once a later time, a new partition or the batch’s end closes its run of equal times. Rows are staged grouped by partition in time order. The window waits in a buffer of <code class="docutils literal notranslate"><span class="pre">DEPTH</span></code> rows. <code class="docutils literal notranslate"><span class="pre">cfg_period</span></code> below 1 is <code class="docutils literal notranslate"><span class="pre">ERR_CONFIG</span></code>, a window of more than <code class="docutils literal notranslate"><span class="pre">DEPTH</span></code> rows <code class="docutils literal notranslate"><span class="pre">ERR_CAPACITY</span></code>, a sum outside int32 <code class="docutils literal notranslate"><span class="pre">ERR_RANGE</span></code>, and a time earlier than the previous row’s in the partition <code class="docutils literal notranslate"><span class="pre">ERR_TIME_ORDER</span></code>. Rows sustain one per two cycles when each evicts at most one row; the declared rate is the worst case over a batch.</p>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Field</p></th>
+<th class="head"><p>Value</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>Module</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">dau_rolling_time_window</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p>Golden</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">dau_timeseries.temporal:rolling_time_window_rows</span></code></p></td>
+</tr>
+<tr class="row-even"><td><p>Bench</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">dau_timeseries.tests.dau_rolling_time_window_tb</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p>Contract</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">row-stream</span></code></p></td>
+</tr>
+<tr class="row-even"><td><p>Words per input record</p></td>
+<td><p>2</p></td>
+</tr>
+<tr class="row-odd"><td><p>Words per output record</p></td>
+<td><p>same as input</p></td>
+</tr>
+<tr class="row-even"><td><p>Declared ingest</p></td>
+<td><p>1 row per 5 cycles</p></td>
+</tr>
+<tr class="row-odd"><td><p>Closes out on success</p></td>
+<td><p>no</p></td>
+</tr>
+<tr class="row-even"><td><p>Config operators</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">cfg_op</span></code>: <code class="docutils literal notranslate"><span class="pre">dau_timeseries.temporal:TimeWindowOp</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p>Resource points</p></td>
+<td><p>none yet</p></td>
+</tr>
+</tbody>
+</table>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Parameter</p></th>
+<th class="head"><p>Default</p></th>
+<th class="head"><p>Allowed</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">DEPTH</span></code></p></td>
+<td><p>16</p></td>
+<td><p>2 to 256, a power of two</p></td>
+</tr>
+</tbody>
+</table>
+</section>
 <section id="partition-scan">
 <h3><code class="docutils literal notranslate"><span class="pre">partition-scan</span></code><a class="headerlink" href="#partition-scan" title="Link to this heading">¶</a></h3>
 <p>Row stage. Writes a running function of field <code class="docutils literal notranslate"><span class="pre">cfg_src_field</span></code> over the partition’s rows so far into field <code class="docutils literal notranslate"><span class="pre">cfg_dst_field</span></code>: a difference, cumulative sum, count, maximum or minimum, a gap flag or session number against <code class="docutils literal notranslate"><span class="pre">cfg_threshold</span></code>, a counter increase, or the previous value. A partition’s first row takes <code class="docutils literal notranslate"><span class="pre">cfg_fill</span></code> where polars would leave a null. A result outside int32 is <code class="docutils literal notranslate"><span class="pre">ERR_RANGE</span></code>, and <code class="docutils literal notranslate"><span class="pre">cfg_op</span></code> 9 to 15 is <code class="docutils literal notranslate"><span class="pre">ERR_CONFIG</span></code>.</p>
@@ -857,15 +929,19 @@ Config ports latch on a batch’s first row.</p>
 <td><p><code class="docutils literal notranslate"><span class="pre">rolling-window</span></code> <code class="docutils literal notranslate"><span class="pre">cfg_op</span></code></p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">SUM</span></code> 0, <code class="docutils literal notranslate"><span class="pre">MIN</span></code> 1, <code class="docutils literal notranslate"><span class="pre">MAX</span></code> 2</p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">ScanOp</span></code></p></td>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">TimeWindowOp</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">rolling-time-window</span></code> <code class="docutils literal notranslate"><span class="pre">cfg_op</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">SUM</span></code> 0, <code class="docutils literal notranslate"><span class="pre">COUNT</span></code> 1</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">ScanOp</span></code></p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">partition-scan</span></code> <code class="docutils literal notranslate"><span class="pre">cfg_op</span></code></p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">DIFF</span></code> 0, <code class="docutils literal notranslate"><span class="pre">CUM_SUM</span></code> 1, <code class="docutils literal notranslate"><span class="pre">CUM_COUNT</span></code> 2, <code class="docutils literal notranslate"><span class="pre">CUM_MAX</span></code> 3, <code class="docutils literal notranslate"><span class="pre">CUM_MIN</span></code> 4, <code class="docutils literal notranslate"><span class="pre">GAP</span></code> 5, <code class="docutils literal notranslate"><span class="pre">SESSION</span></code> 6, <code class="docutils literal notranslate"><span class="pre">INCREASE</span></code> 7, <code class="docutils literal notranslate"><span class="pre">SHIFT</span></code> 8</p></td>
 </tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">RowStageErrorCode</span></code></p></td>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">RowStageErrorCode</span></code></p></td>
 <td><p>row stages’ <code class="docutils literal notranslate"><span class="pre">status_error_code</span></code></p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">OK</span></code> 0, <code class="docutils literal notranslate"><span class="pre">CONFIG</span></code> 1, <code class="docutils literal notranslate"><span class="pre">STREAM</span></code> 2, <code class="docutils literal notranslate"><span class="pre">RANGE</span></code> 4</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">OK</span></code> 0, <code class="docutils literal notranslate"><span class="pre">CONFIG</span></code> 1, <code class="docutils literal notranslate"><span class="pre">STREAM</span></code> 2, <code class="docutils literal notranslate"><span class="pre">CAPACITY</span></code> 3, <code class="docutils literal notranslate"><span class="pre">RANGE</span></code> 4, <code class="docutils literal notranslate"><span class="pre">TIME_ORDER</span></code> 5</p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">GridVarianceErrorCode</span></code></p></td>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">GridVarianceErrorCode</span></code></p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">grid-sampled-variance</span></code> <code class="docutils literal notranslate"><span class="pre">status_error_code</span></code></p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">OK</span></code> 0, <code class="docutils literal notranslate"><span class="pre">STREAM</span></code> 2, <code class="docutils literal notranslate"><span class="pre">RANGE</span></code> 3</p></td>
 </tr>
@@ -1117,6 +1193,33 @@ parentheses.</p>
 <li><p><code class="docutils literal notranslate"><span class="pre">pl.int_range(pl.len()).over(&quot;partition&quot;)</span> <span class="pre">&gt;=</span> <span class="pre">pl.col(&quot;count&quot;)</span></code></p></li>
 </ul>
 </section>
+<section id="rolling-by-time">
+<h3><code class="docutils literal notranslate"><span class="pre">rolling-by-time</span></code><a class="headerlink" href="#rolling-by-time" title="Link to this heading">¶</a></h3>
+<p>Writes the sum of a column, or the number of rows, over the rows of the partition less than <code class="docutils literal notranslate"><span class="pre">period</span></code> before each row in time, rows of the same time included. The table is staged grouped by partition in time order.</p>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Field</p></th>
+<th class="head"><p>Value</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>Kind</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">map</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p>Cores</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">rolling-time-window</span></code></p></td>
+</tr>
+<tr class="row-even"><td><p>Arguments</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">period</span></code></p></td>
+</tr>
+</tbody>
+</table>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">pl.col(&quot;value&quot;).rolling_sum_by(&quot;time&quot;,</span> <span class="pre">window_size=f&quot;{period}i&quot;).over(&quot;partition&quot;)</span></code> (cfg_op=SUM)</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">pl.col(&quot;value&quot;).sum().rolling(index_column=&quot;time&quot;,</span> <span class="pre">period=f&quot;{period}i&quot;).over(&quot;partition&quot;)</span></code> (cfg_op=SUM)</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">pl.col(&quot;value&quot;).count().rolling(index_column=&quot;time&quot;,</span> <span class="pre">period=f&quot;{period}i&quot;).over(&quot;partition&quot;)</span></code> (cfg_op=COUNT)</p></li>
+</ul>
+</section>
 </section>
 </section>
 
@@ -1175,6 +1278,9 @@ parentheses.</p>
     <a href="#rolling-window">rolling-window</a>
   </li>
   <li class="fd-toc-item" data-depth="2">
+    <a href="#rolling-time-window">rolling-time-window</a>
+  </li>
+  <li class="fd-toc-item" data-depth="2">
     <a href="#partition-scan">partition-scan</a>
   </li>
   <li class="fd-toc-item" data-depth="2">
@@ -1212,6 +1318,9 @@ parentheses.</p>
   </li>
   <li class="fd-toc-item" data-depth="2">
     <a href="#skip-first">skip-first</a>
+  </li>
+  <li class="fd-toc-item" data-depth="2">
+    <a href="#rolling-by-time">rolling-by-time</a>
   </li>
 </ul>
 

@@ -213,6 +213,11 @@
     </a>
   </li>
   <li class="fd-tree-item">
+    <a class="fd-link" href="../dau_rolling_time_window_tb/index.html">
+      <span class="fd-link-text">dau_timeseries.tests.dau_rolling_time_window_tb</span>
+    </a>
+  </li>
+  <li class="fd-tree-item">
     <a class="fd-link" href="../dau_rolling_window_tb/index.html">
       <span class="fd-link-text">dau_timeseries.tests.dau_rolling_window_tb</span>
     </a>
@@ -358,6 +363,9 @@
     <a href="#dau_timeseries.tests.test_benches.test_rolling_window">test_rolling_window()</a>
   </li>
   <li class="fd-toc-item" data-depth="2">
+    <a href="#dau_timeseries.tests.test_benches.test_rolling_time_window">test_rolling_time_window()</a>
+  </li>
+  <li class="fd-toc-item" data-depth="2">
     <a href="#dau_timeseries.tests.test_benches.test_partition_scan">test_partition_scan()</a>
   </li>
   <li class="fd-toc-item" data-depth="2">
@@ -443,16 +451,19 @@
 <tr class="row-odd"><td><p><a class="reference internal" href="#dau_timeseries.tests.test_benches.test_rolling_window" title="dau_timeseries.tests.test_benches.test_rolling_window"><code class="xref py py-obj docutils literal notranslate"><span class="pre">test_rolling_window</span></code></a>(tmp_path, monkeypatch, window) → None</p></td>
 <td><p>The declared minimum, the default and a deeper network: each window</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="#dau_timeseries.tests.test_benches.test_partition_scan" title="dau_timeseries.tests.test_benches.test_partition_scan"><code class="xref py py-obj docutils literal notranslate"><span class="pre">test_partition_scan</span></code></a>(tmp_path) → None</p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="#dau_timeseries.tests.test_benches.test_rolling_time_window" title="dau_timeseries.tests.test_benches.test_rolling_time_window"><code class="xref py py-obj docutils literal notranslate"><span class="pre">test_rolling_time_window</span></code></a>(tmp_path, monkeypatch, depth) → None</p></td>
+<td><p>The declared minimum, where most windows overflow, and the default.</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#dau_timeseries.tests.test_benches.test_partition_scan" title="dau_timeseries.tests.test_benches.test_partition_scan"><code class="xref py py-obj docutils literal notranslate"><span class="pre">test_partition_scan</span></code></a>(tmp_path) → None</p></td>
 <td><p></p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="#dau_timeseries.tests.test_benches.test_partition_skip" title="dau_timeseries.tests.test_benches.test_partition_skip"><code class="xref py py-obj docutils literal notranslate"><span class="pre">test_partition_skip</span></code></a>(tmp_path) → None</p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="#dau_timeseries.tests.test_benches.test_partition_skip" title="dau_timeseries.tests.test_benches.test_partition_skip"><code class="xref py py-obj docutils literal notranslate"><span class="pre">test_partition_skip</span></code></a>(tmp_path) → None</p></td>
 <td><p></p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="#dau_timeseries.tests.test_benches.test_grid_sampled_variance" title="dau_timeseries.tests.test_benches.test_grid_sampled_variance"><code class="xref py py-obj docutils literal notranslate"><span class="pre">test_grid_sampled_variance</span></code></a>(tmp_path) → None</p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="#dau_timeseries.tests.test_benches.test_grid_sampled_variance" title="dau_timeseries.tests.test_benches.test_grid_sampled_variance"><code class="xref py py-obj docutils literal notranslate"><span class="pre">test_grid_sampled_variance</span></code></a>(tmp_path) → None</p></td>
 <td><p></p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="#dau_timeseries.tests.test_benches.test_bucket_agg_chain" title="dau_timeseries.tests.test_benches.test_bucket_agg_chain"><code class="xref py py-obj docutils literal notranslate"><span class="pre">test_bucket_agg_chain</span></code></a>(tmp_path) → None</p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="#dau_timeseries.tests.test_benches.test_bucket_agg_chain" title="dau_timeseries.tests.test_benches.test_bucket_agg_chain"><code class="xref py py-obj docutils literal notranslate"><span class="pre">test_bucket_agg_chain</span></code></a>(tmp_path) → None</p></td>
 <td><p></p></td>
 </tr>
 </tbody>
@@ -527,6 +538,12 @@ per-symbol reset has to keep working across it.</p>
 <span class="sig-prename descclassname"><span class="pre">dau_timeseries.tests.test_benches.</span></span><span class="sig-name descname"><span class="pre">test_rolling_window</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">tmp_path</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">pathlib.Path</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">monkeypatch</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">pytest.MonkeyPatch</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">window</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">None</span></span></span><a class="headerlink" href="#dau_timeseries.tests.test_benches.test_rolling_window" title="Link to this definition">¶</a></dt>
 <dd><p>The declared minimum, the default and a deeper network: each window
 adds a stage, and the per-partition reset has to hold across all of them.</p>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="dau_timeseries.tests.test_benches.test_rolling_time_window">
+<span class="sig-prename descclassname"><span class="pre">dau_timeseries.tests.test_benches.</span></span><span class="sig-name descname"><span class="pre">test_rolling_time_window</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">tmp_path</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">pathlib.Path</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">monkeypatch</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">pytest.MonkeyPatch</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">depth</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">None</span></span></span><a class="headerlink" href="#dau_timeseries.tests.test_benches.test_rolling_time_window" title="Link to this definition">¶</a></dt>
+<dd><p>The declared minimum, where most windows overflow, and the default.</p>
 </dd></dl>
 
 <dl class="py function">
@@ -629,6 +646,9 @@ adds a stage, and the per-partition reset has to hold across all of them.</p>
   </li>
   <li class="fd-toc-item" data-depth="2">
     <a href="#dau_timeseries.tests.test_benches.test_rolling_window">test_rolling_window()</a>
+  </li>
+  <li class="fd-toc-item" data-depth="2">
+    <a href="#dau_timeseries.tests.test_benches.test_rolling_time_window">test_rolling_time_window()</a>
   </li>
   <li class="fd-toc-item" data-depth="2">
     <a href="#dau_timeseries.tests.test_benches.test_partition_scan">test_partition_scan()</a>

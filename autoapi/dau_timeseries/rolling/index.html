@@ -213,6 +213,11 @@
     </a>
   </li>
   <li class="fd-tree-item">
+    <a class="fd-link" href="../tests/dau_rolling_time_window_tb/index.html">
+      <span class="fd-link-text">dau_timeseries.tests.dau_rolling_time_window_tb</span>
+    </a>
+  </li>
+  <li class="fd-tree-item">
     <a class="fd-link" href="../tests/dau_rolling_window_tb/index.html">
       <span class="fd-link-text">dau_timeseries.tests.dau_rolling_window_tb</span>
     </a>
@@ -336,6 +341,15 @@
   <li class="fd-toc-item" data-depth="2">
     <a href="#dau_timeseries.rolling.rolling_window_polars">rolling_window_polars()</a>
   </li>
+  <li class="fd-toc-item" data-depth="2">
+    <a href="#dau_timeseries.rolling.rolling_time_window_reference">rolling_time_window_reference()</a>
+  </li>
+  <li class="fd-toc-item" data-depth="2">
+    <a href="#dau_timeseries.rolling.rolling_time_window_numpy">rolling_time_window_numpy()</a>
+  </li>
+  <li class="fd-toc-item" data-depth="2">
+    <a href="#dau_timeseries.rolling.rolling_time_window_polars">rolling_time_window_polars()</a>
+  </li>
 </ul>
 </div>
   </div>
@@ -371,6 +385,12 @@ a value near <code class="docutils literal notranslate"><span class="pre">2**31<
 <code class="docutils literal notranslate"><span class="pre">window</span> <span class="pre">-</span> <span class="pre">1</span></code> rows of a key take the partial window of its rows so far, as
 <code class="docutils literal notranslate"><span class="pre">rolling_*(window,</span> <span class="pre">min_samples=1)</span></code> does in polars and as the
 <code class="docutils literal notranslate"><span class="pre">rolling-window</span></code> core does. Their results are exact int64.</p>
+<p>The <code class="docutils literal notranslate"><span class="pre">rolling_time_window_*</span></code> forms give each row the sum, or the number,
+of its key’s rows with time in <code class="docutils literal notranslate"><span class="pre">(t</span> <span class="pre">-</span> <span class="pre">period,</span> <span class="pre">t]</span></code> for the row’s time <code class="docutils literal notranslate"><span class="pre">t</span></code>,
+as <code class="docutils literal notranslate"><span class="pre">rolling_sum_by(time,</span> <span class="pre">window_size=period)</span></code> does in polars and as the
+<code class="docutils literal notranslate"><span class="pre">rolling-time-window</span></code> core does. Rows of equal time share one window, the
+later rows of that time included. Rows must also be sorted by time within a
+key.</p>
 <section id="functions">
 <h2>Functions<a class="headerlink" href="#functions" title="Link to this heading">¶</a></h2>
 <table class="autosummary longtable docutils align-default">
@@ -392,6 +412,15 @@ a value near <code class="docutils literal notranslate"><span class="pre">2**31<
 </tr>
 <tr class="row-even"><td><p><a class="reference internal" href="#dau_timeseries.rolling.rolling_window_polars" title="dau_timeseries.rolling.rolling_window_polars"><code class="xref py py-obj docutils literal notranslate"><span class="pre">rolling_window_polars</span></code></a>(frame, *, window, op[, key, value]) → polars.LazyFrame</p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">frame</span></code> with a <code class="docutils literal notranslate"><span class="pre">rolling</span></code> column: the polars snippet the</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#dau_timeseries.rolling.rolling_time_window_reference" title="dau_timeseries.rolling.rolling_time_window_reference"><code class="xref py py-obj docutils literal notranslate"><span class="pre">rolling_time_window_reference</span></code></a>(key, time, value, *, ...) → numpy.ndarray</p></td>
+<td><p>The sum or the number of the rows in each row's time window, one per</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#dau_timeseries.rolling.rolling_time_window_numpy" title="dau_timeseries.rolling.rolling_time_window_numpy"><code class="xref py py-obj docutils literal notranslate"><span class="pre">rolling_time_window_numpy</span></code></a>(key, time, value, *, period, op) → numpy.ndarray</p></td>
+<td><p>The sum or the number of the rows in each row's time window, one per</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#dau_timeseries.rolling.rolling_time_window_polars" title="dau_timeseries.rolling.rolling_time_window_polars"><code class="xref py py-obj docutils literal notranslate"><span class="pre">rolling_time_window_polars</span></code></a>(frame, *, period, op[, ...]) → polars.LazyFrame</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">frame</span></code> with a <code class="docutils literal notranslate"><span class="pre">rolling</span></code> column (Int64): the polars snippet the</p></td>
 </tr>
 </tbody>
 </table>
@@ -438,6 +467,28 @@ the padded column is the partial window over the run.</p>
 <span class="sig-prename descclassname"><span class="pre">dau_timeseries.rolling.</span></span><span class="sig-name descname"><span class="pre">rolling_window_polars</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">frame</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">polars.LazyFrame</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">window</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">op</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="../temporal/index.html#dau_timeseries.temporal.RollingOp" title="dau_timeseries.temporal.RollingOp"><span class="pre">dau_timeseries.temporal.RollingOp</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">key</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">'key'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">value</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">'value'</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">polars.LazyFrame</span></span></span><a class="reference internal" href="../../../_modules/dau_timeseries/rolling.html#rolling_window_polars"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#dau_timeseries.rolling.rolling_window_polars" title="Link to this definition">¶</a></dt>
 <dd><p><code class="docutils literal notranslate"><span class="pre">frame</span></code> with a <code class="docutils literal notranslate"><span class="pre">rolling</span></code> column: the polars snippet the
 <code class="docutils literal notranslate"><span class="pre">rolling-row</span></code> tile answers.</p>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="dau_timeseries.rolling.rolling_time_window_reference">
+<span class="sig-prename descclassname"><span class="pre">dau_timeseries.rolling.</span></span><span class="sig-name descname"><span class="pre">rolling_time_window_reference</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">key</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">numpy.ndarray</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">time</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">numpy.ndarray</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">value</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">numpy.ndarray</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">period</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">op</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="../temporal/index.html#dau_timeseries.temporal.TimeWindowOp" title="dau_timeseries.temporal.TimeWindowOp"><span class="pre">dau_timeseries.temporal.TimeWindowOp</span></a></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">numpy.ndarray</span></span></span><a class="reference internal" href="../../../_modules/dau_timeseries/rolling.html#rolling_time_window_reference"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#dau_timeseries.rolling.rolling_time_window_reference" title="Link to this definition">¶</a></dt>
+<dd><p>The sum or the number of the rows in each row’s time window, one per
+row, from a loop over every pair of rows.</p>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="dau_timeseries.rolling.rolling_time_window_numpy">
+<span class="sig-prename descclassname"><span class="pre">dau_timeseries.rolling.</span></span><span class="sig-name descname"><span class="pre">rolling_time_window_numpy</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">key</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">numpy.ndarray</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">time</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">numpy.ndarray</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">value</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">numpy.ndarray</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">period</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">op</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="../temporal/index.html#dau_timeseries.temporal.TimeWindowOp" title="dau_timeseries.temporal.TimeWindowOp"><span class="pre">dau_timeseries.temporal.TimeWindowOp</span></a></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">numpy.ndarray</span></span></span><a class="reference internal" href="../../../_modules/dau_timeseries/rolling.html#rolling_time_window_numpy"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#dau_timeseries.rolling.rolling_time_window_numpy" title="Link to this definition">¶</a></dt>
+<dd><p>The sum or the number of the rows in each row’s time window, one per
+row: each key run’s window bounds by binary search on its times, and the
+sums as differences of one running sum.</p>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="dau_timeseries.rolling.rolling_time_window_polars">
+<span class="sig-prename descclassname"><span class="pre">dau_timeseries.rolling.</span></span><span class="sig-name descname"><span class="pre">rolling_time_window_polars</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">frame</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">polars.LazyFrame</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">period</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">op</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="../temporal/index.html#dau_timeseries.temporal.TimeWindowOp" title="dau_timeseries.temporal.TimeWindowOp"><span class="pre">dau_timeseries.temporal.TimeWindowOp</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">key</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">'key'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">time</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">'time'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">value</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">'value'</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">polars.LazyFrame</span></span></span><a class="reference internal" href="../../../_modules/dau_timeseries/rolling.html#rolling_time_window_polars"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#dau_timeseries.rolling.rolling_time_window_polars" title="Link to this definition">¶</a></dt>
+<dd><p><code class="docutils literal notranslate"><span class="pre">frame</span></code> with a <code class="docutils literal notranslate"><span class="pre">rolling</span></code> column (Int64): the polars snippet the
+<code class="docutils literal notranslate"><span class="pre">rolling-by-time</span></code> tile answers.</p>
 </dd></dl>
 
 </section>
@@ -499,6 +550,15 @@ the padded column is the partial window over the run.</p>
   </li>
   <li class="fd-toc-item" data-depth="2">
     <a href="#dau_timeseries.rolling.rolling_window_polars">rolling_window_polars()</a>
+  </li>
+  <li class="fd-toc-item" data-depth="2">
+    <a href="#dau_timeseries.rolling.rolling_time_window_reference">rolling_time_window_reference()</a>
+  </li>
+  <li class="fd-toc-item" data-depth="2">
+    <a href="#dau_timeseries.rolling.rolling_time_window_numpy">rolling_time_window_numpy()</a>
+  </li>
+  <li class="fd-toc-item" data-depth="2">
+    <a href="#dau_timeseries.rolling.rolling_time_window_polars">rolling_time_window_polars()</a>
   </li>
 </ul>
 

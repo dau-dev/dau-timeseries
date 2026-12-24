@@ -33,6 +33,7 @@ Functions
    dau_timeseries.tests.test_benches.test_rolling_extremum
    dau_timeseries.tests.test_benches.test_rolling_extremum_window_eight
    dau_timeseries.tests.test_benches.test_rolling_window
+   dau_timeseries.tests.test_benches.test_rolling_time_window
    dau_timeseries.tests.test_benches.test_partition_scan
    dau_timeseries.tests.test_benches.test_partition_skip
    dau_timeseries.tests.test_benches.test_grid_sampled_variance
@@ -82,6 +83,11 @@ Module Contents
 
    The declared minimum, the default and a deeper network: each window
    adds a stage, and the per-partition reset has to hold across all of them.
+
+
+.. py:function:: test_rolling_time_window(tmp_path: pathlib.Path, monkeypatch: pytest.MonkeyPatch, depth: int) -> None
+
+   The declared minimum, where most windows overflow, and the default.
 
 
 .. py:function:: test_partition_scan(tmp_path: pathlib.Path) -> None

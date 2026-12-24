@@ -12,6 +12,8 @@ Functions
    dau_timeseries.tests.test_rolling.test_forms_agree
    dau_timeseries.tests.test_rolling.test_rolling_window_forms_agree
    dau_timeseries.tests.test_rolling.test_rolling_window_numpy_on_no_rows
+   dau_timeseries.tests.test_rolling.test_rolling_time_window_forms_agree
+   dau_timeseries.tests.test_rolling.test_rolling_time_window_numpy_on_no_rows
 
 
 Module Contents
@@ -22,4 +24,11 @@ Module Contents
 .. py:function:: test_rolling_window_forms_agree(seed, window, op)
 
 .. py:function:: test_rolling_window_numpy_on_no_rows()
+
+.. py:function:: test_rolling_time_window_forms_agree(seed, span, period, op)
+
+   Over rows with many equal times (span 30) and few.
+
+
+.. py:function:: test_rolling_time_window_numpy_on_no_rows()
 

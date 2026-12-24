@@ -40,6 +40,11 @@ Functions
    dau_timeseries.tests.test_row_stages.test_partition_skip_rows_is_polars
    dau_timeseries.tests.test_row_stages.test_partition_skip_rows_refuses_a_count_outside_int32
    dau_timeseries.tests.test_row_stages.test_rolling_and_skip_give_the_full_windows
+   dau_timeseries.tests.test_row_stages._time_window
+   dau_timeseries.tests.test_row_stages.test_rolling_time_window_rows_is_the_tiles_polars
+   dau_timeseries.tests.test_row_stages.test_rolling_time_window_rows_shares_a_window_across_equal_times
+   dau_timeseries.tests.test_row_stages.test_rolling_time_window_rows_refuses_what_the_core_reports
+   dau_timeseries.tests.test_row_stages.test_rolling_time_window_rows_defaults_depth_to_the_cores_default
 
 
 Module Contents
@@ -49,7 +54,7 @@ Module Contents
    :value: ('f0', 'f1', 'f2', 'f3')
 
 
-.. py:function:: _quad_rows(seed: int, rows: int = 400) -> list[tuple[int, int, int, int]]
+.. py:function:: _quad_rows(seed: int, rows: int = 400, *, span: int = 500) -> list[tuple[int, int, int, int]]
 
 .. py:function:: _frame(rows) -> polars.DataFrame
 
@@ -90,5 +95,24 @@ Module Contents
 
    A query keeping full windows only, rolling_sum(window) then
    drop_nulls, is the partial-window stage followed by the skip filter.
+
+
+.. py:function:: _time_window(rows, *, src: int, dst: int, op: int, period: int, depth: int = 1 << 20)
+
+.. py:function:: test_rolling_time_window_rows_is_the_tiles_polars(seed, span, period, src, dst) -> None
+
+   Each shape the rolling-by-time tile declares, run by polars over rows
+   sorted by key and time with many equal times (span 30) or few, against
+   the golden with the operator the shape selects.
+
+
+.. py:function:: test_rolling_time_window_rows_shares_a_window_across_equal_times() -> None
+
+.. py:function:: test_rolling_time_window_rows_refuses_what_the_core_reports() -> None
+
+.. py:function:: test_rolling_time_window_rows_defaults_depth_to_the_cores_default() -> None
+
+   A tile fixes no DEPTH, so a compiler calls the golden without one and
+   places the core's default build.
 
 

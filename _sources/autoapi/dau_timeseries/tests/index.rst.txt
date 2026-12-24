@@ -18,6 +18,7 @@ Submodules
    /autoapi/dau_timeseries/tests/dau_partition_skip_tb/index
    /autoapi/dau_timeseries/tests/dau_rolling_extremum_tb/index
    /autoapi/dau_timeseries/tests/dau_rolling_moments_tb/index
+   /autoapi/dau_timeseries/tests/dau_rolling_time_window_tb/index
    /autoapi/dau_timeseries/tests/dau_rolling_window_tb/index
    /autoapi/dau_timeseries/tests/dau_time_bucket_key_tb/index
    /autoapi/dau_timeseries/tests/row_stage_tb/index

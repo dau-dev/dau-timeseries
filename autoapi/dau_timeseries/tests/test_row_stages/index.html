@@ -213,6 +213,11 @@
     </a>
   </li>
   <li class="fd-tree-item">
+    <a class="fd-link" href="../dau_rolling_time_window_tb/index.html">
+      <span class="fd-link-text">dau_timeseries.tests.dau_rolling_time_window_tb</span>
+    </a>
+  </li>
+  <li class="fd-tree-item">
     <a class="fd-link" href="../dau_rolling_window_tb/index.html">
       <span class="fd-link-text">dau_timeseries.tests.dau_rolling_window_tb</span>
     </a>
@@ -369,6 +374,21 @@
   <li class="fd-toc-item" data-depth="2">
     <a href="#dau_timeseries.tests.test_row_stages.test_rolling_and_skip_give_the_full_windows">test_rolling_and_skip_give_the_full_windows()</a>
   </li>
+  <li class="fd-toc-item" data-depth="2">
+    <a href="#dau_timeseries.tests.test_row_stages._time_window">_time_window()</a>
+  </li>
+  <li class="fd-toc-item" data-depth="2">
+    <a href="#dau_timeseries.tests.test_row_stages.test_rolling_time_window_rows_is_the_tiles_polars">test_rolling_time_window_rows_is_the_tiles_polars()</a>
+  </li>
+  <li class="fd-toc-item" data-depth="2">
+    <a href="#dau_timeseries.tests.test_row_stages.test_rolling_time_window_rows_shares_a_window_across_equal_times">test_rolling_time_window_rows_shares_a_window_across_equal_times()</a>
+  </li>
+  <li class="fd-toc-item" data-depth="2">
+    <a href="#dau_timeseries.tests.test_row_stages.test_rolling_time_window_rows_refuses_what_the_core_reports">test_rolling_time_window_rows_refuses_what_the_core_reports()</a>
+  </li>
+  <li class="fd-toc-item" data-depth="2">
+    <a href="#dau_timeseries.tests.test_row_stages.test_rolling_time_window_rows_defaults_depth_to_the_cores_default">test_rolling_time_window_rows_defaults_depth_to_the_cores_default()</a>
+  </li>
 </ul>
 </div>
   </div>
@@ -413,7 +433,7 @@ refused rather than wrapped.</p>
 <h2>Functions<a class="headerlink" href="#functions" title="Link to this heading">¶</a></h2>
 <table class="autosummary longtable docutils align-default">
 <tbody>
-<tr class="row-odd"><td><p><a class="reference internal" href="#dau_timeseries.tests.test_row_stages._quad_rows" title="dau_timeseries.tests.test_row_stages._quad_rows"><code class="xref py py-obj docutils literal notranslate"><span class="pre">_quad_rows</span></code></a>(seed[, rows]) → list[tuple[int, int, int, int]]</p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="#dau_timeseries.tests.test_row_stages._quad_rows" title="dau_timeseries.tests.test_row_stages._quad_rows"><code class="xref py py-obj docutils literal notranslate"><span class="pre">_quad_rows</span></code></a>(seed[, rows, span]) → list[tuple[int, int, int, int]]</p></td>
 <td><p></p></td>
 </tr>
 <tr class="row-even"><td><p><a class="reference internal" href="#dau_timeseries.tests.test_row_stages._frame" title="dau_timeseries.tests.test_row_stages._frame"><code class="xref py py-obj docutils literal notranslate"><span class="pre">_frame</span></code></a>(rows) → polars.DataFrame</p></td>
@@ -458,6 +478,21 @@ refused rather than wrapped.</p>
 <tr class="row-odd"><td><p><a class="reference internal" href="#dau_timeseries.tests.test_row_stages.test_rolling_and_skip_give_the_full_windows" title="dau_timeseries.tests.test_row_stages.test_rolling_and_skip_give_the_full_windows"><code class="xref py py-obj docutils literal notranslate"><span class="pre">test_rolling_and_skip_give_the_full_windows</span></code></a>() → None</p></td>
 <td><p>A query keeping full windows only, rolling_sum(window) then</p></td>
 </tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#dau_timeseries.tests.test_row_stages._time_window" title="dau_timeseries.tests.test_row_stages._time_window"><code class="xref py py-obj docutils literal notranslate"><span class="pre">_time_window</span></code></a>(rows, *, src, dst, op, period[, depth])</p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#dau_timeseries.tests.test_row_stages.test_rolling_time_window_rows_is_the_tiles_polars" title="dau_timeseries.tests.test_row_stages.test_rolling_time_window_rows_is_the_tiles_polars"><code class="xref py py-obj docutils literal notranslate"><span class="pre">test_rolling_time_window_rows_is_the_tiles_polars</span></code></a>(...) → None</p></td>
+<td><p>Each shape the rolling-by-time tile declares, run by polars over rows</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#dau_timeseries.tests.test_row_stages.test_rolling_time_window_rows_shares_a_window_across_equal_times" title="dau_timeseries.tests.test_row_stages.test_rolling_time_window_rows_shares_a_window_across_equal_times"><code class="xref py py-obj docutils literal notranslate"><span class="pre">test_rolling_time_window_rows_shares_a_window_across_equal_times</span></code></a>() → None</p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#dau_timeseries.tests.test_row_stages.test_rolling_time_window_rows_refuses_what_the_core_reports" title="dau_timeseries.tests.test_row_stages.test_rolling_time_window_rows_refuses_what_the_core_reports"><code class="xref py py-obj docutils literal notranslate"><span class="pre">test_rolling_time_window_rows_refuses_what_the_core_reports</span></code></a>() → None</p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#dau_timeseries.tests.test_row_stages.test_rolling_time_window_rows_defaults_depth_to_the_cores_default" title="dau_timeseries.tests.test_row_stages.test_rolling_time_window_rows_defaults_depth_to_the_cores_default"><code class="xref py py-obj docutils literal notranslate"><span class="pre">test_rolling_time_window_rows_defaults_depth_to_the_cores_default</span></code></a>() → None</p></td>
+<td><p>A tile fixes no DEPTH, so a compiler calls the golden without one and</p></td>
+</tr>
 </tbody>
 </table>
 </section>
@@ -470,7 +505,7 @@ refused rather than wrapped.</p>
 
 <dl class="py function">
 <dt class="sig sig-object py" id="dau_timeseries.tests.test_row_stages._quad_rows">
-<span class="sig-prename descclassname"><span class="pre">dau_timeseries.tests.test_row_stages.</span></span><span class="sig-name descname"><span class="pre">_quad_rows</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">seed</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">rows</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">400</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">list</span><span class="p"><span class="pre">[</span></span><span class="pre">tuple</span><span class="p"><span class="pre">[</span></span><span class="pre">int</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">int</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">int</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">int</span><span class="p"><span class="pre">]</span></span><span class="p"><span class="pre">]</span></span></span></span><a class="headerlink" href="#dau_timeseries.tests.test_row_stages._quad_rows" title="Link to this definition">¶</a></dt>
+<span class="sig-prename descclassname"><span class="pre">dau_timeseries.tests.test_row_stages.</span></span><span class="sig-name descname"><span class="pre">_quad_rows</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">seed</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">rows</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">400</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">span</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">500</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">list</span><span class="p"><span class="pre">[</span></span><span class="pre">tuple</span><span class="p"><span class="pre">[</span></span><span class="pre">int</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">int</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">int</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">int</span><span class="p"><span class="pre">]</span></span><span class="p"><span class="pre">]</span></span></span></span><a class="headerlink" href="#dau_timeseries.tests.test_row_stages._quad_rows" title="Link to this definition">¶</a></dt>
 <dd></dd></dl>
 
 <dl class="py function">
@@ -548,6 +583,36 @@ wrong.</p>
 <span class="sig-prename descclassname"><span class="pre">dau_timeseries.tests.test_row_stages.</span></span><span class="sig-name descname"><span class="pre">test_rolling_and_skip_give_the_full_windows</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">None</span></span></span><a class="headerlink" href="#dau_timeseries.tests.test_row_stages.test_rolling_and_skip_give_the_full_windows" title="Link to this definition">¶</a></dt>
 <dd><p>A query keeping full windows only, rolling_sum(window) then
 drop_nulls, is the partial-window stage followed by the skip filter.</p>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="dau_timeseries.tests.test_row_stages._time_window">
+<span class="sig-prename descclassname"><span class="pre">dau_timeseries.tests.test_row_stages.</span></span><span class="sig-name descname"><span class="pre">_time_window</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">rows</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">src</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">dst</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">op</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">period</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">depth</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">1</span> <span class="pre">&lt;&lt;</span> <span class="pre">20</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#dau_timeseries.tests.test_row_stages._time_window" title="Link to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="dau_timeseries.tests.test_row_stages.test_rolling_time_window_rows_is_the_tiles_polars">
+<span class="sig-prename descclassname"><span class="pre">dau_timeseries.tests.test_row_stages.</span></span><span class="sig-name descname"><span class="pre">test_rolling_time_window_rows_is_the_tiles_polars</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">seed</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">span</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">period</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">src</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">dst</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">None</span></span></span><a class="headerlink" href="#dau_timeseries.tests.test_row_stages.test_rolling_time_window_rows_is_the_tiles_polars" title="Link to this definition">¶</a></dt>
+<dd><p>Each shape the rolling-by-time tile declares, run by polars over rows
+sorted by key and time with many equal times (span 30) or few, against
+the golden with the operator the shape selects.</p>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="dau_timeseries.tests.test_row_stages.test_rolling_time_window_rows_shares_a_window_across_equal_times">
+<span class="sig-prename descclassname"><span class="pre">dau_timeseries.tests.test_row_stages.</span></span><span class="sig-name descname"><span class="pre">test_rolling_time_window_rows_shares_a_window_across_equal_times</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">None</span></span></span><a class="headerlink" href="#dau_timeseries.tests.test_row_stages.test_rolling_time_window_rows_shares_a_window_across_equal_times" title="Link to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="dau_timeseries.tests.test_row_stages.test_rolling_time_window_rows_refuses_what_the_core_reports">
+<span class="sig-prename descclassname"><span class="pre">dau_timeseries.tests.test_row_stages.</span></span><span class="sig-name descname"><span class="pre">test_rolling_time_window_rows_refuses_what_the_core_reports</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">None</span></span></span><a class="headerlink" href="#dau_timeseries.tests.test_row_stages.test_rolling_time_window_rows_refuses_what_the_core_reports" title="Link to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="dau_timeseries.tests.test_row_stages.test_rolling_time_window_rows_defaults_depth_to_the_cores_default">
+<span class="sig-prename descclassname"><span class="pre">dau_timeseries.tests.test_row_stages.</span></span><span class="sig-name descname"><span class="pre">test_rolling_time_window_rows_defaults_depth_to_the_cores_default</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">None</span></span></span><a class="headerlink" href="#dau_timeseries.tests.test_row_stages.test_rolling_time_window_rows_defaults_depth_to_the_cores_default" title="Link to this definition">¶</a></dt>
+<dd><p>A tile fixes no DEPTH, so a compiler calls the golden without one and
+places the core’s default build.</p>
 </dd></dl>
 
 </section>
@@ -642,6 +707,21 @@ drop_nulls, is the partial-window stage followed by the skip filter.</p>
   </li>
   <li class="fd-toc-item" data-depth="2">
     <a href="#dau_timeseries.tests.test_row_stages.test_rolling_and_skip_give_the_full_windows">test_rolling_and_skip_give_the_full_windows()</a>
+  </li>
+  <li class="fd-toc-item" data-depth="2">
+    <a href="#dau_timeseries.tests.test_row_stages._time_window">_time_window()</a>
+  </li>
+  <li class="fd-toc-item" data-depth="2">
+    <a href="#dau_timeseries.tests.test_row_stages.test_rolling_time_window_rows_is_the_tiles_polars">test_rolling_time_window_rows_is_the_tiles_polars()</a>
+  </li>
+  <li class="fd-toc-item" data-depth="2">
+    <a href="#dau_timeseries.tests.test_row_stages.test_rolling_time_window_rows_shares_a_window_across_equal_times">test_rolling_time_window_rows_shares_a_window_across_equal_times()</a>
+  </li>
+  <li class="fd-toc-item" data-depth="2">
+    <a href="#dau_timeseries.tests.test_row_stages.test_rolling_time_window_rows_refuses_what_the_core_reports">test_rolling_time_window_rows_refuses_what_the_core_reports()</a>
+  </li>
+  <li class="fd-toc-item" data-depth="2">
+    <a href="#dau_timeseries.tests.test_row_stages.test_rolling_time_window_rows_defaults_depth_to_the_cores_default">test_rolling_time_window_rows_defaults_depth_to_the_cores_default()</a>
   </li>
 </ul>
 

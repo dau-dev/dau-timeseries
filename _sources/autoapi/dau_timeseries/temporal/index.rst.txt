@@ -52,6 +52,7 @@ Classes
    dau_timeseries.temporal.RowStageErrorCode
    dau_timeseries.temporal.RollingOp
    dau_timeseries.temporal.ScanOp
+   dau_timeseries.temporal.TimeWindowOp
    dau_timeseries.temporal.GridVarianceErrorCode
    dau_timeseries.temporal.GridVariance
    dau_timeseries.temporal.MarketStream
@@ -90,6 +91,7 @@ Functions
    dau_timeseries.temporal.rolling_window_rows
    dau_timeseries.temporal.partition_scan_rows
    dau_timeseries.temporal.partition_skip_rows
+   dau_timeseries.temporal.rolling_time_window_rows
    dau_timeseries.temporal.grid_sampled_variance
    dau_timeseries.temporal.ewma
    dau_timeseries.temporal.deltas
@@ -389,9 +391,10 @@ Module Contents
    Bases: :py:obj:`enum.IntEnum`
 
 
-   Status codes of the row-stage cores (rolling-window, partition-scan,
-   partition-skip); the values are their ``status_error_code`` wire
-   encoding.
+   Status codes of the row-stage cores (rolling-window,
+   rolling-time-window, partition-scan, partition-skip); the values are
+   their ``status_error_code`` wire encoding. The goldens raise
+   ``ValueError`` where a core reports one, naming the code.
 
    Initialize self.  See help(type(self)) for accurate signature.
 
@@ -411,8 +414,18 @@ Module Contents
 
 
 
+   .. py:attribute:: CAPACITY
+      :value: 3
+
+
+
    .. py:attribute:: RANGE
       :value: 4
+
+
+
+   .. py:attribute:: TIME_ORDER
+      :value: 5
 
 
 
@@ -541,6 +554,48 @@ Module Contents
    ``cfg_count`` of zero or less keeps every row. Matches
    ``frame.filter(pl.int_range(pl.len()).over(key) >= count)``, which is how
    a query keeps the full windows of a rolling statistic.
+
+
+.. py:class:: TimeWindowOp
+
+   Bases: :py:obj:`enum.IntEnum`
+
+
+   What the rolling-time-window core computes over a window; the values
+   are its ``cfg_op`` encoding.
+
+   Initialize self.  See help(type(self)) for accurate signature.
+
+
+   .. py:attribute:: SUM
+      :value: 0
+
+
+
+   .. py:attribute:: COUNT
+      :value: 1
+
+
+
+.. py:function:: rolling_time_window_rows(rows: collections.abc.Iterable[QuadRow], *, cfg_src_field: int, cfg_time_field: int, cfg_dst_field: int, cfg_op: int, cfg_period: int, DEPTH: int = 16) -> list[QuadRow]
+
+   Golden semantics for the rolling-time-window row stage: every row, with
+   field ``cfg_dst_field`` replaced by the sum of field ``cfg_src_field``, or
+   the number of rows (:class:`TimeWindowOp`), over the rows of its
+   partition (field 0) whose time (field ``cfg_time_field``) is in
+   ``(t - cfg_period, t]`` for the row's time ``t``. Rows of equal time share
+   one window, so it includes the rows of the same time that follow. The
+   keywords are the core's config ports and module parameter, by name, and
+   ``DEPTH`` defaults to the core's default, the build a tile places.
+
+   Matches ``pl.col(x).rolling_sum_by(time, window_size=f"{cfg_period}i")``,
+   ``pl.col(x).sum().rolling(index_column=time, period=f"{cfg_period}i")``
+   and ``pl.col(x).count().rolling(...)``, each ``.over(key)``, for rows
+   staged grouped by partition in time order. Raises ``ValueError`` where
+   the core reports an error: a ``cfg_period`` below 1 (CONFIG), a time
+   earlier than the row before it in the partition (TIME_ORDER), a window of
+   more than ``DEPTH`` rows (CAPACITY) and a window sum outside int32
+   (RANGE).
 
 
 .. py:class:: GridVarianceErrorCode
