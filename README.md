@@ -16,6 +16,7 @@ a plain reference loop, a whole-array NumPy form, and a polars form.
 - `time_bars_*` and `threshold_bars_*`: OHLCV bars per key with exact volume, notional (`price * size`), VWAP and count. Threshold bars cover volume bars (weight = size) and dollar bars (weight = `price * size`).
 - `rolling_moments_*`: rolling sum and sum of squares over the last `window` rows of each key.
 - `rolling_window_*`: rolling sum, minimum or maximum over the last `window` rows of each key, the first rows taking the partial window (`min_samples=1`).
+- `rolling_time_window_*`: per key, the sum or number of rows with time in `(t - period, t]` for each row's time `t`, rows of equal time sharing one window.
 - `partition_scan_*`: per key, the difference from the previous row, cumulative sum, count, maximum or minimum, a gap flag, a session number, a counter increase or the previous value.
 - `partition_skip_*`: drops the first `count` rows of each key.
 
