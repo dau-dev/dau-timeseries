@@ -6,6 +6,18 @@ hidden: true
 
 
 
+docs/src/tutorial/follow-a-core-end-to-end.md
+
+docs/src/how-to/add-a-core.md
+
+docs/src/how-to/test-a-core.md
+
+docs/src/how-to/develop.md
+
+docs/src/reference/cores-and-tiles.md
+
+docs/src/explanation/why-the-cores-are-an-opt-in-group.md
+
 
 ```
 
@@ -50,6 +62,21 @@ assert pl.DataFrame(bars).equals(time_bars_polars(pl.LazyFrame(rows), width=widt
 print(bars["high"], bars["volume"])
 ```
 
+## Documentation
+
+The full documentation is at
+[dau-dev.github.io/dau-timeseries](https://dau-dev.github.io/dau-timeseries/).
+
+- **Tutorial**: [Follow a core end to end](docs/src/tutorial/follow-a-core-end-to-end.md)
+  takes `partition-scan` from its registry entry through its golden and polars
+  shape to its simulation.
+- **How-to guides**: [Add a core](docs/src/how-to/add-a-core.md) ·
+  [Test a core in simulation](docs/src/how-to/test-a-core.md) ·
+  [Develop and contribute](docs/src/how-to/develop.md).
+- **Reference**: [Cores and tiles](docs/src/reference/cores-and-tiles.md) the
+  group declares, with their parameters and polars shapes.
+- **Explanation**: [Why the cores are an opt-in group](docs/src/explanation/why-the-cores-are-an-opt-in-group.md).
+
 ## Cores
 
 The package also carries the hardware for these shapes: SystemVerilog cores for [dau-core](https://github.com/dau-dev/dau-core)'s registry, each with an exact integer golden in `dau_timeseries.temporal` and a cocotb bench.
@@ -88,6 +115,22 @@ from dau_core.registry import core_group
 
 load_config(["+dau-timeseries=cores"], overwrite=True)
 print(core_group("asof-backward"))  # dau-timeseries
+```
+
+## Installation
+
+Requires Python 3.12 or newer.
+
+```bash
+pip install dau-timeseries
+```
+
+For development:
+
+```bash
+git clone https://github.com/dau-dev/dau-timeseries.git
+cd dau-timeseries
+pip install -e ".[develop]"
 ```
 
 > [!NOTE]

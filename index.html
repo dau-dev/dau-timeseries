@@ -27,7 +27,7 @@
     <script src="_static/js/custom.js?v=956e5d78"></script>
     <link rel="index" title="Index" href="genindex.html" />
     <link rel="search" title="Search" href="search.html" />
-    <link rel="next" title="API Reference" href="autoapi/index.html" />
+    <link rel="next" title="Tutorial: follow a core end to end" href="docs/src/tutorial/follow-a-core-end-to-end.html" />
     <script>
       (function () {
         var root = document.documentElement;
@@ -76,6 +76,36 @@
     <div class="fd-sidebar-group">
       
 <ul class="fd-tree">
+  <li class="fd-tree-item">
+    <a class="fd-link" href="docs/src/tutorial/follow-a-core-end-to-end.html">
+      <span class="fd-link-text">Tutorial: follow a core end to end</span>
+    </a>
+  </li>
+  <li class="fd-tree-item">
+    <a class="fd-link" href="docs/src/how-to/add-a-core.html">
+      <span class="fd-link-text">How to add a core</span>
+    </a>
+  </li>
+  <li class="fd-tree-item">
+    <a class="fd-link" href="docs/src/how-to/test-a-core.html">
+      <span class="fd-link-text">How to test a core in simulation</span>
+    </a>
+  </li>
+  <li class="fd-tree-item">
+    <a class="fd-link" href="docs/src/how-to/develop.html">
+      <span class="fd-link-text">Develop and contribute</span>
+    </a>
+  </li>
+  <li class="fd-tree-item">
+    <a class="fd-link" href="docs/src/reference/cores-and-tiles.html">
+      <span class="fd-link-text">Cores and tiles</span>
+    </a>
+  </li>
+  <li class="fd-tree-item">
+    <a class="fd-link" href="docs/src/explanation/why-the-cores-are-an-opt-in-group.html">
+      <span class="fd-link-text">Why the cores are an opt-in group</span>
+    </a>
+  </li>
   <li class="fd-tree-item">
     <details class="fd-folder">
       <summary class="fd-folder-summary" title="Toggle section: API Reference">
@@ -285,7 +315,13 @@
     <a href="#overview">Overview</a>
   </li>
   <li class="fd-toc-item" data-depth="1">
+    <a href="#documentation">Documentation</a>
+  </li>
+  <li class="fd-toc-item" data-depth="1">
     <a href="#cores">Cores</a>
+  </li>
+  <li class="fd-toc-item" data-depth="1">
+    <a href="#installation">Installation</a>
   </li>
 </ul>
 </div>
@@ -333,6 +369,22 @@ a plain reference loop, a whole-array NumPy form, and a polars form.</p>
 <span class="nb">print</span><span class="p">(</span><span class="n">bars</span><span class="p">[</span><span class="s2">"high"</span><span class="p">],</span> <span class="n">bars</span><span class="p">[</span><span class="s2">"volume"</span><span class="p">])</span>
 </pre></div>
 </div>
+</section>
+<section id="documentation">
+<h2>Documentation<a class="headerlink" href="#documentation" title="Link to this heading">¶</a></h2>
+<p>The full documentation is at
+<a class="reference external" href="https://dau-dev.github.io/dau-timeseries/">dau-dev.github.io/dau-timeseries</a>.</p>
+<ul class="simple">
+<li><p><strong>Tutorial</strong>: <a class="reference internal" href="docs/src/tutorial/follow-a-core-end-to-end.html"><span class="std std-doc">Follow a core end to end</span></a>
+takes <code class="docutils literal notranslate"><span class="pre">partition-scan</span></code> from its registry entry through its golden and polars
+shape to its simulation.</p></li>
+<li><p><strong>How-to guides</strong>: <a class="reference internal" href="docs/src/how-to/add-a-core.html"><span class="std std-doc">Add a core</span></a> ·
+<a class="reference internal" href="docs/src/how-to/test-a-core.html"><span class="std std-doc">Test a core in simulation</span></a> ·
+<a class="reference internal" href="docs/src/how-to/develop.html"><span class="std std-doc">Develop and contribute</span></a>.</p></li>
+<li><p><strong>Reference</strong>: <a class="reference internal" href="docs/src/reference/cores-and-tiles.html"><span class="std std-doc">Cores and tiles</span></a> the
+group declares, with their parameters and polars shapes.</p></li>
+<li><p><strong>Explanation</strong>: <a class="reference internal" href="docs/src/explanation/why-the-cores-are-an-opt-in-group.html"><span class="std std-doc">Why the cores are an opt-in group</span></a>.</p></li>
+</ul>
 </section>
 <section id="cores">
 <h2>Cores<a class="headerlink" href="#cores" title="Link to this heading">¶</a></h2>
@@ -412,6 +464,19 @@ Being on the search path makes the group available; a design that places one of 
 <span class="nb">print</span><span class="p">(</span><span class="n">core_group</span><span class="p">(</span><span class="s2">"asof-backward"</span><span class="p">))</span>  <span class="c1"># dau-timeseries</span>
 </pre></div>
 </div>
+</section>
+<section id="installation">
+<h2>Installation<a class="headerlink" href="#installation" title="Link to this heading">¶</a></h2>
+<p>Requires Python 3.12 or newer.</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>pip<span class="w"> </span>install<span class="w"> </span>dau-timeseries
+</pre></div>
+</div>
+<p>For development:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>git<span class="w"> </span>clone<span class="w"> </span>https://github.com/dau-dev/dau-timeseries.git
+<span class="nb">cd</span><span class="w"> </span>dau-timeseries
+pip<span class="w"> </span>install<span class="w"> </span>-e<span class="w"> </span><span class="s2">".[develop]"</span>
+</pre></div>
+</div>
 <div class="admonition note">
 <p class="admonition-title">Note</p>
 <p>This library was generated using <a class="reference external" href="https://copier.readthedocs.io/en/stable/">copier</a> from the <a class="reference external" href="https://github.com/python-project-templates/base">Base Python Project Template repository</a>.</p>
@@ -422,10 +487,10 @@ Being on the search path makes the group available; a design that places one of 
 
       </div>
 <nav class="fd-pagination" aria-label="Pagination"><span></span>
-  <a class="fd-pagination-card fd-pagination-next" href="autoapi/index.html" title="Next: API Reference">
+  <a class="fd-pagination-card fd-pagination-next" href="docs/src/tutorial/follow-a-core-end-to-end.html" title="Next: Tutorial: follow a core end to end">
     <span class="fd-pagination-text">
       <span class="fd-pagination-label">Next</span>
-      <span class="fd-pagination-title">API Reference</span>
+      <span class="fd-pagination-title">Tutorial: follow a core end to end</span>
     </span>
     <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="fd-icon "><path d="m9 18 6-6-6-6"/></svg>
   </a>
@@ -449,7 +514,13 @@ Being on the search path makes the group available; a design that places one of 
     <a href="#overview">Overview</a>
   </li>
   <li class="fd-toc-item" data-depth="1">
+    <a href="#documentation">Documentation</a>
+  </li>
+  <li class="fd-toc-item" data-depth="1">
     <a href="#cores">Cores</a>
+  </li>
+  <li class="fd-toc-item" data-depth="1">
+    <a href="#installation">Installation</a>
   </li>
 </ul>
 

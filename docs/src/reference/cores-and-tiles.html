@@ -1,0 +1,1238 @@
+<!DOCTYPE html>
+
+<html lang="en" data-content_root="../../../">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+    <title>Cores and tiles &#8212; dau timeseries v0.0.0</title>
+    <link rel="stylesheet" type="text/css" href="../../../_static/pygments.css?v=03e43079" />
+    <link rel="stylesheet" type="text/css" href="../../../_static/fuma.css?v=ca04d621" />
+    <link rel="stylesheet" type="text/css" href="../../../_static/fuma-code.css?v=a950e949" />
+    <link rel="stylesheet" type="text/css" href="../../../_static/mystnb.11b39860a7a0cbfd473a3ad8a317855267ff0bd372690045ca344a6b62be495e.css" />
+    <link rel="stylesheet" type="text/css" href="../../../_static/copybutton.css?v=76b2166b" />
+    <link rel="stylesheet" type="text/css" href="../../../_static/graphviz.css?v=4ae1632d" />
+    <link rel="stylesheet" type="text/css" href="../../../_static/autodoc_pydantic.css" />
+    <link rel="stylesheet" type="text/css" href="../../../_static/sphinx-design.min.css?v=6a604523" />
+    <link rel="stylesheet" type="text/css" href="../../../_static/fonts/fuma-fonts.css?v=c2892c73" />
+    <link rel="stylesheet" type="text/css" href="../../../_static/styles/custom.css?v=88c24c6a" />
+    <script src="../../../_static/documentation_options.js?v=7026087e"></script>
+    <script src="../../../_static/doctools.js?v=9bcbadda"></script>
+    <script src="../../../_static/sphinx_highlight.js?v=dc90522c"></script>
+    <script src="../../../_static/clipboard.min.js?v=a7894cd8"></script>
+    <script src="../../../_static/copybutton.js?v=f281be69"></script>
+    <script data-sd-tabs-storage-prefix="sphinx-design-tab-id-" src="../../../_static/design-tabs.js?v=fcb327ea"></script>
+    <script data-searchlite-index="searchlite-index.json" defer="defer" src="../../../_static/searchlite.js?v=a5320898"></script>
+    <script defer="defer" src="../../../_static/fuma.js?v=9c325f6c"></script>
+    <script src="../../../_static/js/custom.js?v=956e5d78"></script>
+    <link rel="index" title="Index" href="../../../genindex.html" />
+    <link rel="search" title="Search" href="../../../search.html" />
+    <link rel="next" title="Why the cores are an opt-in group" href="../explanation/why-the-cores-are-an-opt-in-group.html" />
+    <link rel="prev" title="Develop and contribute" href="../how-to/develop.html" />
+    <script>
+      (function () {
+        var root = document.documentElement;
+        try {
+          var stored = localStorage.getItem("fuma-theme");
+          if (stored) {
+            root.classList.add(stored === "dark" ? "dark" : "light");
+            root.style.colorScheme = stored === "dark" ? "dark" : "light";
+          }
+          if (localStorage.getItem("fuma-sidebar") === "collapsed") root.dataset.sidebarCollapsed = "true";
+          if (localStorage.getItem("fuma-toc") === "collapsed") root.dataset.tocCollapsed = "true";
+        } catch (e) {}
+      })();
+    </script>
+  </head>
+<body class="fd-body" data-layout="docs" data-toc-style="normal" data-open-level="0">
+<div id="fd-layout"><header id="fd-subnav">
+  <div class="fd-subnav-inner">
+    <button type="button" class="fd-icon-button fd-sidebar-toggle" aria-controls="fd-sidebar" aria-expanded="false" aria-label="Toggle navigation" title="Toggle navigation">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="fd-icon "><path d="M4 6h16"/><path d="M4 12h16"/><path d="M4 18h16"/></svg>
+    </button><a class="fd-brand" href="../../../index.html"><span class="fd-brand-name">dau timeseries v0.0.0</span>
+</a>
+
+    <div class="fd-nav-actions">
+      <button type="button" class="fd-icon-button" data-fd-search-open aria-label="Search" title="Search"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="fd-icon "><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg></button>
+      <a class="fd-icon-button" href="https://github.com/dau-dev/dau-timeseries" target="_blank" rel="noopener" aria-label="GitHub" title="GitHub"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="fd-icon "><path d="M15 22v-4a4.8 4.8 0 0 0-1-3.5c3 0 6-2 6-5.5.08-1.25-.27-2.48-1-3.5.28-1.15.28-2.35 0-3.5 0 0-1 0-3 1.5-2.64-.5-5.36-.5-8 0C6 2 5 2 5 2c-.3 1.15-.3 2.35 0 3.5A5.4 5.4 0 0 0 4 9c0 3.5 3 5.5 6 5.5-.39.49-.68 1.05-.85 1.65-.17.6-.22 1.23-.15 1.85v4"/><path d="M9 18c-4.51 2-5-2-7-2"/></svg></a>
+      <button type="button" class="fd-icon-button fd-theme-toggle" aria-label="Toggle theme" title="Toggle theme">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="fd-icon fd-icon-light"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="fd-icon fd-icon-dark"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9"/></svg>
+      </button>
+    </div>
+  </div>
+</header>
+
+<aside id="fd-sidebar" aria-label="Documentation">
+  <div class="fd-sidebar-header">
+    <div class="fd-sidebar-brand-row"><a class="fd-brand" href="../../../index.html"><span class="fd-brand-name">dau timeseries v0.0.0</span>
+</a>
+      <button type="button" class="fd-icon-button fd-sidebar-collapse" aria-label="Collapse sidebar" title="Collapse sidebar"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="fd-icon "><rect width="18" height="18" x="3" y="3" rx="2"/><path d="M9 3v18"/></svg></button>
+    </div>
+    <button type="button" class="fd-search-trigger" data-fd-search-open title="Search">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="fd-icon "><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg><span>Search</span><kbd class="fd-kbd">/</kbd>
+    </button>
+  </div>
+
+  <nav class="fd-sidebar-nav">
+    <div class="fd-sidebar-group">
+      
+<ul class="fd-tree">
+  <li class="fd-tree-item">
+    <a class="fd-link" href="../tutorial/follow-a-core-end-to-end.html">
+      <span class="fd-link-text">Tutorial: follow a core end to end</span>
+    </a>
+  </li>
+  <li class="fd-tree-item">
+    <a class="fd-link" href="../how-to/add-a-core.html">
+      <span class="fd-link-text">How to add a core</span>
+    </a>
+  </li>
+  <li class="fd-tree-item">
+    <a class="fd-link" href="../how-to/test-a-core.html">
+      <span class="fd-link-text">How to test a core in simulation</span>
+    </a>
+  </li>
+  <li class="fd-tree-item">
+    <a class="fd-link" href="../how-to/develop.html">
+      <span class="fd-link-text">Develop and contribute</span>
+    </a>
+  </li>
+  <li class="fd-tree-item">
+    <a class="fd-link fd-current" href="#">
+      <span class="fd-link-text">Cores and tiles</span>
+    </a>
+  </li>
+  <li class="fd-tree-item">
+    <a class="fd-link" href="../explanation/why-the-cores-are-an-opt-in-group.html">
+      <span class="fd-link-text">Why the cores are an opt-in group</span>
+    </a>
+  </li>
+  <li class="fd-tree-item">
+    <details class="fd-folder">
+      <summary class="fd-folder-summary" title="Toggle section: API Reference">
+        <a class="fd-link" href="../../../autoapi/index.html">
+          <span class="fd-link-text">API Reference</span>
+        </a>
+        <span class="fd-folder-marker" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="fd-icon "><path d="m6 9 6 6 6-6"/></svg></span>
+      </summary>
+      
+<ul class="fd-tree">
+  <li class="fd-tree-item">
+    <details class="fd-folder">
+      <summary class="fd-folder-summary" title="Toggle section: dau_timeseries">
+        <a class="fd-link" href="../../../autoapi/dau_timeseries/index.html">
+          <span class="fd-link-text">dau_timeseries</span>
+        </a>
+        <span class="fd-folder-marker" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="fd-icon "><path d="m6 9 6 6 6-6"/></svg></span>
+      </summary>
+      
+<ul class="fd-tree">
+  <li class="fd-tree-item">
+    <a class="fd-link" href="../../../autoapi/dau_timeseries/asof/index.html">
+      <span class="fd-link-text">dau_timeseries.asof</span>
+    </a>
+  </li>
+  <li class="fd-tree-item">
+    <a class="fd-link" href="../../../autoapi/dau_timeseries/bars/index.html">
+      <span class="fd-link-text">dau_timeseries.bars</span>
+    </a>
+  </li>
+  <li class="fd-tree-item">
+    <a class="fd-link" href="../../../autoapi/dau_timeseries/config/index.html">
+      <span class="fd-link-text">dau_timeseries.config</span>
+    </a>
+  </li>
+  <li class="fd-tree-item">
+    <a class="fd-link" href="../../../autoapi/dau_timeseries/hdl/index.html">
+      <span class="fd-link-text">dau_timeseries.hdl</span>
+    </a>
+  </li>
+  <li class="fd-tree-item">
+    <a class="fd-link" href="../../../autoapi/dau_timeseries/rolling/index.html">
+      <span class="fd-link-text">dau_timeseries.rolling</span>
+    </a>
+  </li>
+  <li class="fd-tree-item">
+    <a class="fd-link" href="../../../autoapi/dau_timeseries/scans/index.html">
+      <span class="fd-link-text">dau_timeseries.scans</span>
+    </a>
+  </li>
+  <li class="fd-tree-item">
+    <a class="fd-link" href="../../../autoapi/dau_timeseries/temporal/index.html">
+      <span class="fd-link-text">dau_timeseries.temporal</span>
+    </a>
+  </li>
+  <li class="fd-tree-item">
+    <details class="fd-folder">
+      <summary class="fd-folder-summary" title="Toggle section: dau_timeseries.tests">
+        <a class="fd-link" href="../../../autoapi/dau_timeseries/tests/index.html">
+          <span class="fd-link-text">dau_timeseries.tests</span>
+        </a>
+        <span class="fd-folder-marker" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="fd-icon "><path d="m6 9 6 6 6-6"/></svg></span>
+      </summary>
+      
+<ul class="fd-tree">
+  <li class="fd-tree-item">
+    <a class="fd-link" href="../../../autoapi/dau_timeseries/tests/conftest/index.html">
+      <span class="fd-link-text">dau_timeseries.tests.conftest</span>
+    </a>
+  </li>
+  <li class="fd-tree-item">
+    <a class="fd-link" href="../../../autoapi/dau_timeseries/tests/dau_asof_backward_tb/index.html">
+      <span class="fd-link-text">dau_timeseries.tests.dau_asof_backward_tb</span>
+    </a>
+  </li>
+  <li class="fd-tree-item">
+    <a class="fd-link" href="../../../autoapi/dau_timeseries/tests/dau_bucket_agg_chain_tb/index.html">
+      <span class="fd-link-text">dau_timeseries.tests.dau_bucket_agg_chain_tb</span>
+    </a>
+  </li>
+  <li class="fd-tree-item">
+    <a class="fd-link" href="../../../autoapi/dau_timeseries/tests/dau_grid_sampled_variance_tb/index.html">
+      <span class="fd-link-text">dau_timeseries.tests.dau_grid_sampled_variance_tb</span>
+    </a>
+  </li>
+  <li class="fd-tree-item">
+    <a class="fd-link" href="../../../autoapi/dau_timeseries/tests/dau_partition_scan_tb/index.html">
+      <span class="fd-link-text">dau_timeseries.tests.dau_partition_scan_tb</span>
+    </a>
+  </li>
+  <li class="fd-tree-item">
+    <a class="fd-link" href="../../../autoapi/dau_timeseries/tests/dau_partition_skip_tb/index.html">
+      <span class="fd-link-text">dau_timeseries.tests.dau_partition_skip_tb</span>
+    </a>
+  </li>
+  <li class="fd-tree-item">
+    <a class="fd-link" href="../../../autoapi/dau_timeseries/tests/dau_rolling_extremum_tb/index.html">
+      <span class="fd-link-text">dau_timeseries.tests.dau_rolling_extremum_tb</span>
+    </a>
+  </li>
+  <li class="fd-tree-item">
+    <a class="fd-link" href="../../../autoapi/dau_timeseries/tests/dau_rolling_moments_tb/index.html">
+      <span class="fd-link-text">dau_timeseries.tests.dau_rolling_moments_tb</span>
+    </a>
+  </li>
+  <li class="fd-tree-item">
+    <a class="fd-link" href="../../../autoapi/dau_timeseries/tests/dau_rolling_window_tb/index.html">
+      <span class="fd-link-text">dau_timeseries.tests.dau_rolling_window_tb</span>
+    </a>
+  </li>
+  <li class="fd-tree-item">
+    <a class="fd-link" href="../../../autoapi/dau_timeseries/tests/dau_time_bucket_key_tb/index.html">
+      <span class="fd-link-text">dau_timeseries.tests.dau_time_bucket_key_tb</span>
+    </a>
+  </li>
+  <li class="fd-tree-item">
+    <a class="fd-link" href="../../../autoapi/dau_timeseries/tests/row_stage_tb/index.html">
+      <span class="fd-link-text">dau_timeseries.tests.row_stage_tb</span>
+    </a>
+  </li>
+  <li class="fd-tree-item">
+    <a class="fd-link" href="../../../autoapi/dau_timeseries/tests/streams/index.html">
+      <span class="fd-link-text">dau_timeseries.tests.streams</span>
+    </a>
+  </li>
+  <li class="fd-tree-item">
+    <a class="fd-link" href="../../../autoapi/dau_timeseries/tests/test_all/index.html">
+      <span class="fd-link-text">dau_timeseries.tests.test_all</span>
+    </a>
+  </li>
+  <li class="fd-tree-item">
+    <a class="fd-link" href="../../../autoapi/dau_timeseries/tests/test_asof/index.html">
+      <span class="fd-link-text">dau_timeseries.tests.test_asof</span>
+    </a>
+  </li>
+  <li class="fd-tree-item">
+    <a class="fd-link" href="../../../autoapi/dau_timeseries/tests/test_bars/index.html">
+      <span class="fd-link-text">dau_timeseries.tests.test_bars</span>
+    </a>
+  </li>
+  <li class="fd-tree-item">
+    <a class="fd-link" href="../../../autoapi/dau_timeseries/tests/test_benches/index.html">
+      <span class="fd-link-text">dau_timeseries.tests.test_benches</span>
+    </a>
+  </li>
+  <li class="fd-tree-item">
+    <a class="fd-link" href="../../../autoapi/dau_timeseries/tests/test_registry/index.html">
+      <span class="fd-link-text">dau_timeseries.tests.test_registry</span>
+    </a>
+  </li>
+  <li class="fd-tree-item">
+    <a class="fd-link" href="../../../autoapi/dau_timeseries/tests/test_rolling/index.html">
+      <span class="fd-link-text">dau_timeseries.tests.test_rolling</span>
+    </a>
+  </li>
+  <li class="fd-tree-item">
+    <a class="fd-link" href="../../../autoapi/dau_timeseries/tests/test_row_stages/index.html">
+      <span class="fd-link-text">dau_timeseries.tests.test_row_stages</span>
+    </a>
+  </li>
+  <li class="fd-tree-item">
+    <a class="fd-link" href="../../../autoapi/dau_timeseries/tests/test_scans/index.html">
+      <span class="fd-link-text">dau_timeseries.tests.test_scans</span>
+    </a>
+  </li>
+  <li class="fd-tree-item">
+    <a class="fd-link" href="../../../autoapi/dau_timeseries/tests/test_temporal/index.html">
+      <span class="fd-link-text">dau_timeseries.tests.test_temporal</span>
+    </a>
+  </li>
+  <li class="fd-tree-item">
+    <a class="fd-link" href="../../../autoapi/dau_timeseries/tests/test_temporal_agreement/index.html">
+      <span class="fd-link-text">dau_timeseries.tests.test_temporal_agreement</span>
+    </a>
+  </li>
+</ul>
+    </details>
+  </li>
+</ul>
+    </details>
+  </li>
+</ul>
+    </details>
+  </li>
+</ul>
+    </div>
+  </nav>
+
+  <div class="fd-sidebar-footer">
+    <div class="fd-toolbar">
+      <a class="fd-toolbar-item" href="https://github.com/dau-dev/dau-timeseries" target="_blank" rel="noopener" aria-label="GitHub" title="GitHub"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="fd-icon "><path d="M15 22v-4a4.8 4.8 0 0 0-1-3.5c3 0 6-2 6-5.5.08-1.25-.27-2.48-1-3.5.28-1.15.28-2.35 0-3.5 0 0-1 0-3 1.5-2.64-.5-5.36-.5-8 0C6 2 5 2 5 2c-.3 1.15-.3 2.35 0 3.5A5.4 5.4 0 0 0 4 9c0 3.5 3 5.5 6 5.5-.39.49-.68 1.05-.85 1.65-.17.6-.22 1.23-.15 1.85v4"/><path d="M9 18c-4.51 2-5-2-7-2"/></svg></a>
+      <div class="fd-theme-switch" role="group" aria-label="Theme">
+        <button type="button" class="fd-theme-option" data-fd-theme="light" aria-label="Light theme" title="Light theme"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="fd-icon "><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg></button>
+        <button type="button" class="fd-theme-option" data-fd-theme="dark" aria-label="Dark theme" title="Dark theme"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="fd-icon "><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9"/></svg></button>
+      </div>
+    </div>
+  </div>
+</aside>
+<button type="button" id="fd-sidebar-restore" class="fd-icon-button" aria-label="Expand sidebar" title="Expand sidebar"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="fd-icon "><rect width="18" height="18" x="3" y="3" rx="2"/><path d="M9 3v18"/></svg></button>
+<div class="fd-sidebar-scrim" hidden></div>
+  <div id="fd-toc-popover">
+    <button type="button" class="fd-toc-trigger" aria-expanded="false" aria-controls="fd-toc-mobile" title="On this page">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="fd-icon "><path d="M8 6h13"/><path d="M8 12h13"/><path d="M8 18h13"/><path d="M3 6h.01"/><path d="M3 12h.01"/><path d="M3 18h.01"/></svg><span>On this page</span><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="fd-icon "><path d="m6 9 6 6 6-6"/></svg>
+    </button>
+    <div id="fd-toc-mobile" hidden><ul class="fd-toc-list">
+  <li class="fd-toc-item" data-depth="1">
+    <a href="#cores">Cores</a>
+  </li>
+  <li class="fd-toc-item" data-depth="2">
+    <a href="#asof-backward">asof-backward</a>
+  </li>
+  <li class="fd-toc-item" data-depth="2">
+    <a href="#time-bucket-key">time-bucket-key</a>
+  </li>
+  <li class="fd-toc-item" data-depth="2">
+    <a href="#rolling-moments">rolling-moments</a>
+  </li>
+  <li class="fd-toc-item" data-depth="2">
+    <a href="#rolling-extremum">rolling-extremum</a>
+  </li>
+  <li class="fd-toc-item" data-depth="2">
+    <a href="#grid-sampled-variance">grid-sampled-variance</a>
+  </li>
+  <li class="fd-toc-item" data-depth="2">
+    <a href="#rolling-window">rolling-window</a>
+  </li>
+  <li class="fd-toc-item" data-depth="2">
+    <a href="#partition-scan">partition-scan</a>
+  </li>
+  <li class="fd-toc-item" data-depth="2">
+    <a href="#partition-skip">partition-skip</a>
+  </li>
+  <li class="fd-toc-item" data-depth="1">
+    <a href="#operation-and-error-codes">Operation and error codes</a>
+  </li>
+  <li class="fd-toc-item" data-depth="1">
+    <a href="#tiles">Tiles</a>
+  </li>
+  <li class="fd-toc-item" data-depth="2">
+    <a href="#asof-join">asof-join</a>
+  </li>
+  <li class="fd-toc-item" data-depth="2">
+    <a href="#time-bars">time-bars</a>
+  </li>
+  <li class="fd-toc-item" data-depth="2">
+    <a href="#rolling">rolling</a>
+  </li>
+  <li class="fd-toc-item" data-depth="2">
+    <a href="#realized-variance">realized-variance</a>
+  </li>
+  <li class="fd-toc-item" data-depth="2">
+    <a href="#rolling-row">rolling-row</a>
+  </li>
+  <li class="fd-toc-item" data-depth="2">
+    <a href="#cumulative">cumulative</a>
+  </li>
+  <li class="fd-toc-item" data-depth="2">
+    <a href="#difference">difference</a>
+  </li>
+  <li class="fd-toc-item" data-depth="2">
+    <a href="#sessions">sessions</a>
+  </li>
+  <li class="fd-toc-item" data-depth="2">
+    <a href="#skip-first">skip-first</a>
+  </li>
+</ul>
+</div>
+  </div>
+
+  <main id="fd-main">
+    <article class="fd-page">
+      <div class="fd-prose">
+  <section class="tex2jax_ignore mathjax_ignore" id="cores-and-tiles">
+<h1>Cores and tiles<a class="headerlink" href="#cores-and-tiles" title="Link to this heading">¶</a></h1>
+<p>The <code class="docutils literal notranslate"><span class="pre">dau-timeseries</span></code> config group declares eight cores and nine tiles in
+<code class="docutils literal notranslate"><span class="pre">dau_timeseries/config/dau-timeseries/cores.yaml</span></code>. The package’s
+<code class="docutils literal notranslate"><span class="pre">hydra.lernaplugins</span></code> entry point puts the group on the Hydra search path.
+Selecting it, with the override <code class="docutils literal notranslate"><span class="pre">+dau-timeseries=cores</span></code> or from a defaults
+list, composes each core into the ccflow <code class="docutils literal notranslate"><span class="pre">ModelRegistry</span></code> at
+<code class="docutils literal notranslate"><span class="pre">/dau-timeseries/&lt;core-name&gt;</span></code> and each tile at <code class="docutils literal notranslate"><span class="pre">/dau-timeseries/&lt;tile-name&gt;</span></code>,
+beside dau-core’s palette. Until the group is selected, none of them is in the
+registry.</p>
+<p>Every core here is a <code class="docutils literal notranslate"><span class="pre">CoreDefinition</span></code> of kind <code class="docutils literal notranslate"><span class="pre">operator</span></code> with
+<code class="docutils literal notranslate"><span class="pre">source_package:</span> <span class="pre">dau_timeseries.hdl</span></code>. Every golden is in
+<code class="docutils literal notranslate"><span class="pre">dau_timeseries.temporal</span></code>, and every bench in <code class="docutils literal notranslate"><span class="pre">dau_timeseries.tests</span></code>.
+Field names follow dau-core’s
+<a class="reference external" href="https://github.com/dau-dev/dau-core/blob/main/docs/src/reference/core-definition.md"><code class="docutils literal notranslate"><span class="pre">CoreDefinition</span></code> reference</a>
+and <a class="reference external" href="https://github.com/dau-dev/dau-core/blob/main/docs/src/reference/tile-catalog.md">tile catalog</a>.</p>
+<section id="cores">
+<h2>Cores<a class="headerlink" href="#cores" title="Link to this heading">¶</a></h2>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Core</p></th>
+<th class="head"><p>What it computes</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">asof-backward</span></code></p></td>
+<td><p>Keyed backward as-of join over one merged stream, with an optional tolerance</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">time-bucket-key</span></code></p></td>
+<td><p>Rewrites a row’s key to <code class="docutils literal notranslate"><span class="pre">(key,</span> <span class="pre">time</span> <span class="pre">bucket)</span></code> for a grouped aggregator</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">rolling-moments</span></code></p></td>
+<td><p>Count, sum and sum of squares over the last <code class="docutils literal notranslate"><span class="pre">WINDOW</span></code> values of each key</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">rolling-extremum</span></code></p></td>
+<td><p>Rolling maximum or minimum over the last <code class="docutils literal notranslate"><span class="pre">WINDOW</span></code> values of each key</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">grid-sampled-variance</span></code></p></td>
+<td><p>Per key, the sum of squared changes of a value sampled on a time grid</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">rolling-window</span></code></p></td>
+<td><p>Writes a rolling sum, minimum or maximum of one field into another</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">partition-scan</span></code></p></td>
+<td><p>Writes a running function of one field into another</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">partition-skip</span></code></p></td>
+<td><p>Drops the first <code class="docutils literal notranslate"><span class="pre">cfg_count</span></code> rows of each key</p></td>
+</tr>
+</tbody>
+</table>
+<p>The row stages, <code class="docutils literal notranslate"><span class="pre">rolling-window</span></code>, <code class="docutils literal notranslate"><span class="pre">partition-scan</span></code> and <code class="docutils literal notranslate"><span class="pre">partition-skip</span></code>, work
+on quad rows: four int32 fields in two 64-bit words, <code class="docutils literal notranslate"><span class="pre">w0</span> <span class="pre">=</span> <span class="pre">{field1,</span> <span class="pre">field0}</span></code>
+and <code class="docutils literal notranslate"><span class="pre">w1</span> <span class="pre">=</span> <span class="pre">{field3,</span> <span class="pre">field2}</span></code>, with field 0 the partition key. Rows are staged
+grouped by partition, so a key change or a new batch starts fresh state.
+Config ports latch on a batch’s first row.</p>
+<section id="asof-backward">
+<h3><code class="docutils literal notranslate"><span class="pre">asof-backward</span></code><a class="headerlink" href="#asof-backward" title="Link to this heading">¶</a></h3>
+<p>Keyed backward as-of join over one stream of build and probe records, merged by the host and sorted by key and time, with the build record first on a tie. Each probe is joined to the latest build with the same key at or before its time, optionally within <code class="docutils literal notranslate"><span class="pre">cfg_tolerance</span></code>, and a probe with no match is dropped. A record is three words: <code class="docutils literal notranslate"><span class="pre">{rec_type,</span> <span class="pre">key}</span></code>, the time, and two int32 payload fields. A joined row is four words. A record torn by <code class="docutils literal notranslate"><span class="pre">input_last</span></code> is <code class="docutils literal notranslate"><span class="pre">ERR_STREAM</span></code>.</p>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Field</p></th>
+<th class="head"><p>Value</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>Module</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">dau_asof_backward</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p>Golden</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">dau_timeseries.temporal:keyed_asof_join_rows</span></code></p></td>
+</tr>
+<tr class="row-even"><td><p>Bench</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">dau_timeseries.tests.dau_asof_backward_tb</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p>Contract</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">row-stream</span></code></p></td>
+</tr>
+<tr class="row-even"><td><p>Words per input record</p></td>
+<td><p>3</p></td>
+</tr>
+<tr class="row-odd"><td><p>Words per output record</p></td>
+<td><p>4</p></td>
+</tr>
+<tr class="row-even"><td><p>Declared ingest</p></td>
+<td><p>1 row per 8 cycles</p></td>
+</tr>
+<tr class="row-odd"><td><p>Closes out on success</p></td>
+<td><p>yes</p></td>
+</tr>
+<tr class="row-even"><td><p>Resource points</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">xc7a200tfbg484-2</span></code>, <code class="docutils literal notranslate"><span class="pre">xc7k325tffg900-2</span></code></p></td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="time-bucket-key">
+<h3><code class="docutils literal notranslate"><span class="pre">time-bucket-key</span></code><a class="headerlink" href="#time-bucket-key" title="Link to this heading">¶</a></h3>
+<p>Replaces a row’s partition key with a composite <code class="docutils literal notranslate"><span class="pre">{partition,</span> <span class="pre">time</span> <span class="pre">&gt;&gt;</span> <span class="pre">cfg_bucket_shift}</span></code> key, so a downstream grouped aggregator produces fixed-width time windows per partition. A partition or bucket that does not fit its bits is <code class="docutils literal notranslate"><span class="pre">ERR_RANGE</span></code>. Mid-lane: silent on success, one row out per row in, with <code class="docutils literal notranslate"><span class="pre">PAYLOAD_WORDS</span></code> 64-bit payload words after the time word passed through.</p>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Field</p></th>
+<th class="head"><p>Value</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>Module</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">dau_time_bucket_key</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p>Golden</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">dau_timeseries.temporal:time_bucket_key_rows</span></code></p></td>
+</tr>
+<tr class="row-even"><td><p>Bench</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">dau_timeseries.tests.dau_time_bucket_key_tb</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p>Contract</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">row-stream</span></code></p></td>
+</tr>
+<tr class="row-even"><td><p>Words per input record</p></td>
+<td><p>3 + <code class="docutils literal notranslate"><span class="pre">PAYLOAD_WORDS</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p>Words per output record</p></td>
+<td><p>2 + <code class="docutils literal notranslate"><span class="pre">PAYLOAD_WORDS</span></code></p></td>
+</tr>
+<tr class="row-even"><td><p>Declared ingest</p></td>
+<td><p>1 row per 7 cycles</p></td>
+</tr>
+<tr class="row-odd"><td><p>Closes out on success</p></td>
+<td><p>no</p></td>
+</tr>
+<tr class="row-even"><td><p>Resource points</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">xc7a200tfbg484-2</span></code>, <code class="docutils literal notranslate"><span class="pre">xc7k325tffg900-2</span></code></p></td>
+</tr>
+</tbody>
+</table>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Parameter</p></th>
+<th class="head"><p>Default</p></th>
+<th class="head"><p>Allowed</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">BUCKET_BITS</span></code></p></td>
+<td><p>16</p></td>
+<td><p>1 to 31</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">KEY_WIDTH</span></code></p></td>
+<td><p>int32</p></td>
+<td><p>int32</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">PAYLOAD_WORDS</span></code></p></td>
+<td><p>0</p></td>
+<td><p>0 to 16</p></td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="rolling-moments">
+<h3><code class="docutils literal notranslate"><span class="pre">rolling-moments</span></code><a class="headerlink" href="#rolling-moments" title="Link to this heading">¶</a></h3>
+<p>For each full window of the last <code class="docutils literal notranslate"><span class="pre">WINDOW</span></code> values of a key, emits the count, sum and sum of squares, from which the host computes a rolling sum, mean, variance or standard deviation. Rows before the window fills are dropped. The host must keep <code class="docutils literal notranslate"><span class="pre">WINDOW</span> <span class="pre">*</span> <span class="pre">max(|value|)**2</span></code> within int64, because the core cannot check it.</p>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Field</p></th>
+<th class="head"><p>Value</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>Module</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">dau_rolling_moments</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p>Golden</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">dau_timeseries.temporal:rolling_moments</span></code></p></td>
+</tr>
+<tr class="row-even"><td><p>Bench</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">dau_timeseries.tests.dau_rolling_moments_tb</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p>Contract</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">row-stream</span></code></p></td>
+</tr>
+<tr class="row-even"><td><p>Words per input record</p></td>
+<td><p>1</p></td>
+</tr>
+<tr class="row-odd"><td><p>Words per output record</p></td>
+<td><p>3</p></td>
+</tr>
+<tr class="row-even"><td><p>Declared ingest</p></td>
+<td><p>1 row per 8 cycles</p></td>
+</tr>
+<tr class="row-odd"><td><p>Closes out on success</p></td>
+<td><p>yes</p></td>
+</tr>
+<tr class="row-even"><td><p>Resource points</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">xc7a200tfbg484-2</span></code>, <code class="docutils literal notranslate"><span class="pre">xc7k325tffg900-2</span></code></p></td>
+</tr>
+</tbody>
+</table>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Parameter</p></th>
+<th class="head"><p>Default</p></th>
+<th class="head"><p>Allowed</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">WINDOW</span></code></p></td>
+<td><p>4</p></td>
+<td><p>2 or more</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">VALUE_WIDTH</span></code></p></td>
+<td><p>int32</p></td>
+<td><p>int32</p></td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="rolling-extremum">
+<h3><code class="docutils literal notranslate"><span class="pre">rolling-extremum</span></code><a class="headerlink" href="#rolling-extremum" title="Link to this heading">¶</a></h3>
+<p>Rolling maximum (<code class="docutils literal notranslate"><span class="pre">FIND_MAX=1</span></code>) or minimum (<code class="docutils literal notranslate"><span class="pre">FIND_MAX=0</span></code>) over the last <code class="docutils literal notranslate"><span class="pre">WINDOW</span></code> values of a key, as a segmented network of <code class="docutils literal notranslate"><span class="pre">log2(WINDOW)</span></code> stages. Rows before the window fills are dropped. <code class="docutils literal notranslate"><span class="pre">VALUE_WIDTH</span></code> and <code class="docutils literal notranslate"><span class="pre">RECORD_WORDS</span></code> select 32-bit values in one word or 64-bit values in two. The golden is <code class="docutils literal notranslate"><span class="pre">rolling_max</span></code>, and the bench also checks the minimum build against <code class="docutils literal notranslate"><span class="pre">rolling_min</span></code>.</p>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Field</p></th>
+<th class="head"><p>Value</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>Module</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">dau_rolling_extremum</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p>Golden</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">dau_timeseries.temporal:rolling_max</span></code></p></td>
+</tr>
+<tr class="row-even"><td><p>Bench</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">dau_timeseries.tests.dau_rolling_extremum_tb</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p>Contract</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">row-stream</span></code></p></td>
+</tr>
+<tr class="row-even"><td><p>Words per input record</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">RECORD_WORDS</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p>Words per output record</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">RECORD_WORDS</span></code></p></td>
+</tr>
+<tr class="row-even"><td><p>Declared ingest</p></td>
+<td><p>1 row per 2 cycles</p></td>
+</tr>
+<tr class="row-odd"><td><p>Closes out on success</p></td>
+<td><p>no</p></td>
+</tr>
+<tr class="row-even"><td><p>Resource points</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">xc7a200tfbg484-2</span></code>, <code class="docutils literal notranslate"><span class="pre">xc7k325tffg900-2</span></code></p></td>
+</tr>
+</tbody>
+</table>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Parameter</p></th>
+<th class="head"><p>Default</p></th>
+<th class="head"><p>Allowed</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">WINDOW</span></code></p></td>
+<td><p>4</p></td>
+<td><p>2 to 256, a power of two</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">VALUE_WIDTH</span></code></p></td>
+<td><p>int32</p></td>
+<td><p>int32, int64</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">RECORD_WORDS</span></code></p></td>
+<td><p>1</p></td>
+<td><p>1, 2</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">FIND_MAX</span></code></p></td>
+<td><p>1</p></td>
+<td><p>0, 1</p></td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="grid-sampled-variance">
+<h3><code class="docutils literal notranslate"><span class="pre">grid-sampled-variance</span></code><a class="headerlink" href="#grid-sampled-variance" title="Link to this heading">¶</a></h3>
+<p>Per key, samples <code class="docutils literal notranslate"><span class="pre">payload_a</span> <span class="pre">+</span> <span class="pre">payload_b</span></code> of the build records of an <code class="docutils literal notranslate"><span class="pre">asof-backward</span></code> stream on the grid <code class="docutils literal notranslate"><span class="pre">i</span> <span class="pre">*</span> <span class="pre">2**cfg_shift</span></code> for <code class="docutils literal notranslate"><span class="pre">i</span></code> up to <code class="docutils literal notranslate"><span class="pre">cfg_last</span></code>, and emits one two-word record with the number of consecutive sampled pairs and the sum of their squared changes. A sum past int64 is <code class="docutils literal notranslate"><span class="pre">ERR_RANGE</span></code>.</p>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Field</p></th>
+<th class="head"><p>Value</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>Module</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">dau_grid_sampled_variance</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p>Golden</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">dau_timeseries.temporal:grid_sampled_variance</span></code></p></td>
+</tr>
+<tr class="row-even"><td><p>Bench</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">dau_timeseries.tests.dau_grid_sampled_variance_tb</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p>Contract</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">row-stream</span></code></p></td>
+</tr>
+<tr class="row-even"><td><p>Words per input record</p></td>
+<td><p>3</p></td>
+</tr>
+<tr class="row-odd"><td><p>Words per output record</p></td>
+<td><p>2</p></td>
+</tr>
+<tr class="row-even"><td><p>Declared ingest</p></td>
+<td><p>1 row per 3 cycles</p></td>
+</tr>
+<tr class="row-odd"><td><p>Closes out on success</p></td>
+<td><p>yes</p></td>
+</tr>
+<tr class="row-even"><td><p>Resource points</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">xc7a200tfbg484-2</span></code>, <code class="docutils literal notranslate"><span class="pre">xc7k325tffg900-2</span></code></p></td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="rolling-window">
+<h3><code class="docutils literal notranslate"><span class="pre">rolling-window</span></code><a class="headerlink" href="#rolling-window" title="Link to this heading">¶</a></h3>
+<p>Row stage. Writes the rolling sum, minimum or maximum (<code class="docutils literal notranslate"><span class="pre">cfg_op</span></code>) of field <code class="docutils literal notranslate"><span class="pre">cfg_src_field</span></code> over the last <code class="docutils literal notranslate"><span class="pre">WINDOW</span></code> rows of the partition into field <code class="docutils literal notranslate"><span class="pre">cfg_dst_field</span></code>. A partition’s first rows take the partial window, as polars does with <code class="docutils literal notranslate"><span class="pre">min_samples=1</span></code>. A sum outside int32 is <code class="docutils literal notranslate"><span class="pre">ERR_RANGE</span></code>, and <code class="docutils literal notranslate"><span class="pre">cfg_op</span></code> 3 is <code class="docutils literal notranslate"><span class="pre">ERR_CONFIG</span></code>.</p>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Field</p></th>
+<th class="head"><p>Value</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>Module</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">dau_rolling_window</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p>Golden</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">dau_timeseries.temporal:rolling_window_rows</span></code></p></td>
+</tr>
+<tr class="row-even"><td><p>Bench</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">dau_timeseries.tests.dau_rolling_window_tb</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p>Contract</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">row-stream</span></code></p></td>
+</tr>
+<tr class="row-even"><td><p>Words per input record</p></td>
+<td><p>2</p></td>
+</tr>
+<tr class="row-odd"><td><p>Words per output record</p></td>
+<td><p>same as input</p></td>
+</tr>
+<tr class="row-even"><td><p>Declared ingest</p></td>
+<td><p>1 row per 2 cycles</p></td>
+</tr>
+<tr class="row-odd"><td><p>Closes out on success</p></td>
+<td><p>no</p></td>
+</tr>
+<tr class="row-even"><td><p>Config operators</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">cfg_op</span></code>: <code class="docutils literal notranslate"><span class="pre">dau_timeseries.temporal:RollingOp</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p>Resource points</p></td>
+<td><p>none yet</p></td>
+</tr>
+</tbody>
+</table>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Parameter</p></th>
+<th class="head"><p>Default</p></th>
+<th class="head"><p>Allowed</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">WINDOW</span></code></p></td>
+<td><p>4</p></td>
+<td><p>2 to 256, a power of two</p></td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="partition-scan">
+<h3><code class="docutils literal notranslate"><span class="pre">partition-scan</span></code><a class="headerlink" href="#partition-scan" title="Link to this heading">¶</a></h3>
+<p>Row stage. Writes a running function of field <code class="docutils literal notranslate"><span class="pre">cfg_src_field</span></code> over the partition’s rows so far into field <code class="docutils literal notranslate"><span class="pre">cfg_dst_field</span></code>: a difference, cumulative sum, count, maximum or minimum, a gap flag or session number against <code class="docutils literal notranslate"><span class="pre">cfg_threshold</span></code>, a counter increase, or the previous value. A partition’s first row takes <code class="docutils literal notranslate"><span class="pre">cfg_fill</span></code> where polars would leave a null. A result outside int32 is <code class="docutils literal notranslate"><span class="pre">ERR_RANGE</span></code>, and <code class="docutils literal notranslate"><span class="pre">cfg_op</span></code> 9 to 15 is <code class="docutils literal notranslate"><span class="pre">ERR_CONFIG</span></code>.</p>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Field</p></th>
+<th class="head"><p>Value</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>Module</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">dau_partition_scan</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p>Golden</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">dau_timeseries.temporal:partition_scan_rows</span></code></p></td>
+</tr>
+<tr class="row-even"><td><p>Bench</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">dau_timeseries.tests.dau_partition_scan_tb</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p>Contract</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">row-stream</span></code></p></td>
+</tr>
+<tr class="row-even"><td><p>Words per input record</p></td>
+<td><p>2</p></td>
+</tr>
+<tr class="row-odd"><td><p>Words per output record</p></td>
+<td><p>same as input</p></td>
+</tr>
+<tr class="row-even"><td><p>Declared ingest</p></td>
+<td><p>1 row per 2 cycles</p></td>
+</tr>
+<tr class="row-odd"><td><p>Closes out on success</p></td>
+<td><p>no</p></td>
+</tr>
+<tr class="row-even"><td><p>Config operators</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">cfg_op</span></code>: <code class="docutils literal notranslate"><span class="pre">dau_timeseries.temporal:ScanOp</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p>Resource points</p></td>
+<td><p>none yet</p></td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="partition-skip">
+<h3><code class="docutils literal notranslate"><span class="pre">partition-skip</span></code><a class="headerlink" href="#partition-skip" title="Link to this heading">¶</a></h3>
+<p>Filter stage. Drops the first <code class="docutils literal notranslate"><span class="pre">cfg_count</span></code> rows of each partition and forwards the rest unchanged. A batch that forwards no rows still closes out.</p>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Field</p></th>
+<th class="head"><p>Value</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>Module</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">dau_partition_skip</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p>Golden</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">dau_timeseries.temporal:partition_skip_rows</span></code></p></td>
+</tr>
+<tr class="row-even"><td><p>Bench</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">dau_timeseries.tests.dau_partition_skip_tb</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p>Contract</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">row-stream</span></code></p></td>
+</tr>
+<tr class="row-even"><td><p>Words per input record</p></td>
+<td><p>2</p></td>
+</tr>
+<tr class="row-odd"><td><p>Words per output record</p></td>
+<td><p>same as input</p></td>
+</tr>
+<tr class="row-even"><td><p>Declared ingest</p></td>
+<td><p>1 row per 2 cycles</p></td>
+</tr>
+<tr class="row-odd"><td><p>Closes out on success</p></td>
+<td><p>no</p></td>
+</tr>
+<tr class="row-even"><td><p>Resource points</p></td>
+<td><p>none yet</p></td>
+</tr>
+</tbody>
+</table>
+</section>
+</section>
+<section id="operation-and-error-codes">
+<h2>Operation and error codes<a class="headerlink" href="#operation-and-error-codes" title="Link to this heading">¶</a></h2>
+<p>The values of each enum are the wire encoding of the port it describes.</p>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Enum</p></th>
+<th class="head"><p>Port</p></th>
+<th class="head"><p>Members</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">RollingOp</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">rolling-window</span></code> <code class="docutils literal notranslate"><span class="pre">cfg_op</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">SUM</span></code> 0, <code class="docutils literal notranslate"><span class="pre">MIN</span></code> 1, <code class="docutils literal notranslate"><span class="pre">MAX</span></code> 2</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">ScanOp</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">partition-scan</span></code> <code class="docutils literal notranslate"><span class="pre">cfg_op</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">DIFF</span></code> 0, <code class="docutils literal notranslate"><span class="pre">CUM_SUM</span></code> 1, <code class="docutils literal notranslate"><span class="pre">CUM_COUNT</span></code> 2, <code class="docutils literal notranslate"><span class="pre">CUM_MAX</span></code> 3, <code class="docutils literal notranslate"><span class="pre">CUM_MIN</span></code> 4, <code class="docutils literal notranslate"><span class="pre">GAP</span></code> 5, <code class="docutils literal notranslate"><span class="pre">SESSION</span></code> 6, <code class="docutils literal notranslate"><span class="pre">INCREASE</span></code> 7, <code class="docutils literal notranslate"><span class="pre">SHIFT</span></code> 8</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">RowStageErrorCode</span></code></p></td>
+<td><p>row stages’ <code class="docutils literal notranslate"><span class="pre">status_error_code</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">OK</span></code> 0, <code class="docutils literal notranslate"><span class="pre">CONFIG</span></code> 1, <code class="docutils literal notranslate"><span class="pre">STREAM</span></code> 2, <code class="docutils literal notranslate"><span class="pre">RANGE</span></code> 4</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">GridVarianceErrorCode</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">grid-sampled-variance</span></code> <code class="docutils literal notranslate"><span class="pre">status_error_code</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">OK</span></code> 0, <code class="docutils literal notranslate"><span class="pre">STREAM</span></code> 2, <code class="docutils literal notranslate"><span class="pre">RANGE</span></code> 3</p></td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="tiles">
+<h2>Tiles<a class="headerlink" href="#tiles" title="Link to this heading">¶</a></h2>
+<p>Each tile lists the polars shapes it answers. A shape’s placeholder columns
+match the query’s columns. An argument is a number the shape reads where
+polars takes one, and a literal is a placeholder column that matches a
+literal in the query. Where a shape selects a config operator, it is given in
+parentheses.</p>
+<section id="asof-join">
+<h3><code class="docutils literal notranslate"><span class="pre">asof-join</span></code><a class="headerlink" href="#asof-join" title="Link to this heading">¶</a></h3>
+<p>Attaches to each row the latest row of a second table with the same key at or before its time, and drops rows with no match. The host merges the two tables into one stream in key and time order.</p>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Field</p></th>
+<th class="head"><p>Value</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>Kind</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">join</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p>Cores</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">asof-backward</span></code></p></td>
+</tr>
+</tbody>
+</table>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">frame.join_asof(other,</span> <span class="pre">on=&quot;time&quot;,</span> <span class="pre">by=&quot;key&quot;,</span> <span class="pre">strategy=&quot;backward&quot;).filter(pl.col(&quot;payload&quot;).is_not_null())</span></code></p></li>
+</ul>
+</section>
+<section id="time-bars">
+<h3><code class="docutils literal notranslate"><span class="pre">time-bars</span></code><a class="headerlink" href="#time-bars" title="Link to this heading">¶</a></h3>
+<p>First, last, minimum, maximum and sum of up to three columns, sums of up to sixteen 64-bit columns, and the row count, per key over fixed-width time windows. The host stages time so each window starts on a power of two. <code class="docutils literal notranslate"><span class="pre">grouped-field-aggregation</span></code> is a dau-core core.</p>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Field</p></th>
+<th class="head"><p>Value</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>Kind</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">grouped-aggregate</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p>Cores</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">time-bucket-key</span></code>, <code class="docutils literal notranslate"><span class="pre">grouped-field-aggregation</span></code></p></td>
+</tr>
+<tr class="row-even"><td><p>Arguments</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">width</span></code></p></td>
+</tr>
+</tbody>
+</table>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">frame.group_by_dynamic(&quot;time&quot;,</span> <span class="pre">every=f&quot;{width}i&quot;,</span> <span class="pre">group_by=&quot;key&quot;).agg(pl.col(&quot;value&quot;).first())</span></code></p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">frame.group_by_dynamic(&quot;time&quot;,</span> <span class="pre">every=f&quot;{width}i&quot;,</span> <span class="pre">group_by=&quot;key&quot;).agg(pl.col(&quot;value&quot;).last())</span></code></p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">frame.group_by_dynamic(&quot;time&quot;,</span> <span class="pre">every=f&quot;{width}i&quot;,</span> <span class="pre">group_by=&quot;key&quot;).agg(pl.col(&quot;value&quot;).min())</span></code></p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">frame.group_by_dynamic(&quot;time&quot;,</span> <span class="pre">every=f&quot;{width}i&quot;,</span> <span class="pre">group_by=&quot;key&quot;).agg(pl.col(&quot;value&quot;).max())</span></code></p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">frame.group_by_dynamic(&quot;time&quot;,</span> <span class="pre">every=f&quot;{width}i&quot;,</span> <span class="pre">group_by=&quot;key&quot;).agg(pl.col(&quot;value&quot;).sum())</span></code></p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">frame.group_by_dynamic(&quot;time&quot;,</span> <span class="pre">every=f&quot;{width}i&quot;,</span> <span class="pre">group_by=&quot;key&quot;).agg(pl.len())</span></code></p></li>
+</ul>
+</section>
+<section id="rolling">
+<h3><code class="docutils literal notranslate"><span class="pre">rolling</span></code><a class="headerlink" href="#rolling" title="Link to this heading">¶</a></h3>
+<p>Rolling sum, mean, variance and standard deviation over the last <code class="docutils literal notranslate"><span class="pre">window</span></code> rows of each partition. The core returns the count, sum and sum of squares of each full window, and the host divides.</p>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Field</p></th>
+<th class="head"><p>Value</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>Kind</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">window</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p>Cores</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">rolling-moments</span></code></p></td>
+</tr>
+<tr class="row-even"><td><p>Arguments</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">window</span></code></p></td>
+</tr>
+</tbody>
+</table>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">pl.col(&quot;value&quot;).rolling_sum(window_size=window).over(&quot;partition&quot;)</span></code></p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">pl.col(&quot;value&quot;).rolling_mean(window_size=window).over(&quot;partition&quot;)</span></code></p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">pl.col(&quot;value&quot;).rolling_var(window_size=window).over(&quot;partition&quot;)</span></code></p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">pl.col(&quot;value&quot;).rolling_std(window_size=window).over(&quot;partition&quot;)</span></code></p></li>
+</ul>
+</section>
+<section id="realized-variance">
+<h3><code class="docutils literal notranslate"><span class="pre">realized-variance</span></code><a class="headerlink" href="#realized-variance" title="Link to this heading">¶</a></h3>
+<p>Per key, the sum of squared changes of <code class="docutils literal notranslate"><span class="pre">a</span> <span class="pre">+</span> <span class="pre">b</span></code> sampled on an evenly spaced time grid, each point taking the key’s latest row at or before it, and the number of changes summed. The host stages time so the grid starts at zero and its interval is a power of two.</p>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Field</p></th>
+<th class="head"><p>Value</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>Kind</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">grouped-aggregate</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p>Cores</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">grid-sampled-variance</span></code></p></td>
+</tr>
+<tr class="row-even"><td><p>Arguments</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">interval</span></code>, <code class="docutils literal notranslate"><span class="pre">points</span></code></p></td>
+</tr>
+</tbody>
+</table>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">frame.select(&quot;key&quot;).unique(maintain_order=True).join(pl.LazyFrame({&quot;time&quot;:</span> <span class="pre">pl.int_range(0,</span> <span class="pre">points,</span> <span class="pre">eager=True)</span> <span class="pre">*</span> <span class="pre">interval}),</span> <span class="pre">how=&quot;cross&quot;,</span> <span class="pre">maintain_order=&quot;left_right&quot;).join_asof(frame,</span> <span class="pre">on=&quot;time&quot;,</span> <span class="pre">by=&quot;key&quot;).group_by(&quot;key&quot;,</span> <span class="pre">maintain_order=True).agg(((pl.col(&quot;a&quot;)</span> <span class="pre">+</span> <span class="pre">pl.col(&quot;b&quot;)).diff()</span> <span class="pre">**</span> <span class="pre">2).sum().alias(&quot;total&quot;),</span> <span class="pre">(pl.col(&quot;a&quot;)</span> <span class="pre">+</span> <span class="pre">pl.col(&quot;b&quot;)).diff().count().alias(&quot;count&quot;))</span></code></p></li>
+</ul>
+</section>
+<section id="rolling-row">
+<h3><code class="docutils literal notranslate"><span class="pre">rolling-row</span></code><a class="headerlink" href="#rolling-row" title="Link to this heading">¶</a></h3>
+<p>Writes the rolling sum, minimum or maximum of a column into each row. The shapes without <code class="docutils literal notranslate"><span class="pre">min_samples=1</span></code> are null on each partition’s first <code class="docutils literal notranslate"><span class="pre">window</span> <span class="pre">-</span> <span class="pre">1</span></code> rows, and run on the same stage when the query drops those rows.</p>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Field</p></th>
+<th class="head"><p>Value</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>Kind</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">map</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p>Cores</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">rolling-window</span></code></p></td>
+</tr>
+<tr class="row-even"><td><p>Arguments</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">window</span></code></p></td>
+</tr>
+</tbody>
+</table>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">pl.col(&quot;value&quot;).rolling_sum(window_size=window,</span> <span class="pre">min_samples=1).over(&quot;partition&quot;)</span></code> (cfg_op=SUM)</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">pl.col(&quot;value&quot;).rolling_min(window_size=window,</span> <span class="pre">min_samples=1).over(&quot;partition&quot;)</span></code> (cfg_op=MIN)</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">pl.col(&quot;value&quot;).rolling_max(window_size=window,</span> <span class="pre">min_samples=1).over(&quot;partition&quot;)</span></code> (cfg_op=MAX)</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">pl.col(&quot;value&quot;).rolling_sum(window_size=window).over(&quot;partition&quot;)</span></code> (cfg_op=SUM), null on the first <code class="docutils literal notranslate"><span class="pre">window</span> <span class="pre">-</span> <span class="pre">1</span></code> rows</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">pl.col(&quot;value&quot;).rolling_min(window_size=window).over(&quot;partition&quot;)</span></code> (cfg_op=MIN), null on the first <code class="docutils literal notranslate"><span class="pre">window</span> <span class="pre">-</span> <span class="pre">1</span></code> rows</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">pl.col(&quot;value&quot;).rolling_max(window_size=window).over(&quot;partition&quot;)</span></code> (cfg_op=MAX), null on the first <code class="docutils literal notranslate"><span class="pre">window</span> <span class="pre">-</span> <span class="pre">1</span></code> rows</p></li>
+</ul>
+</section>
+<section id="cumulative">
+<h3><code class="docutils literal notranslate"><span class="pre">cumulative</span></code><a class="headerlink" href="#cumulative" title="Link to this heading">¶</a></h3>
+<p>Writes the running sum, count, maximum or minimum of a column over the partition’s rows so far into each row.</p>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Field</p></th>
+<th class="head"><p>Value</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>Kind</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">map</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p>Cores</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">partition-scan</span></code></p></td>
+</tr>
+</tbody>
+</table>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">pl.col(&quot;value&quot;).cum_sum().over(&quot;partition&quot;)</span></code> (cfg_op=CUM_SUM)</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">pl.col(&quot;value&quot;).cum_count().over(&quot;partition&quot;)</span></code> (cfg_op=CUM_COUNT)</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">pl.col(&quot;value&quot;).cum_max().over(&quot;partition&quot;)</span></code> (cfg_op=CUM_MAX)</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">pl.col(&quot;value&quot;).cum_min().over(&quot;partition&quot;)</span></code> (cfg_op=CUM_MIN)</p></li>
+</ul>
+</section>
+<section id="difference">
+<h3><code class="docutils literal notranslate"><span class="pre">difference</span></code><a class="headerlink" href="#difference" title="Link to this heading">¶</a></h3>
+<p>Writes a column’s change from the partition’s previous row, the previous row’s value, or the increase of a counter that may reset, with the literal <code class="docutils literal notranslate"><span class="pre">fill</span></code> on each partition’s first row.</p>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Field</p></th>
+<th class="head"><p>Value</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>Kind</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">map</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p>Cores</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">partition-scan</span></code></p></td>
+</tr>
+<tr class="row-even"><td><p>Literals</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">fill</span></code></p></td>
+</tr>
+</tbody>
+</table>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">pl.col(&quot;value&quot;).diff().over(&quot;partition&quot;).fill_null(pl.col(&quot;fill&quot;))</span></code> (cfg_op=DIFF)</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">pl.col(&quot;value&quot;).shift(1).over(&quot;partition&quot;).fill_null(pl.col(&quot;fill&quot;))</span></code> (cfg_op=SHIFT)</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">pl.when(pl.col(&quot;value&quot;).diff()</span> <span class="pre">&lt;</span> <span class="pre">0).then(pl.col(&quot;value&quot;)).otherwise(pl.col(&quot;value&quot;).diff()).over(&quot;partition&quot;).fill_null(pl.col(&quot;fill&quot;))</span></code> (cfg_op=INCREASE)</p></li>
+</ul>
+</section>
+<section id="sessions">
+<h3><code class="docutils literal notranslate"><span class="pre">sessions</span></code><a class="headerlink" href="#sessions" title="Link to this heading">¶</a></h3>
+<p>Writes whether a row’s time is more than <code class="docutils literal notranslate"><span class="pre">max_gap</span></code> after the partition’s previous row, or the running number of such gaps, a session number from 0.</p>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Field</p></th>
+<th class="head"><p>Value</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>Kind</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">map</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p>Cores</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">partition-scan</span></code></p></td>
+</tr>
+<tr class="row-even"><td><p>Literals</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">max_gap</span></code></p></td>
+</tr>
+</tbody>
+</table>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">(pl.col(&quot;time&quot;).diff().over(&quot;partition&quot;)</span> <span class="pre">&gt;</span> <span class="pre">pl.col(&quot;max_gap&quot;)).fill_null(False)</span></code> (cfg_op=GAP)</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">(pl.col(&quot;time&quot;).diff()</span> <span class="pre">&gt;</span> <span class="pre">pl.col(&quot;max_gap&quot;)).fill_null(False).cum_sum().over(&quot;partition&quot;)</span></code> (cfg_op=SESSION)</p></li>
+</ul>
+</section>
+<section id="skip-first">
+<h3><code class="docutils literal notranslate"><span class="pre">skip-first</span></code><a class="headerlink" href="#skip-first" title="Link to this heading">¶</a></h3>
+<p>Keeps the rows of each partition after its first <code class="docutils literal notranslate"><span class="pre">count</span></code> rows. After a rolling statistic with <code class="docutils literal notranslate"><span class="pre">min_samples=1</span></code>, it keeps only the full windows.</p>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Field</p></th>
+<th class="head"><p>Value</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>Kind</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">filter</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p>Cores</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">partition-skip</span></code></p></td>
+</tr>
+<tr class="row-even"><td><p>Literals</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">count</span></code></p></td>
+</tr>
+</tbody>
+</table>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">pl.int_range(pl.len()).over(&quot;partition&quot;)</span> <span class="pre">&gt;=</span> <span class="pre">pl.col(&quot;count&quot;)</span></code></p></li>
+</ul>
+</section>
+</section>
+</section>
+
+
+      </div>
+<nav class="fd-pagination" aria-label="Pagination">
+  <a class="fd-pagination-card fd-pagination-prev" href="../how-to/develop.html" title="Previous: Develop and contribute">
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="fd-icon "><path d="m15 18-6-6 6-6"/></svg>
+    <span class="fd-pagination-text">
+      <span class="fd-pagination-label">Previous</span>
+      <span class="fd-pagination-title">Develop and contribute</span>
+    </span>
+  </a>
+  <a class="fd-pagination-card fd-pagination-next" href="../explanation/why-the-cores-are-an-opt-in-group.html" title="Next: Why the cores are an opt-in group">
+    <span class="fd-pagination-text">
+      <span class="fd-pagination-label">Next</span>
+      <span class="fd-pagination-title">Why the cores are an opt-in group</span>
+    </span>
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="fd-icon "><path d="m9 18 6-6-6-6"/></svg>
+  </a>
+</nav>
+<footer id="fd-footer">
+  <p class="fd-footer-meta"><span>&#169; the dau-timeseries authors</span><span>Created using <a href="https://www.sphinx-doc.org/">Sphinx</a> 8.2.3.</span>
+  </p>
+</footer>
+    </article>
+  </main>
+<nav id="fd-toc" aria-label="On this page">
+  <div class="fd-toc-header">
+    <p class="fd-toc-title"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="fd-icon "><path d="M8 6h13"/><path d="M8 12h13"/><path d="M8 18h13"/><path d="M3 6h.01"/><path d="M3 12h.01"/><path d="M3 18h.01"/></svg>On this page</p>
+    <button type="button" class="fd-icon-button fd-toc-collapse" aria-label="Collapse page navigation" title="Collapse page navigation" aria-controls="fd-toc" aria-expanded="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="fd-icon "><rect width="18" height="18" x="3" y="3" rx="2"/><path d="M15 3v18"/></svg></button>
+  </div>
+  <div class="fd-toc-body"><svg class="fd-toc-rail" aria-hidden="true" preserveAspectRatio="none">
+      <path class="fd-toc-track" fill="none" />
+      <path class="fd-toc-thumb" fill="none" />
+    </svg><ul class="fd-toc-list">
+  <li class="fd-toc-item" data-depth="1">
+    <a href="#cores">Cores</a>
+  </li>
+  <li class="fd-toc-item" data-depth="2">
+    <a href="#asof-backward">asof-backward</a>
+  </li>
+  <li class="fd-toc-item" data-depth="2">
+    <a href="#time-bucket-key">time-bucket-key</a>
+  </li>
+  <li class="fd-toc-item" data-depth="2">
+    <a href="#rolling-moments">rolling-moments</a>
+  </li>
+  <li class="fd-toc-item" data-depth="2">
+    <a href="#rolling-extremum">rolling-extremum</a>
+  </li>
+  <li class="fd-toc-item" data-depth="2">
+    <a href="#grid-sampled-variance">grid-sampled-variance</a>
+  </li>
+  <li class="fd-toc-item" data-depth="2">
+    <a href="#rolling-window">rolling-window</a>
+  </li>
+  <li class="fd-toc-item" data-depth="2">
+    <a href="#partition-scan">partition-scan</a>
+  </li>
+  <li class="fd-toc-item" data-depth="2">
+    <a href="#partition-skip">partition-skip</a>
+  </li>
+  <li class="fd-toc-item" data-depth="1">
+    <a href="#operation-and-error-codes">Operation and error codes</a>
+  </li>
+  <li class="fd-toc-item" data-depth="1">
+    <a href="#tiles">Tiles</a>
+  </li>
+  <li class="fd-toc-item" data-depth="2">
+    <a href="#asof-join">asof-join</a>
+  </li>
+  <li class="fd-toc-item" data-depth="2">
+    <a href="#time-bars">time-bars</a>
+  </li>
+  <li class="fd-toc-item" data-depth="2">
+    <a href="#rolling">rolling</a>
+  </li>
+  <li class="fd-toc-item" data-depth="2">
+    <a href="#realized-variance">realized-variance</a>
+  </li>
+  <li class="fd-toc-item" data-depth="2">
+    <a href="#rolling-row">rolling-row</a>
+  </li>
+  <li class="fd-toc-item" data-depth="2">
+    <a href="#cumulative">cumulative</a>
+  </li>
+  <li class="fd-toc-item" data-depth="2">
+    <a href="#difference">difference</a>
+  </li>
+  <li class="fd-toc-item" data-depth="2">
+    <a href="#sessions">sessions</a>
+  </li>
+  <li class="fd-toc-item" data-depth="2">
+    <a href="#skip-first">skip-first</a>
+  </li>
+</ul>
+
+  </div>
+  <div class="fd-toc-actions">
+    <a class="fd-toc-action" href="https://github.com/dau-dev/dau-timeseries/edit/HEAD/docs/src/reference/cores-and-tiles.md" target="_blank" rel="noopener" title="Edit this page"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="fd-icon "><path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z"/></svg><span>Edit this page</span></a>
+    <a class="fd-toc-action" href="../../../_sources/docs/src/reference/cores-and-tiles.md.txt" rel="nofollow" title="View source"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="fd-icon "><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/></svg><span>View source</span></a>
+  </div>
+</nav>
+<button type="button" id="fd-toc-restore" class="fd-icon-button" aria-label="Expand page navigation" title="Expand page navigation" aria-controls="fd-toc" aria-expanded="false"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="fd-icon "><rect width="18" height="18" x="3" y="3" rx="2"/><path d="M15 3v18"/></svg></button>
+</div>
+<dialog id="fd-search-dialog" aria-label="Search">
+  <form class="fd-search-panel" method="dialog" role="search">
+    <div class="fd-search-field">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="fd-icon "><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+      <input type="search" id="fd-search-input" autocomplete="off" spellcheck="false" placeholder="Search documentation..." aria-label="Search" />
+      <kbd class="fd-kbd">Esc</kbd>
+    </div>
+    <div id="fd-search-results" role="listbox" aria-label="Search results"></div>
+    <p id="fd-search-empty" class="fd-search-empty" hidden>No results found.</p>
+  </form>
+</dialog>
+  </body>
+</html>
