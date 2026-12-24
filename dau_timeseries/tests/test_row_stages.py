@@ -10,14 +10,24 @@ import polars as pl
 import pytest
 
 from dau_timeseries.scans import partition_scan_expression
-from dau_timeseries.temporal import INT32_MAX, INT32_MIN, RollingOp, ScanOp, partition_scan_rows, partition_skip_rows, rolling_window_rows
+from dau_timeseries.temporal import (
+    INT32_MAX,
+    INT32_MIN,
+    RollingOp,
+    ScanOp,
+    TimeWindowOp,
+    partition_scan_rows,
+    partition_skip_rows,
+    rolling_time_window_rows,
+    rolling_window_rows,
+)
 from dau_timeseries.tests.streams import sorted_rows
 
 _FIELDS = ("f0", "f1", "f2", "f3")
 
 
-def _quad_rows(seed: int, rows: int = 400) -> list[tuple[int, int, int, int]]:
-    source = sorted_rows(seed, rows)
+def _quad_rows(seed: int, rows: int = 400, *, span: int = 500) -> list[tuple[int, int, int, int]]:
+    source = sorted_rows(seed, rows, span=span)
     rng = np.random.default_rng(seed)
     columns = [source["key"], source["value"], source["time"], rng.integers(-1000, 1000, rows)]
     return [(int(a), int(b), int(c), int(d)) for a, b, c, d in zip(*columns)]
@@ -144,3 +154,59 @@ def test_rolling_and_skip_give_the_full_windows() -> None:
         rolling_window_rows(rows, cfg_src_field=1, cfg_dst_field=2, cfg_op=RollingOp.SUM, WINDOW=window), cfg_count=window - 1
     )
     assert staged == [tuple(row) for row in full.iter_rows()]
+
+
+def _time_window(rows, *, src: int, dst: int, op: int, period: int, depth: int = 1 << 20):
+    return rolling_time_window_rows(rows, cfg_src_field=src, cfg_time_field=2, cfg_dst_field=dst, cfg_op=op, cfg_period=period, DEPTH=depth)
+
+
+@pytest.mark.parametrize("seed", range(3))
+@pytest.mark.parametrize("span", [30, 500])
+@pytest.mark.parametrize("period", [1, 2, 7, 40, INT32_MAX])
+@pytest.mark.parametrize(("src", "dst"), [(1, 3), (1, 1), (3, 0), (2, 2)])
+def test_rolling_time_window_rows_is_the_tiles_polars(seed, span, period, src, dst) -> None:
+    """Each shape the rolling-by-time tile declares, run by polars over rows
+    sorted by key and time with many equal times (span 30) or few, against
+    the golden with the operator the shape selects."""
+    from dau_core.registry import contributed_tiles
+
+    rows = _quad_rows(seed, span=span)
+    names = {"value": _FIELDS[src], "time": "f2", "partition": "f0"}
+    for shape in contributed_tiles()["rolling-by-time"].expressions:
+        text = shape.text
+        for placeholder, column in names.items():
+            text = text.replace(f'"{placeholder}"', f'"{column}"')
+        expression = shape.model_copy(update={"expression": text}).evaluate(period=period)
+        operator = shape.config["cfg_op"]
+        assert isinstance(operator, str)
+        op = TimeWindowOp[operator]
+        assert _time_window(rows, src=src, dst=dst, op=op, period=period) == _through_polars(rows, dst, expression), shape.text
+
+
+def test_rolling_time_window_rows_shares_a_window_across_equal_times() -> None:
+    rows = [(1, 1, 0, 0), (1, 2, 1, 0), (1, 4, 1, 0), (1, 8, 3, 0), (2, 32, 3, 0), (2, 64, 3, 0)]
+    assert [row[3] for row in _time_window(rows, src=1, dst=3, op=TimeWindowOp.SUM, period=2)] == [1, 7, 7, 8, 96, 96]
+    assert [row[3] for row in _time_window(rows, src=1, dst=3, op=TimeWindowOp.COUNT, period=2)] == [1, 3, 3, 1, 2, 2]
+
+
+def test_rolling_time_window_rows_refuses_what_the_core_reports() -> None:
+    with pytest.raises(ValueError, match="reports CONFIG"):
+        _time_window([], src=1, dst=3, op=TimeWindowOp.SUM, period=0)
+    with pytest.raises(ValueError, match="reports CONFIG"):
+        _time_window([], src=1, dst=3, op=TimeWindowOp.SUM, period=INT32_MAX + 1)
+    with pytest.raises(ValueError, match="reports TIME_ORDER"):
+        _time_window([(1, 0, 5, 0), (1, 0, 4, 0)], src=1, dst=3, op=TimeWindowOp.SUM, period=2)
+    # a key that comes back is a new partition, so its earlier time is not a step back
+    assert len(_time_window([(1, 0, 5, 0), (2, 0, 4, 0), (1, 0, 3, 0)], src=1, dst=3, op=TimeWindowOp.SUM, period=2)) == 3
+    ties = [(1, 0, 5, 0)] * 3
+    assert _time_window(ties, src=1, dst=3, op=TimeWindowOp.COUNT, period=1, depth=3)[0][3] == 3
+    with pytest.raises(ValueError, match="reports CAPACITY"):
+        _time_window(ties, src=1, dst=3, op=TimeWindowOp.COUNT, period=1, depth=2)
+    with pytest.raises(ValueError, match="reports RANGE"):
+        _time_window([(1, INT32_MAX, 0, 0), (1, 1, 1, 0)], src=1, dst=3, op=TimeWindowOp.SUM, period=2)
+    edge = [(1, INT32_MAX, 0, 0), (1, INT32_MIN, 1, 0), (1, INT32_MIN, 3, 0)]
+    assert [row[3] for row in _time_window(edge, src=1, dst=3, op=TimeWindowOp.SUM, period=2)] == [INT32_MAX, -1, INT32_MIN]
+    with pytest.raises(ValueError, match="DEPTH must be positive"):
+        _time_window([], src=1, dst=3, op=TimeWindowOp.SUM, period=1, depth=0)
+    with pytest.raises(ValueError, match="four fields"):
+        rolling_time_window_rows([], cfg_src_field=1, cfg_time_field=4, cfg_dst_field=3, cfg_op=TimeWindowOp.SUM, cfg_period=1, DEPTH=2)

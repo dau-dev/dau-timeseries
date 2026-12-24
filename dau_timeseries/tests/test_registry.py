@@ -21,12 +21,13 @@ CORES = (
     "rolling-extremum",
     "grid-sampled-variance",
     "rolling-window",
+    "rolling-time-window",
     "partition-scan",
     "partition-skip",
 )
 # cores with no synthesis point yet: they price no design until measured, and
 # this set only shrinks
-UNMEASURED = frozenset({"rolling-window", "partition-scan", "partition-skip"})
+UNMEASURED = frozenset({"rolling-window", "rolling-time-window", "partition-scan", "partition-skip"})
 TILES = (
     "asof-join",
     "time-bars",
@@ -37,6 +38,7 @@ TILES = (
     "difference",
     "sessions",
     "skip-first",
+    "rolling-by-time",
 )
 
 
