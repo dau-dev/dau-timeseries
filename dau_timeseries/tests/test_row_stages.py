@@ -15,6 +15,7 @@ from dau_timeseries.temporal import (
     INT32_MIN,
     RollingOp,
     ScanOp,
+    SkipOp,
     TimeWindowOp,
     partition_scan_rows,
     partition_skip_rows,
@@ -26,10 +27,13 @@ from dau_timeseries.tests.streams import sorted_rows
 _FIELDS = ("f0", "f1", "f2", "f3")
 
 
-def _quad_rows(seed: int, rows: int = 400, *, span: int = 500) -> list[tuple[int, int, int, int]]:
+def _quad_rows(seed: int, rows: int = 400, *, span: int = 500, values: int | None = None) -> list[tuple[int, int, int, int]]:
+    """Rows sorted by key and time; ``values`` draws field 1 from that many
+    values, so runs of equal values are common."""
     source = sorted_rows(seed, rows, span=span)
     rng = np.random.default_rng(seed)
-    columns = [source["key"], source["value"], source["time"], rng.integers(-1000, 1000, rows)]
+    value = source["value"] if values is None else rng.integers(0, values, rows)
+    columns = [source["key"], value, source["time"], rng.integers(-1000, 1000, rows)]
     return [(int(a), int(b), int(c), int(d)) for a, b, c, d in zip(*columns)]
 
 
@@ -136,12 +140,12 @@ def test_partition_scan_rows_refuses_a_config_value_outside_int32(name) -> None:
 def test_partition_skip_rows_is_polars(seed, count) -> None:
     rows = _quad_rows(seed)
     kept = _frame(rows).filter(pl.int_range(pl.len()).over("f0") >= count)
-    assert partition_skip_rows(rows, cfg_count=count) == [tuple(row) for row in kept.iter_rows()]
+    assert partition_skip_rows(rows, cfg_op=SkipOp.FIRST, cfg_src_field=0, cfg_count=count) == [tuple(row) for row in kept.iter_rows()]
 
 
 def test_partition_skip_rows_refuses_a_count_outside_int32() -> None:
     with pytest.raises(ValueError, match="cfg_count .* is not an int32"):
-        partition_skip_rows([], cfg_count=INT32_MAX + 1)
+        partition_skip_rows([], cfg_op=SkipOp.FIRST, cfg_src_field=0, cfg_count=INT32_MAX + 1)
 
 
 def test_rolling_and_skip_give_the_full_windows() -> None:
@@ -151,7 +155,10 @@ def test_rolling_and_skip_give_the_full_windows() -> None:
     window = 4
     full = _frame(rows).with_columns(pl.col("f1").rolling_sum(window_size=window).over("f0").alias("f2")).drop_nulls()
     staged = partition_skip_rows(
-        rolling_window_rows(rows, cfg_src_field=1, cfg_dst_field=2, cfg_op=RollingOp.SUM, WINDOW=window), cfg_count=window - 1
+        rolling_window_rows(rows, cfg_src_field=1, cfg_dst_field=2, cfg_op=RollingOp.SUM, WINDOW=window),
+        cfg_op=SkipOp.FIRST,
+        cfg_src_field=0,
+        cfg_count=window - 1,
     )
     assert staged == [tuple(row) for row in full.iter_rows()]
 
@@ -221,3 +228,58 @@ def test_rolling_time_window_rows_defaults_depth_to_the_cores_default() -> None:
 
     default = inspect.signature(rolling_time_window_rows).parameters["DEPTH"].default
     assert default == core("rolling-time-window").parameters["DEPTH"].default
+
+
+def _tile_shapes(name: str, columns: dict[str, str]):
+    """Each shape the tile declares, over the frame's columns, with the
+    config it selects."""
+    from dau_core.registry import contributed_tiles
+
+    for shape in contributed_tiles()[name].expressions:
+        text = shape.text
+        for placeholder, column in columns.items():
+            text = text.replace(f'"{placeholder}"', f'"{column}"')
+        yield shape, shape.model_copy(update={"expression": text}).evaluate()
+
+
+@pytest.mark.parametrize("seed", range(3))
+@pytest.mark.parametrize("values", [2, 5, None])
+@pytest.mark.parametrize(("src", "dst"), [(1, 3), (1, 1), (2, 0), (3, 2)])
+def test_run_ids_are_the_tiles_polars(seed, values, src, dst) -> None:
+    """The runs tile's shapes against the RUN_ID scan, on rows where runs of
+    equal values are common (values drawn from 2 or 5) or rare."""
+    rows = _quad_rows(seed, values=values)
+    scanned = partition_scan_rows(rows, cfg_src_field=src, cfg_dst_field=dst, cfg_op=ScanOp.RUN_ID, cfg_threshold=0, cfg_fill=0)
+    for shape, expression in _tile_shapes("runs", {"value": _FIELDS[src], "partition": "f0"}):
+        assert shape.config["cfg_op"] == "RUN_ID"
+        assert _through_polars(rows, dst, expression) == scanned, shape.text
+
+
+@pytest.mark.parametrize("seed", range(3))
+@pytest.mark.parametrize("values", [2, 5, None])
+@pytest.mark.parametrize("src", range(4))
+def test_partition_skip_rows_drops_repeats_as_the_tiles_polars(seed, values, src) -> None:
+    rows = _quad_rows(seed, values=values)
+    kept = partition_skip_rows(rows, cfg_op=SkipOp.REPEAT, cfg_src_field=src, cfg_count=0)
+    for _shape, expression in _tile_shapes("skip-repeats", {"value": _FIELDS[src], "partition": "f0"}):
+        assert kept == [tuple(row) for row in _frame(rows).filter(expression).iter_rows()]
+
+
+def test_partition_skip_rows_keeps_a_repeat_across_a_key_change_and_reads_no_count_for_repeats() -> None:
+    rows = [(1, 5, 0, 0), (1, 5, 0, 0), (2, 5, 0, 0), (2, 6, 0, 0), (2, 6, 0, 0), (1, 6, 0, 0)]
+    assert partition_skip_rows(rows, cfg_op=SkipOp.REPEAT, cfg_src_field=1, cfg_count=INT32_MAX) == [rows[0], rows[2], rows[3], rows[5]]
+
+
+def test_partition_skip_rows_refuses_an_unknown_operation_and_a_fifth_field() -> None:
+    with pytest.raises(ValueError, match="is not a valid SkipOp"):
+        partition_skip_rows([], cfg_op=2, cfg_src_field=0, cfg_count=0)
+    with pytest.raises(ValueError, match="four fields"):
+        partition_skip_rows([], cfg_op=SkipOp.REPEAT, cfg_src_field=4, cfg_count=0)
+
+
+def test_run_ids_compare_the_exact_difference() -> None:
+    """A change from INT32_MIN to INT32_MAX, a difference past int32, starts
+    a new run like any other."""
+    rows = [(1, value, 0, 0) for value in (INT32_MIN, INT32_MAX, INT32_MAX, INT32_MIN, INT32_MIN)]
+    out = partition_scan_rows(rows, cfg_src_field=1, cfg_dst_field=2, cfg_op=ScanOp.RUN_ID, cfg_threshold=0, cfg_fill=0)
+    assert [row[2] for row in out] == [0, 1, 1, 2, 2]

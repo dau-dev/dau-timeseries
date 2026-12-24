@@ -2,7 +2,8 @@
 
 ``partition_scan_*`` give one value per row: a difference from the key's
 previous row, a cumulative sum, count, maximum or minimum, a gap flag, a
-session number, a counter increase or the previous value (:class:`ScanOp`).
+session number, a counter increase, the previous value or the number of the
+run of equal values the row is in (:class:`ScanOp`).
 A key's first row has no previous row; where polars would give null the
 scans take ``fill`` (``0`` for the gap flag), so every row has a value.
 ``partition_skip_*`` keep the rows of each key after its first ``count``.
@@ -35,7 +36,8 @@ def partition_scan_reference(key: np.ndarray, value: np.ndarray, *, op: ScanOp, 
     previous: dict[int, tuple[int, int]] = {}  # key -> (previous value, running value)
     for k, v in zip(key.tolist(), value.tolist()):
         if k not in previous:
-            result = {ScanOp.CUM_SUM: v, ScanOp.CUM_COUNT: 1, ScanOp.CUM_MAX: v, ScanOp.CUM_MIN: v, ScanOp.GAP: 0, ScanOp.SESSION: 0}.get(op, fill)
+            first = {ScanOp.CUM_SUM: v, ScanOp.CUM_COUNT: 1, ScanOp.CUM_MAX: v, ScanOp.CUM_MIN: v, ScanOp.GAP: 0, ScanOp.SESSION: 0, ScanOp.RUN_ID: 0}
+            result = first.get(op, fill)
         else:
             prev, running = previous[k]
             d = v - prev
@@ -49,6 +51,7 @@ def partition_scan_reference(key: np.ndarray, value: np.ndarray, *, op: ScanOp, 
                 ScanOp.SESSION: running + (d > threshold),
                 ScanOp.INCREASE: v if d < 0 else d,
                 ScanOp.SHIFT: prev,
+                ScanOp.RUN_ID: running + (d != 0),
             }[op]
         previous[k] = (v, result)
         out.append(result)
@@ -88,6 +91,8 @@ def partition_scan_numpy(key: np.ndarray, value: np.ndarray, *, op: ScanOp, thre
         return _segmented_cumsum(over.astype(np.int64), starts, lengths)
     if op is ScanOp.INCREASE:
         return np.where(first, fill, np.where(d < 0, value, d))
+    if op is ScanOp.RUN_ID:
+        return _segmented_cumsum((~first & (d != 0)).astype(np.int64), starts, lengths)
     return np.where(first, fill, prev)
 
 
@@ -111,6 +116,8 @@ def partition_scan_expression(op: ScanOp, *, key: str = "key", value: str = "val
         return (column.diff() > threshold).fill_null(False).cum_sum().over(key)
     if op is ScanOp.INCREASE:
         return pl.when(column.diff() < 0).then(column).otherwise(column.diff()).over(key).fill_null(fill)
+    if op is ScanOp.RUN_ID:
+        return column.rle_id().over(key)
     return column.shift(1).over(key).fill_null(fill)
 
 

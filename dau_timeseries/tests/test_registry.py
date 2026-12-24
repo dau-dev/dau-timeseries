@@ -39,6 +39,8 @@ TILES = (
     "sessions",
     "skip-first",
     "rolling-by-time",
+    "runs",
+    "skip-repeats",
 )
 
 

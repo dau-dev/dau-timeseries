@@ -604,10 +604,11 @@ partition-scan:
     so it sits anywhere in a lane''s chain beside other stateful stages. cfg_op, with v the source field and d its exact
     difference from the partition''s previous row: 0 DIFF d, 1 CUM_SUM, 2 CUM_COUNT, 3 CUM_MAX, 4 CUM_MIN, 5 GAP (d >
     cfg_threshold as 1/0), 6 SESSION (rows so far with d > cfg_threshold), 7 INCREASE (v where d < 0, a counter reset,
-    else d), 8 SHIFT (the previous row''s v). A partition''s first row, where polars leaves null, takes cfg_fill (DIFF,
+    else d), 8 SHIFT (the previous row''s v), 9 RUN_ID (rows so far with d != 0, the number of the run of equal values
+    from 0). A partition''s first row, where polars leaves null, takes cfg_fill (DIFF,
     INCREASE, SHIFT) or 0 (GAP). Field 0 is the partition key; rows are staged grouped by partition in time order, so a
     key change, or a new batch, starts a fresh scan. One 32-bit state register and a 33-bit datapath. Config latches on
-    a batch''s first row. Silent on success. Errors consume the rest of the batch, then close it out: cfg_op 9-15 is ERR_CONFIG,
+    a batch''s first row. Silent on success. Errors consume the rest of the batch, then close it out: cfg_op 10-15 is ERR_CONFIG,
     a row torn by input_last on its first word ERR_STREAM, a difference, increase or running sum outside int32 ERR_RANGE.'
   golden: dau_timeseries.temporal:partition_scan_rows
   bench: dau_timeseries.tests.dau_partition_scan_tb
@@ -630,14 +631,18 @@ partition-skip:
   module: dau_partition_skip
   source: dau_partition_skip.sv
   source_package: dau_timeseries.hdl
-  description: 'Filter stage: drops the first cfg_count rows (a signed int32; zero or less drops none) of each partition
-    and forwards the rest of the quad rows untouched, which is how a query keeps only the full windows of a rolling statistic.
-    Field 0 is the partition key; rows are staged grouped by partition, so a key change, or a new batch, starts a fresh count.
+  description: 'Filter stage: drops rows of each partition and forwards the rest of the quad rows untouched. cfg_op 0 FIRST
+    drops the first cfg_count rows (a signed int32; zero or less drops none), which is how a query keeps only the full windows
+    of a rolling statistic; 1 REPEAT drops a row whose field cfg_src_field equals the previous row''s, keeping each partition''s
+    first row. Field 0 is the partition key; rows are staged grouped by partition, so a key change, or a new batch, starts
+    a fresh count and comparison.
     The newest forwarded row is held back so output_last lands on the last row forwarded. Config latches on a batch''s first
     row. Silent on success while forwarding; a batch that forwards nothing closes out clean, because zero rows is the one
     outcome a downstream core cannot tell from a stall; a row torn by input_last on its first word reports ERR_STREAM.'
   golden: dau_timeseries.temporal:partition_skip_rows
   bench: dau_timeseries.tests.dau_partition_skip_tb
+  config_operators:
+    cfg_op: dau_timeseries.temporal:SkipOp
   contract_kind: row-stream
   record_words: 2
   # the bench's rate probe sustains one row per two cycles (a row is two
@@ -875,6 +880,7 @@ skip-first:
   cores:
     - core: partition-skip
       inputs: {partition: {source: row-key}, count: cfg_count}
+      config: {cfg_op: FIRST, cfg_src_field: 0}
 
 rolling-by-time:
   _target_: dau_core.tiles.TileDefinition
@@ -894,3 +900,33 @@ rolling-by-time:
     - core: rolling-time-window
       inputs: {value: cfg_src_field, time: cfg_time_field, partition: {source: row-key}, period: cfg_period}
       output: {name: rolling, ports: [cfg_dst_field]}
+
+runs:
+  _target_: dau_core.tiles.TileDefinition
+  name: runs
+  kind: map
+  description: Writes into each row the number of the run of equal values of a column it is in, counted from 0 in each
+    partition, for a table staged grouped by partition in order. A row starts a new run when its value differs from the
+    previous row's.
+  expressions:
+    - expression: pl.col("value").rle_id().over("partition")
+      config: {cfg_op: RUN_ID}
+  cores:
+    - core: partition-scan
+      inputs: {value: cfg_src_field, partition: {source: row-key}}
+      output: {name: run, ports: [cfg_dst_field]}
+      config: {cfg_threshold: 0, cfg_fill: 0}
+
+skip-repeats:
+  _target_: dau_core.tiles.TileDefinition
+  name: skip-repeats
+  kind: filter
+  description: Keeps each partition's first row and every row whose value differs from the previous row's, dropping
+    consecutive repeats, for a table staged grouped by partition in order.
+  expressions:
+    - expression: pl.col("value").ne_missing(pl.col("value").shift(1)).over("partition")
+    - expression: (pl.col("value").diff().over("partition") != 0).fill_null(True)
+  cores:
+    - core: partition-skip
+      inputs: {value: cfg_src_field, partition: {source: row-key}}
+      config: {cfg_op: REPEAT, cfg_count: 0}

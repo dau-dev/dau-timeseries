@@ -22,8 +22,9 @@
 //   6 SESSION    rows so far with d > cfg_threshold, from 0
 //   7 INCREASE   d < 0 (a counter reset) ? v : d   cfg_fill on the first row
 //   8 SHIFT      prev                              cfg_fill on the first row
+//   9 RUN_ID     rows so far with d != 0, from 0
 // These are polars' diff, cum_sum, cum_count, cum_max, cum_min, the gap test
-// on diff, its cumulative sum, the counter increase and shift(1), each
+// on diff, its cumulative sum, the counter increase, shift(1) and rle_id, each
 // .over(partition), with the first row's null filled (fill_null) where polars
 // leaves one.
 //
@@ -31,7 +32,7 @@
 // accepted, from one 32-bit state register, while earlier rows leave through
 // a two-row queue. cfg_op, cfg_threshold, cfg_fill and the fields latch on a
 // batch's first row. Silent on success. Errors, each consuming the rest of
-// the batch and then closing it out: cfg_op 9 to 15 is ERR_CONFIG; a row torn
+// the batch and then closing it out: cfg_op 10 to 15 is ERR_CONFIG; a row torn
 // by input_last on its first word is ERR_STREAM; a difference, increase or
 // running sum outside int32 is ERR_RANGE (that row and those after it are
 // not forwarded), because the fields encode the user's columns and a wrapped
@@ -69,6 +70,7 @@ module dau_partition_scan (
     localparam logic [3:0] OP_SESSION   = 4'd6;
     localparam logic [3:0] OP_INCREASE  = 4'd7;
     localparam logic [3:0] OP_SHIFT     = 4'd8;
+    localparam logic [3:0] OP_RUN_ID    = 4'd9;
     localparam int QUEUE = 2;
 
     function automatic logic [127:0] place_field(input logic [127:0] row, input logic [1:0] dst, input logic [31:0] value);
@@ -115,7 +117,7 @@ module dau_partition_scan (
     wire input_fire = input_valid && input_ready;
     wire first_word = input_fire && !word_idx && (mode == MODE_RUN);
     wire torn = first_word && input_last;
-    wire config_bad = !batch_open && (cfg_op > OP_SHIFT);
+    wire config_bad = !batch_open && (cfg_op > OP_RUN_ID);
     wire row_fire = input_fire && word_idx && (mode == MODE_RUN);
 
     wire [127:0] row_in = {input_data, w0_q};
@@ -138,7 +140,10 @@ module dau_partition_scan (
             OP_GAP:       result = (!first && over) ? 33'sd1 : 33'sd0;
             OP_SESSION:   result = first ? 33'sd0 : 33'(acc) + ((!first && over) ? 33'sd1 : 33'sd0);
             OP_INCREASE:  result = first ? 33'(active_fill) : (delta[32] ? 33'(value) : delta);
-            default:      result = first ? 33'(active_fill) : 33'(prev_value);
+            OP_SHIFT:     result = first ? 33'(active_fill) : 33'(prev_value);
+            OP_RUN_ID:    result = first ? 33'sd0 : 33'(acc) + ((delta != 33'sd0) ? 33'sd1 : 33'sd0);
+            // an unknown cfg_op is ERR_CONFIG before any row is forwarded
+            default:      result = 33'sd0;
         endcase
     end
 

@@ -511,6 +511,7 @@ class ScanOp(IntEnum):
     SESSION = 6  # how many rows so far had d > threshold, from 0
     INCREASE = 7  # v where d < 0 (a counter reset), else d; fill on the first row
     SHIFT = 8  # prev; fill on the first row
+    RUN_ID = 9  # how many rows so far had d != 0, from 0: the run of equal values
 
 
 def partition_scan_rows(
@@ -527,8 +528,8 @@ def partition_scan_rows(
     ``cum_count()``, ``cum_max()``, ``cum_min()``,
     ``(diff() > threshold).fill_null(False)``,
     ``(diff() > threshold).fill_null(False).cum_sum()``,
-    ``when(diff() < 0).then(x).otherwise(diff()).fill_null(fill)`` and
-    ``shift(1).fill_null(fill)``. ``d`` is exact; a written value outside
+    ``when(diff() < 0).then(x).otherwise(diff()).fill_null(fill)``,
+    ``shift(1).fill_null(fill)`` and ``rle_id()``. ``d`` is exact; a written value outside
     int32 (a difference, an increase or a running sum) raises ``ValueError``,
     where the core reports RANGE."""
     _check_fields(cfg_src_field, cfg_dst_field)
@@ -564,6 +565,8 @@ def partition_scan_rows(
                     acc += delta > cfg_threshold
                 elif scan is ScanOp.INCREASE:
                     acc = value if delta < 0 else delta
+                elif scan is ScanOp.RUN_ID:
+                    acc += delta != 0
                 else:
                     acc = prev
             prev = value
@@ -571,15 +574,39 @@ def partition_scan_rows(
     return out
 
 
-def partition_skip_rows(rows: Iterable[QuadRow], *, cfg_count: int) -> list[QuadRow]:
-    """Golden semantics for the partition-skip filter: the rows of each
-    partition (field 0) after its first ``cfg_count``, untouched; a
-    ``cfg_count`` of zero or less keeps every row. Matches
-    ``frame.filter(pl.int_range(pl.len()).over(key) >= count)``, which is how
-    a query keeps the full windows of a rolling statistic."""
+class SkipOp(IntEnum):
+    """Which rows the partition-skip filter drops; the values are its
+    ``cfg_op`` encoding."""
+
+    FIRST = 0  # a partition's first cfg_count rows
+    REPEAT = 1  # a row whose source field equals the previous row's in its partition
+
+
+def partition_skip_rows(rows: Iterable[QuadRow], *, cfg_op: int, cfg_src_field: int, cfg_count: int) -> list[QuadRow]:
+    """Golden semantics for the partition-skip filter: the rows it keeps,
+    untouched. The keywords are the core's config ports, by name.
+
+    With :attr:`SkipOp.FIRST`, the rows of each partition (field 0) after its
+    first ``cfg_count``; a ``cfg_count`` of zero or less keeps every row.
+    Matches ``frame.filter(pl.int_range(pl.len()).over(key) >= count)``,
+    which is how a query keeps the full windows of a rolling statistic. With
+    :attr:`SkipOp.REPEAT`, each partition's first row and every row whose
+    field ``cfg_src_field`` differs from the previous row's, which drops
+    consecutive repeats. Matches
+    ``frame.filter(pl.col(x).ne_missing(pl.col(x).shift(1)).over(key))``."""
+    skip = SkipOp(cfg_op)
+    if not 0 <= cfg_src_field <= 3:
+        raise ValueError(f"a quad row has four fields: source {cfg_src_field} must be in [0, 3]")
     if not INT32_MIN <= cfg_count <= INT32_MAX:
         raise ValueError(f"cfg_count {cfg_count} is not an int32")
-    return [row for partition in _partitions(rows) for index, row in enumerate(partition) if index >= cfg_count]
+    if skip is SkipOp.FIRST:
+        return [row for partition in _partitions(rows) for index, row in enumerate(partition) if index >= cfg_count]
+    return [
+        row
+        for partition in _partitions(rows)
+        for index, row in enumerate(partition)
+        if index == 0 or row[cfg_src_field] != partition[index - 1][cfg_src_field]
+    ]
 
 
 class TimeWindowOp(IntEnum):
