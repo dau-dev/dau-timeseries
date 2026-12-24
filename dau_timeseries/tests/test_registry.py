@@ -37,6 +37,8 @@ TILES = (
     "difference",
     "sessions",
     "skip-first",
+    "runs",
+    "skip-repeats",
 )
 
 

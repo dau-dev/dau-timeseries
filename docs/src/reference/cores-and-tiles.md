@@ -1,6 +1,6 @@
 # Cores and tiles
 
-The `dau-timeseries` config group declares eight cores and nine tiles in
+The `dau-timeseries` config group declares eight cores and eleven tiles in
 `dau_timeseries/config/dau-timeseries/cores.yaml`. The package's
 `hydra.lernaplugins` entry point puts the group on the Hydra search path.
 Selecting it, with the override `+dau-timeseries=cores` or from a defaults
@@ -27,7 +27,7 @@ and [tile catalog](https://github.com/dau-dev/dau-core/blob/main/docs/src/refere
 | `grid-sampled-variance` | Per key, the sum of squared changes of a value sampled on a time grid        |
 | `rolling-window`        | Writes a rolling sum, minimum or maximum of one field into another           |
 | `partition-scan`        | Writes a running function of one field into another                          |
-| `partition-skip`        | Drops the first `cfg_count` rows of each key                                 |
+| `partition-skip`        | Drops the first `cfg_count` rows of each key, or repeats of a field's value  |
 
 The row stages, `rolling-window`, `partition-scan` and `partition-skip`, work
 on quad rows: four int32 fields in two 64-bit words, `w0 = {field1, field0}`
@@ -156,7 +156,7 @@ Row stage. Writes the rolling sum, minimum or maximum (`cfg_op`) of field `cfg_s
 
 ### `partition-scan`
 
-Row stage. Writes a running function of field `cfg_src_field` over the partition's rows so far into field `cfg_dst_field`: a difference, cumulative sum, count, maximum or minimum, a gap flag or session number against `cfg_threshold`, a counter increase, or the previous value. A partition's first row takes `cfg_fill` where polars would leave a null. A result outside int32 is `ERR_RANGE`, and `cfg_op` 9 to 15 is `ERR_CONFIG`.
+Row stage. Writes a running function of field `cfg_src_field` over the partition's rows so far into field `cfg_dst_field`: a difference, cumulative sum, count, maximum or minimum, a gap flag or session number against `cfg_threshold`, a counter increase, the previous value, or the number of the run of equal values the row is in. A partition's first row takes `cfg_fill` where polars would leave a null. A result outside int32 is `ERR_RANGE`, and `cfg_op` 10 to 15 is `ERR_CONFIG`.
 
 | Field                   | Value                                         |
 | ----------------------- | --------------------------------------------- |
@@ -173,7 +173,7 @@ Row stage. Writes a running function of field `cfg_src_field` over the partition
 
 ### `partition-skip`
 
-Filter stage. Drops the first `cfg_count` rows of each partition and forwards the rest unchanged. A batch that forwards no rows still closes out.
+Filter stage. Drops rows of each partition and forwards the rest unchanged. With `cfg_op` `FIRST` it drops the first `cfg_count` rows, and with `REPEAT` it drops a row whose field `cfg_src_field` equals the previous row's, keeping each partition's first row. A batch that forwards no rows still closes out.
 
 | Field                   | Value                                         |
 | ----------------------- | --------------------------------------------- |
@@ -185,18 +185,20 @@ Filter stage. Drops the first `cfg_count` rows of each partition and forwards th
 | Words per output record | same as input                                 |
 | Declared ingest         | 1 row per 2 cycles                            |
 | Closes out on success   | no                                            |
+| Config operators        | `cfg_op`: `dau_timeseries.temporal:SkipOp`    |
 | Resource points         | none yet                                      |
 
 ## Operation and error codes
 
 The values of each enum are the wire encoding of the port it describes.
 
-| Enum                    | Port                                        | Members                                                                                                       |
-| ----------------------- | ------------------------------------------- | ------------------------------------------------------------------------------------------------------------- |
-| `RollingOp`             | `rolling-window` `cfg_op`                   | `SUM` 0, `MIN` 1, `MAX` 2                                                                                     |
-| `ScanOp`                | `partition-scan` `cfg_op`                   | `DIFF` 0, `CUM_SUM` 1, `CUM_COUNT` 2, `CUM_MAX` 3, `CUM_MIN` 4, `GAP` 5, `SESSION` 6, `INCREASE` 7, `SHIFT` 8 |
-| `RowStageErrorCode`     | row stages' `status_error_code`             | `OK` 0, `CONFIG` 1, `STREAM` 2, `RANGE` 4                                                                     |
-| `GridVarianceErrorCode` | `grid-sampled-variance` `status_error_code` | `OK` 0, `STREAM` 2, `RANGE` 3                                                                                 |
+| Enum                    | Port                                        | Members                                                                                                                   |
+| ----------------------- | ------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------- |
+| `RollingOp`             | `rolling-window` `cfg_op`                   | `SUM` 0, `MIN` 1, `MAX` 2                                                                                                 |
+| `ScanOp`                | `partition-scan` `cfg_op`                   | `DIFF` 0, `CUM_SUM` 1, `CUM_COUNT` 2, `CUM_MAX` 3, `CUM_MIN` 4, `GAP` 5, `SESSION` 6, `INCREASE` 7, `SHIFT` 8, `RUN_ID` 9 |
+| `SkipOp`                | `partition-skip` `cfg_op`                   | `FIRST` 0, `REPEAT` 1                                                                                                     |
+| `RowStageErrorCode`     | row stages' `status_error_code`             | `OK` 0, `CONFIG` 1, `STREAM` 2, `RANGE` 4                                                                                 |
+| `GridVarianceErrorCode` | `grid-sampled-variance` `status_error_code` | `OK` 0, `STREAM` 2, `RANGE` 3                                                                                             |
 
 ## Tiles
 
@@ -330,3 +332,26 @@ Keeps the rows of each partition after its first `count` rows. After a rolling s
 | Literals | `count`          |
 
 - `pl.int_range(pl.len()).over("partition") >= pl.col("count")`
+
+### `runs`
+
+Writes the number of the run of equal values a row is in, counted from 0 in each partition. A row starts a new run when its value differs from the previous row's.
+
+| Field | Value            |
+| ----- | ---------------- |
+| Kind  | `map`            |
+| Cores | `partition-scan` |
+
+- `pl.col("value").rle_id().over("partition")` (cfg_op=RUN_ID)
+
+### `skip-repeats`
+
+Keeps each partition's first row and every row whose value differs from the previous row's, dropping consecutive repeats.
+
+| Field | Value            |
+| ----- | ---------------- |
+| Kind  | `filter`         |
+| Cores | `partition-skip` |
+
+- `pl.col("value").ne_missing(pl.col("value").shift(1)).over("partition")`
+- `(pl.col("value").diff().over("partition") != 0).fill_null(True)`

@@ -64,7 +64,7 @@ async def comparisons_read_the_exact_difference(dut):
     int32 bounds exactly are written, not refused."""
     await start(dut, _config(0, 0, 0))
     rows = [(1, value, 0, 0) for value in (INT32_MAX, INT32_MIN, INT32_MAX, -1, 0, INT32_MIN)]
-    for op in (ScanOp.GAP, ScanOp.SESSION, ScanOp.CUM_MAX, ScanOp.CUM_MIN, ScanOp.CUM_COUNT, ScanOp.SHIFT):
+    for op in (ScanOp.GAP, ScanOp.SESSION, ScanOp.CUM_MAX, ScanOp.CUM_MIN, ScanOp.CUM_COUNT, ScanOp.SHIFT, ScanOp.RUN_ID):
         for threshold in (0, INT32_MAX, INT32_MIN):
             assert await run(dut, rows, _config(1, 2, op, threshold)) == _golden(rows, 1, 2, op, threshold), (op, threshold)
     sums = [(2, INT32_MAX - 1, 0, 0), (2, 1, 0, 0), (5, INT32_MIN + 1, 0, 0), (5, -1, 0, 0)]
@@ -72,6 +72,17 @@ async def comparisons_read_the_exact_difference(dut):
     differences = [(3, -1, 0, 0), (3, INT32_MAX - 1, 0, 0), (4, 0, 0, 0), (4, INT32_MIN, 0, 0)]
     for op in (ScanOp.DIFF, ScanOp.INCREASE):
         assert await run(dut, differences, _config(1, 2, op)) == _golden(differences, 1, 2, op), op
+
+
+@cocotb.test()
+async def runs_of_equal_values_number_from_zero_in_each_partition(dut):
+    """A run that continues across a key change is a new run in the new
+    partition, and a partition that is one run numbers every row 0."""
+    await start(dut, _config(0, 0, 0))
+    rows = [(1, value, 0, 0) for value in (5, 5, 6, 6, 5, 5, 5)] + [(2, value, 0, 0) for value in (5, 5, 7)] + [(3, 4, 0, 0)] * 4
+    out = await run(dut, rows, _config(1, 3, ScanOp.RUN_ID))
+    assert out == _golden(rows, 1, 3, ScanOp.RUN_ID)
+    assert [row[3] for row in out] == [0, 0, 1, 1, 2, 2, 2, 0, 0, 1, 0, 0, 0, 0]
 
 
 @cocotb.test()
@@ -141,7 +152,7 @@ async def configuration_latches_per_batch(dut):
 @cocotb.test()
 async def an_unknown_operation_drains_the_batch_then_reports_config(dut):
     await start(dut, _config(0, 0, 0))
-    for op in (9, 15):
+    for op in (len(ScanOp), 15):
         drive_config(dut, _config(1, 2, op))
         send = cocotb.start_soon(send_words(dut, pack_rows(_ROWS)))
         await expect_error(dut, RowStageErrorCode.CONFIG)
