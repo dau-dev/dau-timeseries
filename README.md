@@ -16,6 +16,7 @@ a plain reference loop, a whole-array NumPy form, and a polars form.
 - `time_bars_*` and `threshold_bars_*`: OHLCV bars per key with exact volume, notional (`price * size`), VWAP and count. Threshold bars cover volume bars (weight = size) and dollar bars (weight = `price * size`).
 - `rolling_moments_*`: rolling sum and sum of squares over the last `window` rows of each key.
 - `rolling_window_*`: rolling sum, minimum or maximum over the last `window` rows of each key, the first rows taking the partial window (`min_samples=1`).
+- `rolling_time_window_*`: per key, the sum or number of rows with time in `(t - period, t]` for each row's time `t`, rows of equal time sharing one window.
 - `partition_scan_*`: per key, the difference from the previous row, cumulative sum, count, maximum or minimum, a gap flag, a session number, a counter increase, the previous value or the number of the run of equal values.
 - `partition_skip_*`: drops the first `count` rows of each key.
 
@@ -58,7 +59,7 @@ The full documentation is at
 
 The package also carries the hardware for these shapes: SystemVerilog cores for [dau-core](https://github.com/dau-dev/dau-core)'s registry, each with an exact integer golden in `dau_timeseries.temporal` and a cocotb bench.
 
-`rolling-window` and `partition-scan` are row stages: every row in is a row out, with one field written and the others passed through, so several of them can sit in one lane ahead of a filter or a grouped aggregation. A result that does not fit the int32 field is an error, never a wrapped value.
+`rolling-window`, `rolling-time-window` and `partition-scan` are row stages: every row in is a row out, with one field written and the others passed through, so several of them can sit in one lane ahead of a filter or a grouped aggregation. A result that does not fit the int32 field is an error, never a wrapped value.
 
 | Core                    | What it computes                                                                           |
 | ----------------------- | ------------------------------------------------------------------------------------------ |
@@ -68,22 +69,24 @@ The package also carries the hardware for these shapes: SystemVerilog cores for 
 | `rolling-extremum`      | Rolling maximum or minimum over the last `WINDOW` values of each key                       |
 | `grid-sampled-variance` | Per key, the sum of squared changes of a value sampled on an evenly spaced time grid       |
 | `rolling-window`        | Writes the rolling sum, minimum or maximum of one field over the last `WINDOW` rows        |
+| `rolling-time-window`   | Writes the sum or count of the key's rows within `cfg_period` before each row in time      |
 | `partition-scan`        | Writes a running function of one field over the key's rows so far (diff, cum_sum, ...)     |
 | `partition-skip`        | Drops the first `cfg_count` rows of each key, or rows repeating the previous row's value   |
 
 Four tiles put them behind polars shapes: `asof-join` (`join_asof`), `time-bars` (`group_by_dynamic`, on `time-bucket-key` and dau-core's `grouped-field-aggregation`), `rolling` (`rolling_sum`, `rolling_mean`, `rolling_var`, `rolling_std`) and `realized-variance`.
 
-Seven more answer the per-partition snippets:
+Eight more answer the per-partition snippets:
 
-| Tile           | Core             | Polars, each `.over("partition")`                                                                                                      |
-| -------------- | ---------------- | -------------------------------------------------------------------------------------------------------------------------------------- |
-| `rolling-row`  | `rolling-window` | `rolling_sum` / `rolling_min` / `rolling_max` written into the row: with `min_samples=1`, or with the default followed by `drop_nulls` |
-| `cumulative`   | `partition-scan` | `cum_sum`, `cum_count`, `cum_max`, `cum_min`                                                                                           |
-| `difference`   | `partition-scan` | `diff`, `shift(1)` and the counter increase, the first row filled with a constant                                                      |
-| `sessions`     | `partition-scan` | `diff() > max_gap` and its running count, a session number                                                                             |
-| `skip-first`   | `partition-skip` | `filter(pl.int_range(pl.len()).over("partition") >= count)`: full windows only                                                         |
-| `runs`         | `partition-scan` | `rle_id()`, the number of the run of equal values                                                                                      |
-| `skip-repeats` | `partition-skip` | `filter(pl.col("value").ne_missing(pl.col("value").shift(1)))`: drops consecutive repeats                                              |
+| Tile              | Core                  | Polars, each `.over("partition")`                                                                                                      |
+| ----------------- | --------------------- | -------------------------------------------------------------------------------------------------------------------------------------- |
+| `rolling-row`     | `rolling-window`      | `rolling_sum` / `rolling_min` / `rolling_max` written into the row: with `min_samples=1`, or with the default followed by `drop_nulls` |
+| `cumulative`      | `partition-scan`      | `cum_sum`, `cum_count`, `cum_max`, `cum_min`                                                                                           |
+| `difference`      | `partition-scan`      | `diff`, `shift(1)` and the counter increase, the first row filled with a constant                                                      |
+| `sessions`        | `partition-scan`      | `diff() > max_gap` and its running count, a session number                                                                             |
+| `skip-first`      | `partition-skip`      | `filter(pl.int_range(pl.len()).over("partition") >= count)`: full windows only                                                         |
+| `rolling-by-time` | `rolling-time-window` | `rolling_sum_by("time", window_size=...)`, and `sum()` / `count()` `.rolling(index_column="time", period=...)`                         |
+| `runs`            | `partition-scan`      | `rle_id()`, the number of the run of equal values                                                                                      |
+| `skip-repeats`    | `partition-skip`      | `filter(pl.col("value").ne_missing(pl.col("value").shift(1)))`: drops consecutive repeats                                              |
 
 They are a hydra config group, `dau-timeseries`, that the package's `hydra.lernaplugins` entry point puts on the search path.
 Being on the search path makes the group available; a design that places one of the cores selects it in its defaults list, and an override selects it by hand:

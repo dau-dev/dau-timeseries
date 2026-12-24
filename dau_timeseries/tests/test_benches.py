@@ -96,6 +96,13 @@ def test_rolling_window(tmp_path: Path, monkeypatch: pytest.MonkeyPatch, window:
     _core(tmp_path, "rolling-window", {"WINDOW": window})
 
 
+@pytest.mark.parametrize("depth", [2, 16])
+def test_rolling_time_window(tmp_path: Path, monkeypatch: pytest.MonkeyPatch, depth: int) -> None:
+    """The declared minimum, where most windows overflow, and the default."""
+    monkeypatch.setenv("DAU_TIME_WINDOW_DEPTH", str(depth))
+    _core(tmp_path, "rolling-time-window", {"DEPTH": depth})
+
+
 def test_partition_scan(tmp_path: Path) -> None:
     _core(tmp_path, "partition-scan")
 

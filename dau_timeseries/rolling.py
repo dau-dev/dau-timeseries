@@ -13,6 +13,13 @@ The ``rolling_window_*`` forms give a value on every row: the first
 ``window - 1`` rows of a key take the partial window of its rows so far, as
 ``rolling_*(window, min_samples=1)`` does in polars and as the
 ``rolling-window`` core does. Their results are exact int64.
+
+The ``rolling_time_window_*`` forms give each row the sum, or the number,
+of its key's rows with time in ``(t - period, t]`` for the row's time ``t``,
+as ``rolling_sum_by(time, window_size=period)`` does in polars and as the
+``rolling-time-window`` core does. Rows of equal time share one window, the
+later rows of that time included. Rows must also be sorted by time within a
+key.
 """
 
 from collections import deque
@@ -21,12 +28,15 @@ import numpy as np
 import polars as pl
 
 from dau_timeseries.bars import run_starts
-from dau_timeseries.temporal import RollingOp
+from dau_timeseries.temporal import RollingOp, TimeWindowOp
 
 __all__ = (
     "rolling_moments_numpy",
     "rolling_moments_polars",
     "rolling_moments_reference",
+    "rolling_time_window_numpy",
+    "rolling_time_window_polars",
+    "rolling_time_window_reference",
     "rolling_window_numpy",
     "rolling_window_polars",
     "rolling_window_reference",
@@ -122,3 +132,48 @@ def rolling_window_polars(frame: pl.LazyFrame, *, window: int, op: RollingOp, ke
     column = pl.col(value)
     rolled = {RollingOp.SUM: column.rolling_sum, RollingOp.MIN: column.rolling_min, RollingOp.MAX: column.rolling_max}[op]
     return frame.with_columns(rolled(window_size=window, min_samples=1).over(key).alias("rolling"))
+
+
+def rolling_time_window_reference(key: np.ndarray, time: np.ndarray, value: np.ndarray, *, period: int, op: TimeWindowOp) -> np.ndarray:
+    """The sum or the number of the rows in each row's time window, one per
+    row, from a loop over every pair of rows."""
+    rows = list(zip(key.tolist(), time.tolist(), value.tolist()))
+    out = []
+    for k, t, _ in rows:
+        window = [v for other, when, v in rows if other == k and t - period < when <= t]
+        out.append(len(window) if op is TimeWindowOp.COUNT else sum(window))
+    return np.array(out, dtype=np.int64)
+
+
+def rolling_time_window_numpy(key: np.ndarray, time: np.ndarray, value: np.ndarray, *, period: int, op: TimeWindowOp) -> np.ndarray:
+    """The sum or the number of the rows in each row's time window, one per
+    row: each key run's window bounds by binary search on its times, and the
+    sums as differences of one running sum."""
+    value = value.astype(np.int64)
+    if len(value) == 0:
+        return value
+    time = time.astype(np.int64)
+    starts = run_starts(key)
+    low = np.empty(len(key), dtype=np.int64)
+    high = np.empty(len(key), dtype=np.int64)
+    for start, end in zip(starts, np.append(starts[1:], len(key))):
+        times = time[start:end]
+        low[start:end] = start + np.searchsorted(times, times - period, side="right")
+        high[start:end] = start + np.searchsorted(times, times, side="right")
+    if op is TimeWindowOp.COUNT:
+        return high - low
+    running = np.concatenate(([0], np.cumsum(value)))
+    return running[high] - running[low]
+
+
+def rolling_time_window_polars(
+    frame: pl.LazyFrame, *, period: int, op: TimeWindowOp, key: str = "key", time: str = "time", value: str = "value"
+) -> pl.LazyFrame:
+    """``frame`` with a ``rolling`` column (Int64): the polars snippet the
+    ``rolling-by-time`` tile answers."""
+    column = pl.col(value)
+    if op is TimeWindowOp.COUNT:
+        rolled = column.count().rolling(index_column=time, period=f"{period}i")
+    else:
+        rolled = column.rolling_sum_by(time, window_size=f"{period}i")
+    return frame.with_columns(rolled.over(key).cast(pl.Int64).alias("rolling"))

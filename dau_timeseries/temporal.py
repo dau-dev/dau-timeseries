@@ -450,14 +450,17 @@ def _partitions(rows: Iterable[QuadRow]) -> Iterable[list[QuadRow]]:
 
 
 class RowStageErrorCode(IntEnum):
-    """Status codes of the row-stage cores (rolling-window, partition-scan,
-    partition-skip); the values are their ``status_error_code`` wire
-    encoding."""
+    """Status codes of the row-stage cores (rolling-window,
+    rolling-time-window, partition-scan, partition-skip); the values are
+    their ``status_error_code`` wire encoding. The goldens raise
+    ``ValueError`` where a core reports one, naming the code."""
 
     OK = 0
-    CONFIG = 1  # an operation code with no operation
+    CONFIG = 1  # an operation code with no operation, or a period below 1
     STREAM = 2  # hardware only: a row torn by input_last on its first word
+    CAPACITY = 3  # a time window of more rows than the core buffers
     RANGE = 4  # a result outside int32; the goldens raise ValueError
+    TIME_ORDER = 5  # a row earlier in time than the row before it in its partition
 
 
 class RollingOp(IntEnum):
@@ -604,6 +607,60 @@ def partition_skip_rows(rows: Iterable[QuadRow], *, cfg_op: int, cfg_src_field: 
         for index, row in enumerate(partition)
         if index == 0 or row[cfg_src_field] != partition[index - 1][cfg_src_field]
     ]
+
+
+class TimeWindowOp(IntEnum):
+    """What the rolling-time-window core computes over a window; the values
+    are its ``cfg_op`` encoding."""
+
+    SUM = 0
+    COUNT = 1
+
+
+def rolling_time_window_rows(
+    rows: Iterable[QuadRow], *, cfg_src_field: int, cfg_time_field: int, cfg_dst_field: int, cfg_op: int, cfg_period: int, DEPTH: int = 16
+) -> list[QuadRow]:
+    """Golden semantics for the rolling-time-window row stage: every row, with
+    field ``cfg_dst_field`` replaced by the sum of field ``cfg_src_field``, or
+    the number of rows (:class:`TimeWindowOp`), over the rows of its
+    partition (field 0) whose time (field ``cfg_time_field``) is in
+    ``(t - cfg_period, t]`` for the row's time ``t``. Rows of equal time share
+    one window, so it includes the rows of the same time that follow. The
+    keywords are the core's config ports and module parameter, by name, and
+    ``DEPTH`` defaults to the core's default, the build a tile places.
+
+    Matches ``pl.col(x).rolling_sum_by(time, window_size=f"{cfg_period}i")``,
+    ``pl.col(x).sum().rolling(index_column=time, period=f"{cfg_period}i")``
+    and ``pl.col(x).count().rolling(...)``, each ``.over(key)``, for rows
+    staged grouped by partition in time order. Raises ``ValueError`` where
+    the core reports an error: a ``cfg_period`` below 1 (CONFIG), a time
+    earlier than the row before it in the partition (TIME_ORDER), a window of
+    more than ``DEPTH`` rows (CAPACITY) and a window sum outside int32
+    (RANGE)."""
+    _check_fields(cfg_src_field, cfg_dst_field)
+    _check_fields(cfg_time_field, cfg_dst_field)
+    op = TimeWindowOp(cfg_op)
+    if not 1 <= cfg_period <= INT32_MAX:
+        raise ValueError(f"cfg_period {cfg_period} is not a positive int32; the core reports CONFIG")
+    if DEPTH < 1:
+        raise ValueError(f"DEPTH must be positive, got {DEPTH}")
+    out: list[QuadRow] = []
+    for partition in _partitions(rows):
+        times = [row[cfg_time_field] for row in partition]
+        if any(later < earlier for earlier, later in pairwise(times)):
+            raise ValueError(f"times {times} of partition {partition[0][0]} run backwards; the core reports TIME_ORDER")
+        start = end = 0
+        for row, time in zip(partition, times, strict=True):
+            while times[start] <= time - cfg_period:
+                start += 1
+            while end < len(partition) and times[end] <= time:
+                end += 1
+            window = partition[start:end]
+            if len(window) > DEPTH:
+                raise ValueError(f"a window of {len(window)} rows is more than DEPTH {DEPTH}; the core reports CAPACITY")
+            value = len(window) if op is TimeWindowOp.COUNT else sum(member[cfg_src_field] for member in window)
+            out.append(_write_field(row, cfg_dst_field, value, "a window sum"))
+    return out
 
 
 class GridVarianceErrorCode(IntEnum):
