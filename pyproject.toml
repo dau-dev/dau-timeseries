@@ -159,6 +159,13 @@ section-order = [
 [tool.yardang]
 title = "dau timeseries"
 root = "README.md"
-pages = []
+pages = [
+    "docs/src/tutorial/follow-a-core-end-to-end.md",
+    "docs/src/how-to/add-a-core.md",
+    "docs/src/how-to/test-a-core.md",
+    "docs/src/how-to/develop.md",
+    "docs/src/reference/cores-and-tiles.md",
+    "docs/src/explanation/why-the-cores-are-an-opt-in-group.md",
+]
 use-autoapi = true
 
