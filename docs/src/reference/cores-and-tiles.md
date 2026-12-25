@@ -139,18 +139,18 @@ Per key, samples `payload_a + payload_b` of the build records of an `asof-backwa
 
 Row stage. Writes the rolling sum, minimum or maximum (`cfg_op`) of field `cfg_src_field` over the last `WINDOW` rows of the partition into field `cfg_dst_field`. A partition's first rows take the partial window, as polars does with `min_samples=1`. A sum outside int32 is `ERR_RANGE`, and `cfg_op` 3 is `ERR_CONFIG`.
 
-| Field                   | Value                                         |
-| ----------------------- | --------------------------------------------- |
-| Module                  | `dau_rolling_window`                          |
-| Golden                  | `dau_timeseries.temporal:rolling_window_rows` |
-| Bench                   | `dau_timeseries.tests.dau_rolling_window_tb`  |
-| Contract                | `row-stream`                                  |
-| Words per input record  | 2                                             |
-| Words per output record | same as input                                 |
-| Declared ingest         | 1 row per 2 cycles                            |
-| Closes out on success   | no                                            |
-| Config operators        | `cfg_op`: `dau_timeseries.temporal:RollingOp` |
-| Resource points         | none yet                                      |
+| Field                   | Value                                                         |
+| ----------------------- | ------------------------------------------------------------- |
+| Module                  | `dau_rolling_window`                                          |
+| Golden                  | `dau_timeseries.temporal:rolling_window_rows`                 |
+| Bench                   | `dau_timeseries.tests.dau_rolling_window_tb`                  |
+| Contract                | `row-stream`                                                  |
+| Words per input record  | 2                                                             |
+| Words per output record | same as input                                                 |
+| Declared ingest         | 1 row per 2 cycles                                            |
+| Closes out on success   | no                                                            |
+| Config operators        | `cfg_op`: `dau_timeseries.temporal:RollingOp`                 |
+| Resource points         | `xc7a200tfbg484-2`, `xc7k325tffg900-2`, `xcvu9p-flgb2104-2-i` |
 
 | Parameter | Default | Allowed                  |
 | --------- | ------- | ------------------------ |
@@ -160,18 +160,18 @@ Row stage. Writes the rolling sum, minimum or maximum (`cfg_op`) of field `cfg_s
 
 Row stage. Writes the sum of field `cfg_src_field` (`cfg_op` 0), or the number of rows (`cfg_op` 1), over the partition's rows whose time, field `cfg_time_field`, is in `(t - cfg_period, t]` for the row's time `t`, into field `cfg_dst_field`. Rows of equal time share one window, the later rows of that time included, so a row is forwarded once a later time, a new partition or the batch's end closes its run of equal times. Rows are staged grouped by partition in time order. The window waits in a buffer of `DEPTH` rows. `cfg_period` below 1 is `ERR_CONFIG`, a window of more than `DEPTH` rows `ERR_CAPACITY`, a sum outside int32 `ERR_RANGE`, and a time earlier than the previous row's in the partition `ERR_TIME_ORDER`. Rows sustain one per two cycles when each evicts at most one row; the declared rate is the worst case over a batch.
 
-| Field                   | Value                                              |
-| ----------------------- | -------------------------------------------------- |
-| Module                  | `dau_rolling_time_window`                          |
-| Golden                  | `dau_timeseries.temporal:rolling_time_window_rows` |
-| Bench                   | `dau_timeseries.tests.dau_rolling_time_window_tb`  |
-| Contract                | `row-stream`                                       |
-| Words per input record  | 2                                                  |
-| Words per output record | same as input                                      |
-| Declared ingest         | 1 row per 5 cycles                                 |
-| Closes out on success   | no                                                 |
-| Config operators        | `cfg_op`: `dau_timeseries.temporal:TimeWindowOp`   |
-| Resource points         | none yet                                           |
+| Field                   | Value                                                         |
+| ----------------------- | ------------------------------------------------------------- |
+| Module                  | `dau_rolling_time_window`                                     |
+| Golden                  | `dau_timeseries.temporal:rolling_time_window_rows`            |
+| Bench                   | `dau_timeseries.tests.dau_rolling_time_window_tb`             |
+| Contract                | `row-stream`                                                  |
+| Words per input record  | 2                                                             |
+| Words per output record | same as input                                                 |
+| Declared ingest         | 1 row per 5 cycles                                            |
+| Closes out on success   | no                                                            |
+| Config operators        | `cfg_op`: `dau_timeseries.temporal:TimeWindowOp`              |
+| Resource points         | `xc7a200tfbg484-2`, `xc7k325tffg900-2`, `xcvu9p-flgb2104-2-i` |
 
 | Parameter | Default | Allowed                  |
 | --------- | ------- | ------------------------ |
@@ -181,35 +181,35 @@ Row stage. Writes the sum of field `cfg_src_field` (`cfg_op` 0), or the number o
 
 Row stage. Writes a running function of field `cfg_src_field` over the partition's rows so far into field `cfg_dst_field`: a difference, cumulative sum, count, maximum or minimum, a gap flag or session number against `cfg_threshold`, a counter increase, the previous value, or the number of the run of equal values the row is in. A partition's first row takes `cfg_fill` where polars would leave a null. A result outside int32 is `ERR_RANGE`, and `cfg_op` 10 to 15 is `ERR_CONFIG`.
 
-| Field                   | Value                                         |
-| ----------------------- | --------------------------------------------- |
-| Module                  | `dau_partition_scan`                          |
-| Golden                  | `dau_timeseries.temporal:partition_scan_rows` |
-| Bench                   | `dau_timeseries.tests.dau_partition_scan_tb`  |
-| Contract                | `row-stream`                                  |
-| Words per input record  | 2                                             |
-| Words per output record | same as input                                 |
-| Declared ingest         | 1 row per 2 cycles                            |
-| Closes out on success   | no                                            |
-| Config operators        | `cfg_op`: `dau_timeseries.temporal:ScanOp`    |
-| Resource points         | none yet                                      |
+| Field                   | Value                                                                                   |
+| ----------------------- | --------------------------------------------------------------------------------------- |
+| Module                  | `dau_partition_scan`                                                                    |
+| Golden                  | `dau_timeseries.temporal:partition_scan_rows`                                           |
+| Bench                   | `dau_timeseries.tests.dau_partition_scan_tb`                                            |
+| Contract                | `row-stream`                                                                            |
+| Words per input record  | 2                                                                                       |
+| Words per output record | same as input                                                                           |
+| Declared ingest         | 1 row per 2 cycles                                                                      |
+| Closes out on success   | no                                                                                      |
+| Config operators        | `cfg_op`: `dau_timeseries.temporal:ScanOp`                                              |
+| Resource points         | `xc7a200tfbg484-2` (misses 8 ns by 1.107 ns), `xc7k325tffg900-2`, `xcvu9p-flgb2104-2-i` |
 
 ### `partition-skip`
 
 Filter stage. Drops rows of each partition and forwards the rest unchanged. With `cfg_op` `FIRST` it drops the first `cfg_count` rows, and with `REPEAT` it drops a row whose field `cfg_src_field` equals the previous row's, keeping each partition's first row. A batch that forwards no rows still closes out.
 
-| Field                   | Value                                         |
-| ----------------------- | --------------------------------------------- |
-| Module                  | `dau_partition_skip`                          |
-| Golden                  | `dau_timeseries.temporal:partition_skip_rows` |
-| Bench                   | `dau_timeseries.tests.dau_partition_skip_tb`  |
-| Contract                | `row-stream`                                  |
-| Words per input record  | 2                                             |
-| Words per output record | same as input                                 |
-| Declared ingest         | 1 row per 2 cycles                            |
-| Closes out on success   | no                                            |
-| Config operators        | `cfg_op`: `dau_timeseries.temporal:SkipOp`    |
-| Resource points         | none yet                                      |
+| Field                   | Value                                                         |
+| ----------------------- | ------------------------------------------------------------- |
+| Module                  | `dau_partition_skip`                                          |
+| Golden                  | `dau_timeseries.temporal:partition_skip_rows`                 |
+| Bench                   | `dau_timeseries.tests.dau_partition_skip_tb`                  |
+| Contract                | `row-stream`                                                  |
+| Words per input record  | 2                                                             |
+| Words per output record | same as input                                                 |
+| Declared ingest         | 1 row per 2 cycles                                            |
+| Closes out on success   | no                                                            |
+| Config operators        | `cfg_op`: `dau_timeseries.temporal:SkipOp`                    |
+| Resource points         | `xc7a200tfbg484-2`, `xc7k325tffg900-2`, `xcvu9p-flgb2104-2-i` |
 
 ## Operation and error codes
 

@@ -27,7 +27,7 @@ CORES = (
 )
 # cores with no synthesis point yet: they price no design until measured, and
 # this set only shrinks
-UNMEASURED = frozenset({"rolling-window", "rolling-time-window", "partition-scan", "partition-skip"})
+UNMEASURED: frozenset[str] = frozenset()
 TILES = (
     "asof-join",
     "time-bars",
