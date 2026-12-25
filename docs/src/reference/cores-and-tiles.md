@@ -1,6 +1,6 @@
 # Cores and tiles
 
-The `dau-timeseries` config group declares nine cores and twelve tiles in
+The `dau-timeseries` config group declares ten cores and thirteen tiles in
 `dau_timeseries/config/dau-timeseries/cores.yaml`. The package's
 `hydra.lernaplugins` entry point puts the group on the Hydra search path.
 Selecting it, with the override `+dau-timeseries=cores` or from a defaults
@@ -29,9 +29,10 @@ and [tile catalog](https://github.com/dau-dev/dau-core/blob/main/docs/src/refere
 | `rolling-time-window`   | Writes the sum or count of the rows within a time period into another field  |
 | `partition-scan`        | Writes a running function of one field into another                          |
 | `partition-skip`        | Drops the first `cfg_count` rows of each key, or repeats of a field's value  |
+| `partition-lag`         | Writes one field as it was `LAG` rows earlier, or its change, into another   |
 
-The row stages, `rolling-window`, `rolling-time-window`, `partition-scan` and
-`partition-skip`, work
+The row stages, `rolling-window`, `rolling-time-window`, `partition-scan`,
+`partition-skip` and `partition-lag`, work
 on quad rows: four int32 fields in two 64-bit words, `w0 = {field1, field0}`
 and `w1 = {field3, field2}`, with field 0 the partition key. Rows are staged
 grouped by partition, so a key change or a new batch starts fresh state.
@@ -211,6 +212,27 @@ Filter stage. Drops rows of each partition and forwards the rest unchanged. With
 | Config operators        | `cfg_op`: `dau_timeseries.temporal:SkipOp`                    |
 | Resource points         | `xc7a200tfbg484-2`, `xc7k325tffg900-2`, `xcvu9p-flgb2104-2-i` |
 
+### `partition-lag`
+
+Row stage. Writes field `cfg_src_field` as it was `LAG` rows earlier in the partition (`cfg_op` `SHIFT`), or its change since then (`DIFF`), into field `cfg_dst_field`. A partition's first `LAG` rows, where polars would leave a null, take `cfg_fill`. A difference outside int32 is `ERR_RANGE`. Polars computes `diff` in the column's own type, so over an int32 column it wraps such a difference, and the two agree wherever the difference fits int32.
+
+| Field                   | Value                                        |
+| ----------------------- | -------------------------------------------- |
+| Module                  | `dau_partition_lag`                          |
+| Golden                  | `dau_timeseries.temporal:partition_lag_rows` |
+| Bench                   | `dau_timeseries.tests.dau_partition_lag_tb`  |
+| Contract                | `row-stream`                                 |
+| Words per input record  | 2                                            |
+| Words per output record | same as input                                |
+| Declared ingest         | 1 row per 2 cycles                           |
+| Closes out on success   | no                                           |
+| Config operators        | `cfg_op`: `dau_timeseries.temporal:LagOp`    |
+| Resource points         | none yet                                     |
+
+| Parameter | Default | Allowed  |
+| --------- | ------- | -------- |
+| `LAG`     | 2       | 1 to 256 |
+
 ## Operation and error codes
 
 The values of each enum are the wire encoding of the port it describes.
@@ -221,6 +243,7 @@ The values of each enum are the wire encoding of the port it describes.
 | `TimeWindowOp`          | `rolling-time-window` `cfg_op`              | `SUM` 0, `COUNT` 1                                                                                                        |
 | `ScanOp`                | `partition-scan` `cfg_op`                   | `DIFF` 0, `CUM_SUM` 1, `CUM_COUNT` 2, `CUM_MAX` 3, `CUM_MIN` 4, `GAP` 5, `SESSION` 6, `INCREASE` 7, `SHIFT` 8, `RUN_ID` 9 |
 | `SkipOp`                | `partition-skip` `cfg_op`                   | `FIRST` 0, `REPEAT` 1                                                                                                     |
+| `LagOp`                 | `partition-lag` `cfg_op`                    | `DIFF` 0, `SHIFT` 1                                                                                                       |
 | `RowStageErrorCode`     | row stages' `status_error_code`             | `OK` 0, `CONFIG` 1, `STREAM` 2, `CAPACITY` 3, `RANGE` 4, `TIME_ORDER` 5                                                   |
 | `GridVarianceErrorCode` | `grid-sampled-variance` `status_error_code` | `OK` 0, `STREAM` 2, `RANGE` 3                                                                                             |
 
@@ -393,3 +416,16 @@ Keeps each partition's first row and every row whose value differs from the prev
 
 - `pl.col("value").ne_missing(pl.col("value").shift(1)).over("partition")`
 - `(pl.col("value").diff().over("partition") != 0).fill_null(True)`
+
+### `lag`
+
+Writes into each row its column's value `n` rows earlier in the partition, or the change since then. Polars leaves each partition's first `n` rows null, so the shapes run on the stage when the query drops those rows.
+
+| Field     | Value           |
+| --------- | --------------- |
+| Kind      | `map`           |
+| Cores     | `partition-lag` |
+| Arguments | `n`             |
+
+- `pl.col("value").diff(n).over("partition")` (cfg_op=DIFF), null on the first `n` rows
+- `pl.col("value").shift(n).over("partition")` (cfg_op=SHIFT), null on the first `n` rows

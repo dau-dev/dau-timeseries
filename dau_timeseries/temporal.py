@@ -451,8 +451,8 @@ def _partitions(rows: Iterable[QuadRow]) -> Iterable[list[QuadRow]]:
 
 class RowStageErrorCode(IntEnum):
     """Status codes of the row-stage cores (rolling-window,
-    rolling-time-window, partition-scan, partition-skip); the values are
-    their ``status_error_code`` wire encoding. The goldens raise
+    rolling-time-window, partition-scan, partition-skip, partition-lag); the
+    values are their ``status_error_code`` wire encoding. The goldens raise
     ``ValueError`` where a core reports one, naming the code."""
 
     OK = 0
@@ -660,6 +660,48 @@ def rolling_time_window_rows(
                 raise ValueError(f"a window of {len(window)} rows is more than DEPTH {DEPTH}; the core reports CAPACITY")
             value = len(window) if op is TimeWindowOp.COUNT else sum(member[cfg_src_field] for member in window)
             out.append(_write_field(row, cfg_dst_field, value, "a window sum"))
+    return out
+
+
+class LagOp(IntEnum):
+    """What the partition-lag core writes; the values are its ``cfg_op``
+    encoding. ``prev`` is the source field ``LAG`` rows earlier in the same
+    partition."""
+
+    DIFF = 0  # v - prev; fill on the partition's first LAG rows
+    SHIFT = 1  # prev; fill on the partition's first LAG rows
+
+
+def partition_lag_rows(rows: Iterable[QuadRow], *, cfg_src_field: int, cfg_dst_field: int, cfg_op: int, cfg_fill: int, LAG: int) -> list[QuadRow]:
+    """Golden semantics for the partition-lag row stage: every row, with field
+    ``cfg_dst_field`` replaced by field ``cfg_src_field`` of the row ``LAG``
+    rows earlier in its partition (field 0), or the change since then
+    (:class:`LagOp`); the other fields pass through. A partition's first
+    ``LAG`` rows have no earlier row and take ``cfg_fill``. The keywords are
+    the core's config ports and module parameter, by name.
+
+    Matches ``pl.col(x).diff(LAG).over(key)`` and
+    ``pl.col(x).shift(LAG).over(key)`` with the nulls on each partition's
+    first ``LAG`` rows filled with ``cfg_fill``, for rows staged grouped by
+    partition in order. The difference is exact; one outside int32 raises
+    ``ValueError``, where the core reports RANGE."""
+    _check_fields(cfg_src_field, cfg_dst_field)
+    lag = LagOp(cfg_op)
+    if not INT32_MIN <= cfg_fill <= INT32_MAX:
+        raise ValueError(f"cfg_fill {cfg_fill} is not an int32")
+    if LAG < 1:
+        raise ValueError(f"LAG must be positive, got {LAG}")
+    out: list[QuadRow] = []
+    for partition in _partitions(rows):
+        values = [row[cfg_src_field] for row in partition]
+        for index, row in enumerate(partition):
+            if index < LAG:
+                result = cfg_fill
+            elif lag is LagOp.DIFF:
+                result = values[index] - values[index - LAG]
+            else:
+                result = values[index - LAG]
+            out.append(_write_field(row, cfg_dst_field, result, f"a {lag.name.lower()} result"))
     return out
 
 

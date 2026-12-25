@@ -855,6 +855,42 @@ rolling-time-window:
       maximum: 256
       power_of_two: true
 
+partition-lag:
+  _target_: dau_core.cores.CoreDefinition
+  name: partition-lag
+  kind: operator
+  module: dau_partition_lag
+  source: dau_partition_lag.sv
+  source_package: dau_timeseries.hdl
+  description: 'Row stage: writes one int32 field of each quad row (cfg_src_field) as it was LAG rows earlier in the row''s
+    partition (cfg_op 1 SHIFT), or the change since then (cfg_op 0 DIFF), into another field (cfg_dst_field); every row
+    in is a row out and the other fields pass through. A partition''s first LAG rows, where polars leaves null, take cfg_fill.
+    Field 0 is the partition key; rows are staged grouped by partition in order, so a key change, or a new batch, starts
+    a fresh partition. The partition''s last LAG values wait in a ring of LAG entries, and the difference is exact in 33
+    bits. ARITHMETIC PRECONDITION: polars computes diff in the column''s own type, so over an int32 column it wraps a difference
+    outside int32 where the core reports ERR_RANGE; the two agree wherever the difference fits int32, and always for a
+    wider column. Config latches on a batch''s first row. Silent on success. Errors consume the rest of the batch, then
+    close it out: a row torn by input_last on its first word is ERR_STREAM, a difference outside int32 ERR_RANGE.'
+  golden: dau_timeseries.temporal:partition_lag_rows
+  bench: dau_timeseries.tests.dau_partition_lag_tb
+  config_operators:
+    cfg_op: dau_timeseries.temporal:LagOp
+  contract_kind: row-stream
+  record_words: 2
+  # the bench's rate probe sustains one row per two cycles (a row is two
+  # words): the result forms as the second word is accepted and a two-row
+  # queue keeps a ready sink fed
+  ingest:
+    rows: 1
+    per_cycles: 2
+  success_close_out: false
+  parameters:
+    LAG:
+      default: 2
+      # both bounds mirror the RTL elaboration guard
+      minimum: 1
+      maximum: 256
+
 asof-join:
   _target_: dau_core.tiles.TileDefinition
   name: asof-join
@@ -1090,3 +1126,27 @@ skip-repeats:
     - core: partition-skip
       inputs: {value: cfg_src_field, partition: {source: row-key}}
       config: {cfg_op: REPEAT, cfg_count: 0}
+
+lag:
+  _target_: dau_core.tiles.TileDefinition
+  name: lag
+  kind: map
+  description: Writes into each row its column's value a number of rows earlier in its partition, or the change since
+    then, for a table staged grouped by partition in order. Polars leaves a partition's first rows null, so the query
+    drops those rows.
+  arguments: [n]
+  expressions:
+    - expression: pl.col("value").diff(n).over("partition")
+      config: {cfg_op: DIFF}
+      null_prefix: n
+    - expression: pl.col("value").shift(n).over("partition")
+      config: {cfg_op: SHIFT}
+      null_prefix: n
+  cores:
+    - core: partition-lag
+      inputs:
+        value: cfg_src_field
+        partition: {source: row-key}
+        n: {parameter: LAG}
+      output: {name: lag, ports: [cfg_dst_field]}
+      config: {cfg_fill: 0}

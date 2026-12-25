@@ -1,4 +1,4 @@
-"""Running scans per key, and dropping each key's first rows.
+"""Running scans per key, lags per key, and dropping each key's first rows.
 
 ``partition_scan_*`` give one value per row: a difference from the key's
 previous row, a cumulative sum, count, maximum or minimum, a gap flag, a
@@ -6,6 +6,9 @@ session number, a counter increase, the previous value or the number of the
 run of equal values the row is in (:class:`ScanOp`).
 A key's first row has no previous row; where polars would give null the
 scans take ``fill`` (``0`` for the gap flag), so every row has a value.
+``partition_lag_*`` give each row its key's value ``lag`` rows earlier, or
+the difference from it (:class:`LagOp`), with ``fill`` on a key's first
+``lag`` rows where polars would give null.
 ``partition_skip_*`` keep the rows of each key after its first ``count``.
 
 Rows must be sorted by key (and by time within a key). Values are integers
@@ -16,9 +19,12 @@ import numpy as np
 import polars as pl
 
 from dau_timeseries.bars import run_starts
-from dau_timeseries.temporal import ScanOp
+from dau_timeseries.temporal import LagOp, ScanOp
 
 __all__ = (
+    "partition_lag_numpy",
+    "partition_lag_polars",
+    "partition_lag_reference",
     "partition_scan_expression",
     "partition_scan_numpy",
     "partition_scan_polars",
@@ -127,6 +133,41 @@ def partition_scan_polars(
     """``frame`` with a ``scan`` column (Int64)."""
     expression = partition_scan_expression(op, key=key, value=value, threshold=threshold, fill=fill)
     return frame.with_columns(expression.cast(pl.Int64).alias("scan"))
+
+
+def partition_lag_reference(key: np.ndarray, value: np.ndarray, *, op: LagOp, lag: int, fill: int = 0) -> np.ndarray:
+    """One value per row, from a loop keeping each key's values so far."""
+    out = []
+    seen: dict[int, list[int]] = {}
+    for k, v in zip(key.tolist(), value.tolist()):
+        earlier = seen.setdefault(k, [])
+        if len(earlier) < lag:
+            out.append(fill)
+        else:
+            out.append(v - earlier[-lag] if op is LagOp.DIFF else earlier[-lag])
+        earlier.append(v)
+    return np.array(out, dtype=np.int64)
+
+
+def partition_lag_numpy(key: np.ndarray, value: np.ndarray, *, op: LagOp, lag: int, fill: int = 0) -> np.ndarray:
+    """One value per row, from the values shifted by ``lag`` and each row's
+    index within its key run."""
+    value = value.astype(np.int64)
+    if len(value) == 0:
+        return value
+    starts = run_starts(key)
+    lengths = np.diff(np.append(starts, len(key)))
+    index = np.arange(len(key)) - np.repeat(starts, lengths)
+    prev = np.concatenate((np.zeros(min(lag, len(value)), dtype=np.int64), value[: max(len(value) - lag, 0)]))
+    return np.where(index >= lag, value - prev if op is LagOp.DIFF else prev, fill)
+
+
+def partition_lag_polars(frame: pl.LazyFrame, *, op: LagOp, lag: int, fill: int = 0, key: str = "key", value: str = "value") -> pl.LazyFrame:
+    """``frame`` with a ``lag`` column (Int64): ``diff(lag)`` or ``shift(lag)``
+    over each key, its nulls filled with ``fill``."""
+    column = pl.col(value)
+    lagged = column.diff(lag) if op is LagOp.DIFF else column.shift(lag)
+    return frame.with_columns(lagged.over(key).fill_null(fill).cast(pl.Int64).alias("lag"))
 
 
 def partition_skip_reference(key: np.ndarray, *, count: int) -> np.ndarray:
