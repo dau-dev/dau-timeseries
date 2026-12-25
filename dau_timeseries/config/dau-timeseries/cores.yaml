@@ -573,6 +573,46 @@ rolling-window:
     on its first word ERR_STREAM, a window sum outside int32 ERR_RANGE.'
   golden: dau_timeseries.temporal:rolling_window_rows
   bench: dau_timeseries.tests.dau_rolling_window_tb
+  # Measured 2026-12-24 via dau-build task=tasks/build/synthesize-cores, out of
+  # context.
+  measured_from: 1:210f6d11eeccb6b3ae8844b101dddf5c41e8356bf40fa83d24d5a05236bfca34
+  resources:
+    - part: xc7a200tfbg484-2
+      clock_ns: 8.0
+      params: {WINDOW: 4}
+      lut: 571
+      ff: 550
+      bram36: 0.0
+      dsp: 0
+      timing: met
+      wns_ns: 3.965
+    - part: xc7k325tffg900-2
+      clock_ns: 6.66667
+      params: {WINDOW: 4}
+      lut: 571
+      ff: 550
+      bram36: 0.0
+      dsp: 0
+      timing: met
+      wns_ns: 3.917
+    - part: xc7k325tffg900-2
+      clock_ns: 8.0
+      params: {WINDOW: 4}
+      lut: 571
+      ff: 550
+      bram36: 0.0
+      dsp: 0
+      timing: met
+      wns_ns: 5.25
+    - part: xcvu9p-flgb2104-2-i
+      clock_ns: 8.0
+      params: {WINDOW: 4}
+      lut: 496
+      ff: 550
+      bram36: 0.0
+      dsp: 0
+      timing: met
+      wns_ns: 6.295
   config_operators:
     cfg_op: dau_timeseries.temporal:RollingOp
   contract_kind: row-stream
@@ -612,6 +652,46 @@ partition-scan:
     a row torn by input_last on its first word ERR_STREAM, a difference, increase or running sum outside int32 ERR_RANGE.'
   golden: dau_timeseries.temporal:partition_scan_rows
   bench: dau_timeseries.tests.dau_partition_scan_tb
+  # Measured 2026-12-24 via dau-build task=tasks/build/synthesize-cores, out of
+  # context.
+  measured_from: 1:d7b914c7570cc188d2fa4eb1b8746639a7bb0ab58989f2971b22c21701123acd
+  resources:
+    - part: xc7a200tfbg484-2
+      clock_ns: 8.0
+      params: {}
+      lut: 797
+      ff: 249
+      bram36: 0.0
+      dsp: 0
+      timing: violated
+      wns_ns: -1.107
+    - part: xc7k325tffg900-2
+      clock_ns: 6.66667
+      params: {}
+      lut: 797
+      ff: 249
+      bram36: 0.0
+      dsp: 0
+      timing: met
+      wns_ns: 0.517
+    - part: xc7k325tffg900-2
+      clock_ns: 8.0
+      params: {}
+      lut: 796
+      ff: 249
+      bram36: 0.0
+      dsp: 0
+      timing: met
+      wns_ns: 1.85
+    - part: xcvu9p-flgb2104-2-i
+      clock_ns: 8.0
+      params: {}
+      lut: 782
+      ff: 249
+      bram36: 0.0
+      dsp: 0
+      timing: met
+      wns_ns: 4.56
   config_operators:
     cfg_op: dau_timeseries.temporal:ScanOp
   contract_kind: row-stream
@@ -641,6 +721,46 @@ partition-skip:
     outcome a downstream core cannot tell from a stall; a row torn by input_last on its first word reports ERR_STREAM.'
   golden: dau_timeseries.temporal:partition_skip_rows
   bench: dau_timeseries.tests.dau_partition_skip_tb
+  # Measured 2026-12-24 via dau-build task=tasks/build/synthesize-cores, out of
+  # context.
+  measured_from: 1:ad67b510e3503d73a232ebbb357f51b8f45b412a3323957375c2260fb6393cc0
+  resources:
+    - part: xc7a200tfbg484-2
+      clock_ns: 8.0
+      params: {}
+      lut: 299
+      ff: 339
+      bram36: 0.0
+      dsp: 0
+      timing: met
+      wns_ns: 0.255
+    - part: xc7k325tffg900-2
+      clock_ns: 6.66667
+      params: {}
+      lut: 299
+      ff: 339
+      bram36: 0.0
+      dsp: 0
+      timing: met
+      wns_ns: 1.269
+    - part: xc7k325tffg900-2
+      clock_ns: 8.0
+      params: {}
+      lut: 299
+      ff: 339
+      bram36: 0.0
+      dsp: 0
+      timing: met
+      wns_ns: 2.602
+    - part: xcvu9p-flgb2104-2-i
+      clock_ns: 8.0
+      params: {}
+      lut: 286
+      ff: 339
+      bram36: 0.0
+      dsp: 0
+      timing: met
+      wns_ns: 5.156
   config_operators:
     cfg_op: dau_timeseries.temporal:SkipOp
   contract_kind: row-stream
@@ -672,6 +792,46 @@ rolling-time-window:
     ERR_TIME_ORDER.'
   golden: dau_timeseries.temporal:rolling_time_window_rows
   bench: dau_timeseries.tests.dau_rolling_time_window_tb
+  # Measured 2026-12-24 via dau-build task=tasks/build/synthesize-cores, out of
+  # context.
+  measured_from: 1:9fec2b13e5ce5b6774b0934a664784dc1df4fb565cb1c15854841ceff1d4c1a6
+  resources:
+    - part: xc7a200tfbg484-2
+      clock_ns: 8.0
+      params: {DEPTH: 16}
+      lut: 955
+      ff: 409
+      bram36: 0.0
+      dsp: 0
+      timing: met
+      wns_ns: 0.235
+    - part: xc7k325tffg900-2
+      clock_ns: 6.66667
+      params: {DEPTH: 16}
+      lut: 955
+      ff: 409
+      bram36: 0.0
+      dsp: 0
+      timing: met
+      wns_ns: 1.334
+    - part: xc7k325tffg900-2
+      clock_ns: 8.0
+      params: {DEPTH: 16}
+      lut: 955
+      ff: 409
+      bram36: 0.0
+      dsp: 0
+      timing: met
+      wns_ns: 2.667
+    - part: xcvu9p-flgb2104-2-i
+      clock_ns: 8.0
+      params: {DEPTH: 16}
+      lut: 855
+      ff: 409
+      bram36: 0.0
+      dsp: 0
+      timing: met
+      wns_ns: 4.699
   config_operators:
     cfg_op: dau_timeseries.temporal:TimeWindowOp
   contract_kind: row-stream

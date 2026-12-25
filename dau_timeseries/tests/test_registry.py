@@ -27,7 +27,7 @@ CORES = (
 )
 # cores with no synthesis point yet: they price no design until measured, and
 # this set only shrinks
-UNMEASURED = frozenset({"rolling-window", "rolling-time-window", "partition-scan", "partition-skip"})
+UNMEASURED: frozenset[str] = frozenset()
 TILES = (
     "asof-join",
     "time-bars",
@@ -65,10 +65,9 @@ def test_the_measured_envelopes_name_the_hdl_they_describe() -> None:
 
     cores = loaded_cores()
     for name in CORES:
-        if name in UNMEASURED:
-            assert cores[name].resources is None and cores[name].measured_from is None, name
-        else:
-            assert cores[name].measured_from == cores[name].hdl_closure_digest(cores.get), name
+        expected = None if name in UNMEASURED else cores[name].hdl_closure_digest(cores.get)
+        assert cores[name].measured_from == expected, name
+        assert (cores[name].resources is None) == (name in UNMEASURED), name
 
 
 def test_the_tiles_compose_and_name_cores_the_registry_resolves() -> None:
