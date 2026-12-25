@@ -1,6 +1,6 @@
 # Cores and tiles
 
-The `dau-timeseries` config group declares ten cores and thirteen tiles in
+The `dau-timeseries` config group declares eleven cores and fourteen tiles in
 `dau_timeseries/config/dau-timeseries/cores.yaml`. The package's
 `hydra.lernaplugins` entry point puts the group on the Hydra search path.
 Selecting it, with the override `+dau-timeseries=cores` or from a defaults
@@ -29,10 +29,11 @@ and [tile catalog](https://github.com/dau-dev/dau-core/blob/main/docs/src/refere
 | `rolling-time-window`   | Writes the sum or count of the rows within a time period into another field  |
 | `partition-scan`        | Writes a running function of one field into another                          |
 | `partition-skip`        | Drops the first `cfg_count` rows of each key, or repeats of a field's value  |
+| `local-peak`            | Writes whether one field is a local maximum or minimum into another          |
 | `partition-lag`         | Writes one field as it was `LAG` rows earlier, or its change, into another   |
 
 The row stages, `rolling-window`, `rolling-time-window`, `partition-scan`,
-`partition-skip` and `partition-lag`, work
+`partition-skip`, `local-peak` and `partition-lag`, work
 on quad rows: four int32 fields in two 64-bit words, `w0 = {field1, field0}`
 and `w1 = {field3, field2}`, with field 0 the partition key. Rows are staged
 grouped by partition, so a key change or a new batch starts fresh state.
@@ -212,6 +213,23 @@ Filter stage. Drops rows of each partition and forwards the rest unchanged. With
 | Config operators        | `cfg_op`: `dau_timeseries.temporal:SkipOp`                    |
 | Resource points         | `xc7a200tfbg484-2`, `xc7k325tffg900-2`, `xcvu9p-flgb2104-2-i` |
 
+### `local-peak`
+
+Row stage. Writes 1 into field `cfg_dst_field` where field `cfg_src_field` is a local maximum (`cfg_op` `MAX`) or minimum (`MIN`) of the partition, else 0: above, or below, both the previous and the next row's value, compared signed. A partition's first row takes 0 as its previous neighbor and its last row 0 as its next, as polars does, so the field must hold the column's value, not an offset from it. Each row waits for the next row, a new partition or the batch's end before it is forwarded. A row torn by `input_last` is `ERR_STREAM`.
+
+| Field                   | Value                                      |
+| ----------------------- | ------------------------------------------ |
+| Module                  | `dau_local_peak`                           |
+| Golden                  | `dau_timeseries.temporal:local_peak_rows`  |
+| Bench                   | `dau_timeseries.tests.dau_local_peak_tb`   |
+| Contract                | `row-stream`                               |
+| Words per input record  | 2                                          |
+| Words per output record | same as input                              |
+| Declared ingest         | 1 row per 2 cycles                         |
+| Closes out on success   | no                                         |
+| Config operators        | `cfg_op`: `dau_timeseries.temporal:PeakOp` |
+| Resource points         | none yet                                   |
+
 ### `partition-lag`
 
 Row stage. Writes field `cfg_src_field` as it was `LAG` rows earlier in the partition (`cfg_op` `SHIFT`), or its change since then (`DIFF`), into field `cfg_dst_field`. A partition's first `LAG` rows, where polars would leave a null, take `cfg_fill`. A difference outside int32 is `ERR_RANGE`. Polars computes `diff` in the column's own type, so over an int32 column it wraps such a difference, and the two agree wherever the difference fits int32.
@@ -243,6 +261,7 @@ The values of each enum are the wire encoding of the port it describes.
 | `TimeWindowOp`          | `rolling-time-window` `cfg_op`              | `SUM` 0, `COUNT` 1                                                                                                        |
 | `ScanOp`                | `partition-scan` `cfg_op`                   | `DIFF` 0, `CUM_SUM` 1, `CUM_COUNT` 2, `CUM_MAX` 3, `CUM_MIN` 4, `GAP` 5, `SESSION` 6, `INCREASE` 7, `SHIFT` 8, `RUN_ID` 9 |
 | `SkipOp`                | `partition-skip` `cfg_op`                   | `FIRST` 0, `REPEAT` 1                                                                                                     |
+| `PeakOp`                | `local-peak` `cfg_op`                       | `MAX` 0, `MIN` 1                                                                                                          |
 | `LagOp`                 | `partition-lag` `cfg_op`                    | `DIFF` 0, `SHIFT` 1                                                                                                       |
 | `RowStageErrorCode`     | row stages' `status_error_code`             | `OK` 0, `CONFIG` 1, `STREAM` 2, `CAPACITY` 3, `RANGE` 4, `TIME_ORDER` 5                                                   |
 | `GridVarianceErrorCode` | `grid-sampled-variance` `status_error_code` | `OK` 0, `STREAM` 2, `RANGE` 3                                                                                             |
@@ -416,6 +435,18 @@ Keeps each partition's first row and every row whose value differs from the prev
 
 - `pl.col("value").ne_missing(pl.col("value").shift(1)).over("partition")`
 - `(pl.col("value").diff().over("partition") != 0).fill_null(True)`
+
+### `peaks`
+
+Writes whether each row's value is a local maximum or minimum of its partition: above, or below, both the previous and the next row's value. A partition's first and last rows compare against 0 where they have no neighbor.
+
+| Field | Value        |
+| ----- | ------------ |
+| Kind  | `map`        |
+| Cores | `local-peak` |
+
+- `pl.col("value").peak_max().over("partition")` (cfg_op=MAX)
+- `pl.col("value").peak_min().over("partition")` (cfg_op=MIN)
 
 ### `lag`
 

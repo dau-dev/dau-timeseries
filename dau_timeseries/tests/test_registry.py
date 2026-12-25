@@ -24,11 +24,12 @@ CORES = (
     "rolling-time-window",
     "partition-scan",
     "partition-skip",
+    "local-peak",
     "partition-lag",
 )
 # cores with no synthesis point yet: they price no design until measured, and
 # this set only shrinks
-UNMEASURED = frozenset({"partition-lag"})
+UNMEASURED = frozenset({"local-peak", "partition-lag"})
 TILES = (
     "asof-join",
     "time-bars",
@@ -42,6 +43,7 @@ TILES = (
     "rolling-by-time",
     "runs",
     "skip-repeats",
+    "peaks",
     "lag",
 )
 

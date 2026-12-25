@@ -451,8 +451,8 @@ def _partitions(rows: Iterable[QuadRow]) -> Iterable[list[QuadRow]]:
 
 class RowStageErrorCode(IntEnum):
     """Status codes of the row-stage cores (rolling-window,
-    rolling-time-window, partition-scan, partition-skip, partition-lag); the
-    values are their ``status_error_code`` wire encoding. The goldens raise
+    rolling-time-window, partition-scan, partition-skip, local-peak,
+    partition-lag); the values are their ``status_error_code`` wire encoding. The goldens raise
     ``ValueError`` where a core reports one, naming the code."""
 
     OK = 0
@@ -660,6 +660,42 @@ def rolling_time_window_rows(
                 raise ValueError(f"a window of {len(window)} rows is more than DEPTH {DEPTH}; the core reports CAPACITY")
             value = len(window) if op is TimeWindowOp.COUNT else sum(member[cfg_src_field] for member in window)
             out.append(_write_field(row, cfg_dst_field, value, "a window sum"))
+    return out
+
+
+class PeakOp(IntEnum):
+    """Which peaks the local-peak core marks; the values are its ``cfg_op``
+    encoding."""
+
+    MAX = 0  # v above both neighbors
+    MIN = 1  # v below both neighbors
+
+
+def local_peak_rows(rows: Iterable[QuadRow], *, cfg_src_field: int, cfg_dst_field: int, cfg_op: int) -> list[QuadRow]:
+    """Golden semantics for the local-peak row stage: every row, with field
+    ``cfg_dst_field`` replaced by 1 where field ``cfg_src_field`` is a local
+    maximum or minimum (:class:`PeakOp`) of its partition (field 0), else 0;
+    the other fields pass through. A value is a maximum when it is above both
+    neighbors, the partition's previous and next rows, and a minimum when it
+    is below both. A partition's first row takes 0 as its previous neighbor
+    and its last row 0 as its next, as polars does, so a partition of one row
+    is a maximum when its value is above 0 and a minimum when it is below.
+    The keywords are the core's config ports, by name.
+
+    Matches ``pl.col(x).peak_max().over(key)`` and
+    ``pl.col(x).peak_min().over(key)``, for rows staged grouped by
+    partition in order."""
+    _check_fields(cfg_src_field, cfg_dst_field)
+    op = PeakOp(cfg_op)
+    out: list[QuadRow] = []
+    for partition in _partitions(rows):
+        values = [row[cfg_src_field] for row in partition]
+        for index, row in enumerate(partition):
+            value = values[index]
+            left = values[index - 1] if index > 0 else 0
+            right = values[index + 1] if index + 1 < len(values) else 0
+            peak = left < value > right if op is PeakOp.MAX else left > value < right
+            out.append(_write_field(row, cfg_dst_field, int(peak), "a peak flag"))
     return out
 
 
