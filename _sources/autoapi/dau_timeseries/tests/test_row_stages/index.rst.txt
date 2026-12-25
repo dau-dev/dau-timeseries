@@ -51,6 +51,11 @@ Functions
    dau_timeseries.tests.test_row_stages.test_partition_skip_rows_keeps_a_repeat_across_a_key_change_and_reads_no_count_for_repeats
    dau_timeseries.tests.test_row_stages.test_partition_skip_rows_refuses_an_unknown_operation_and_a_fifth_field
    dau_timeseries.tests.test_row_stages.test_run_ids_compare_the_exact_difference
+   dau_timeseries.tests.test_row_stages._short_partitions
+   dau_timeseries.tests.test_row_stages.test_local_peaks_are_the_tiles_polars
+   dau_timeseries.tests.test_row_stages.test_local_peaks_compare_a_partitions_ends_against_zero
+   dau_timeseries.tests.test_row_stages.test_local_peaks_compare_values_at_the_int32_bounds
+   dau_timeseries.tests.test_row_stages.test_local_peak_rows_refuses_an_unknown_operation_and_a_fifth_field
 
 
 Module Contents
@@ -149,4 +154,24 @@ Module Contents
    A change from INT32_MIN to INT32_MAX, a difference past int32, starts
    a new run like any other.
 
+
+.. py:function:: _short_partitions(seed: int, rows: int = 400, *, values: int) -> list[tuple[int, int, int, int]]
+
+   Rows in partitions of 1 to 5 rows, field 1 drawn from ``values``
+   values centered on 0, so a partition of one row, equal neighbors and a
+   first or last row compared against 0 are all common.
+
+
+.. py:function:: test_local_peaks_are_the_tiles_polars(seed, values, src, dst) -> None
+
+   The peaks tile's shapes against the golden with the operator each
+   selects, on short partitions with field 1 from a few values around 0,
+   and on long ones.
+
+
+.. py:function:: test_local_peaks_compare_a_partitions_ends_against_zero() -> None
+
+.. py:function:: test_local_peaks_compare_values_at_the_int32_bounds() -> None
+
+.. py:function:: test_local_peak_rows_refuses_an_unknown_operation_and_a_fifth_field() -> None
 

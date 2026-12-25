@@ -597,6 +597,11 @@ window.runMermaid = runMermaid;</script>
     </a>
   </li>
   <li class="fd-tree-item">
+    <a class="fd-link" href="../../autoapi/dau_timeseries/tests/dau_local_peak_tb/index.html">
+      <span class="fd-link-text">dau_timeseries.tests.dau_local_peak_tb</span>
+    </a>
+  </li>
+  <li class="fd-tree-item">
     <a class="fd-link" href="../../autoapi/dau_timeseries/tests/dau_partition_scan_tb/index.html">
       <span class="fd-link-text">dau_timeseries.tests.dau_partition_scan_tb</span>
     </a>
@@ -1269,8 +1274,8 @@ window.runMermaid = runMermaid;</script>
 <a class="viewcode-back" href="../../autoapi/dau_timeseries/temporal/index.html#dau_timeseries.temporal.RowStageErrorCode">[docs]</a>
 <span class="k">class</span><span class="w"> </span><span class="nc">RowStageErrorCode</span><span class="p">(</span><span class="n">IntEnum</span><span class="p">):</span>
 <span class="w">    </span><span class="sd">"""Status codes of the row-stage cores (rolling-window,</span>
-<span class="sd">    rolling-time-window, partition-scan, partition-skip); the values are</span>
-<span class="sd">    their ``status_error_code`` wire encoding. The goldens raise</span>
+<span class="sd">    rolling-time-window, partition-scan, partition-skip, local-peak); the</span>
+<span class="sd">    values are their ``status_error_code`` wire encoding. The goldens raise</span>
 <span class="sd">    ``ValueError`` where a core reports one, naming the code."""</span>
 
     <span class="n">OK</span> <span class="o">=</span> <span class="mi">0</span>
@@ -1502,6 +1507,48 @@ window.runMermaid = runMermaid;</script>
                 <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"a window of </span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">window</span><span class="p">)</span><span class="si">}</span><span class="s2"> rows is more than DEPTH </span><span class="si">{</span><span class="n">DEPTH</span><span class="si">}</span><span class="s2">; the core reports CAPACITY"</span><span class="p">)</span>
             <span class="n">value</span> <span class="o">=</span> <span class="nb">len</span><span class="p">(</span><span class="n">window</span><span class="p">)</span> <span class="k">if</span> <span class="n">op</span> <span class="ow">is</span> <span class="n">TimeWindowOp</span><span class="o">.</span><span class="n">COUNT</span> <span class="k">else</span> <span class="nb">sum</span><span class="p">(</span><span class="n">member</span><span class="p">[</span><span class="n">cfg_src_field</span><span class="p">]</span> <span class="k">for</span> <span class="n">member</span> <span class="ow">in</span> <span class="n">window</span><span class="p">)</span>
             <span class="n">out</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">_write_field</span><span class="p">(</span><span class="n">row</span><span class="p">,</span> <span class="n">cfg_dst_field</span><span class="p">,</span> <span class="n">value</span><span class="p">,</span> <span class="s2">"a window sum"</span><span class="p">))</span>
+    <span class="k">return</span> <span class="n">out</span></div>
+
+
+
+<div class="viewcode-block" id="PeakOp">
+<a class="viewcode-back" href="../../autoapi/dau_timeseries/temporal/index.html#dau_timeseries.temporal.PeakOp">[docs]</a>
+<span class="k">class</span><span class="w"> </span><span class="nc">PeakOp</span><span class="p">(</span><span class="n">IntEnum</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""Which peaks the local-peak core marks; the values are its ``cfg_op``</span>
+<span class="sd">    encoding."""</span>
+
+    <span class="n">MAX</span> <span class="o">=</span> <span class="mi">0</span>  <span class="c1"># v above both neighbors</span>
+    <span class="n">MIN</span> <span class="o">=</span> <span class="mi">1</span>  <span class="c1"># v below both neighbors</span></div>
+
+
+
+<div class="viewcode-block" id="local_peak_rows">
+<a class="viewcode-back" href="../../autoapi/dau_timeseries/temporal/index.html#dau_timeseries.temporal.local_peak_rows">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">local_peak_rows</span><span class="p">(</span><span class="n">rows</span><span class="p">:</span> <span class="n">Iterable</span><span class="p">[</span><span class="n">QuadRow</span><span class="p">],</span> <span class="o">*</span><span class="p">,</span> <span class="n">cfg_src_field</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span> <span class="n">cfg_dst_field</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span> <span class="n">cfg_op</span><span class="p">:</span> <span class="nb">int</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">[</span><span class="n">QuadRow</span><span class="p">]:</span>
+<span class="w">    </span><span class="sd">"""Golden semantics for the local-peak row stage: every row, with field</span>
+<span class="sd">    ``cfg_dst_field`` replaced by 1 where field ``cfg_src_field`` is a local</span>
+<span class="sd">    maximum or minimum (:class:`PeakOp`) of its partition (field 0), else 0;</span>
+<span class="sd">    the other fields pass through. A value is a maximum when it is above both</span>
+<span class="sd">    neighbors, the partition's previous and next rows, and a minimum when it</span>
+<span class="sd">    is below both. A partition's first row takes 0 as its previous neighbor</span>
+<span class="sd">    and its last row 0 as its next, as polars does, so a partition of one row</span>
+<span class="sd">    is a maximum when its value is above 0 and a minimum when it is below.</span>
+<span class="sd">    The keywords are the core's config ports, by name.</span>
+
+<span class="sd">    Matches ``pl.col(x).peak_max().over(key)`` and</span>
+<span class="sd">    ``pl.col(x).peak_min().over(key)``, for rows staged grouped by</span>
+<span class="sd">    partition in order."""</span>
+    <span class="n">_check_fields</span><span class="p">(</span><span class="n">cfg_src_field</span><span class="p">,</span> <span class="n">cfg_dst_field</span><span class="p">)</span>
+    <span class="n">op</span> <span class="o">=</span> <span class="n">PeakOp</span><span class="p">(</span><span class="n">cfg_op</span><span class="p">)</span>
+    <span class="n">out</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="n">QuadRow</span><span class="p">]</span> <span class="o">=</span> <span class="p">[]</span>
+    <span class="k">for</span> <span class="n">partition</span> <span class="ow">in</span> <span class="n">_partitions</span><span class="p">(</span><span class="n">rows</span><span class="p">):</span>
+        <span class="n">values</span> <span class="o">=</span> <span class="p">[</span><span class="n">row</span><span class="p">[</span><span class="n">cfg_src_field</span><span class="p">]</span> <span class="k">for</span> <span class="n">row</span> <span class="ow">in</span> <span class="n">partition</span><span class="p">]</span>
+        <span class="k">for</span> <span class="n">index</span><span class="p">,</span> <span class="n">row</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">partition</span><span class="p">):</span>
+            <span class="n">value</span> <span class="o">=</span> <span class="n">values</span><span class="p">[</span><span class="n">index</span><span class="p">]</span>
+            <span class="n">left</span> <span class="o">=</span> <span class="n">values</span><span class="p">[</span><span class="n">index</span> <span class="o">-</span> <span class="mi">1</span><span class="p">]</span> <span class="k">if</span> <span class="n">index</span> <span class="o">&gt;</span> <span class="mi">0</span> <span class="k">else</span> <span class="mi">0</span>
+            <span class="n">right</span> <span class="o">=</span> <span class="n">values</span><span class="p">[</span><span class="n">index</span> <span class="o">+</span> <span class="mi">1</span><span class="p">]</span> <span class="k">if</span> <span class="n">index</span> <span class="o">+</span> <span class="mi">1</span> <span class="o">&lt;</span> <span class="nb">len</span><span class="p">(</span><span class="n">values</span><span class="p">)</span> <span class="k">else</span> <span class="mi">0</span>
+            <span class="n">peak</span> <span class="o">=</span> <span class="n">left</span> <span class="o">&lt;</span> <span class="n">value</span> <span class="o">&gt;</span> <span class="n">right</span> <span class="k">if</span> <span class="n">op</span> <span class="ow">is</span> <span class="n">PeakOp</span><span class="o">.</span><span class="n">MAX</span> <span class="k">else</span> <span class="n">left</span> <span class="o">&gt;</span> <span class="n">value</span> <span class="o">&lt;</span> <span class="n">right</span>
+            <span class="n">out</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">_write_field</span><span class="p">(</span><span class="n">row</span><span class="p">,</span> <span class="n">cfg_dst_field</span><span class="p">,</span> <span class="nb">int</span><span class="p">(</span><span class="n">peak</span><span class="p">),</span> <span class="s2">"a peak flag"</span><span class="p">))</span>
     <span class="k">return</span> <span class="n">out</span></div>
 
 

@@ -193,6 +193,11 @@
     </a>
   </li>
   <li class="fd-tree-item">
+    <a class="fd-link" href="../tests/dau_local_peak_tb/index.html">
+      <span class="fd-link-text">dau_timeseries.tests.dau_local_peak_tb</span>
+    </a>
+  </li>
+  <li class="fd-tree-item">
     <a class="fd-link" href="../tests/dau_partition_scan_tb/index.html">
       <span class="fd-link-text">dau_timeseries.tests.dau_partition_scan_tb</span>
     </a>
@@ -564,6 +569,18 @@
     <a href="#dau_timeseries.temporal.rolling_time_window_rows">rolling_time_window_rows()</a>
   </li>
   <li class="fd-toc-item" data-depth="2">
+    <a href="#dau_timeseries.temporal.PeakOp">PeakOp</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
+    <a href="#dau_timeseries.temporal.PeakOp.MAX">PeakOp.MAX</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
+    <a href="#dau_timeseries.temporal.PeakOp.MIN">PeakOp.MIN</a>
+  </li>
+  <li class="fd-toc-item" data-depth="2">
+    <a href="#dau_timeseries.temporal.local_peak_rows">local_peak_rows()</a>
+  </li>
+  <li class="fd-toc-item" data-depth="2">
     <a href="#dau_timeseries.temporal.GridVarianceErrorCode">GridVarianceErrorCode</a>
   </li>
   <li class="fd-toc-item" data-depth="3">
@@ -700,13 +717,16 @@ Both streams are ordered by <code class="docutils literal notranslate"><span cla
 <tr class="row-odd"><td><p><a class="reference internal" href="#dau_timeseries.temporal.TimeWindowOp" title="dau_timeseries.temporal.TimeWindowOp"><code class="xref py py-obj docutils literal notranslate"><span class="pre">TimeWindowOp</span></code></a></p></td>
 <td><p>What the rolling-time-window core computes over a window; the values</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="#dau_timeseries.temporal.GridVarianceErrorCode" title="dau_timeseries.temporal.GridVarianceErrorCode"><code class="xref py py-obj docutils literal notranslate"><span class="pre">GridVarianceErrorCode</span></code></a></p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="#dau_timeseries.temporal.PeakOp" title="dau_timeseries.temporal.PeakOp"><code class="xref py py-obj docutils literal notranslate"><span class="pre">PeakOp</span></code></a></p></td>
+<td><p>Which peaks the local-peak core marks; the values are its <code class="docutils literal notranslate"><span class="pre">cfg_op</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#dau_timeseries.temporal.GridVarianceErrorCode" title="dau_timeseries.temporal.GridVarianceErrorCode"><code class="xref py py-obj docutils literal notranslate"><span class="pre">GridVarianceErrorCode</span></code></a></p></td>
 <td><p>Status codes for the grid-sampled-variance core; the values are its</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="#dau_timeseries.temporal.GridVariance" title="dau_timeseries.temporal.GridVariance"><code class="xref py py-obj docutils literal notranslate"><span class="pre">GridVariance</span></code></a></p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="#dau_timeseries.temporal.GridVariance" title="dau_timeseries.temporal.GridVariance"><code class="xref py py-obj docutils literal notranslate"><span class="pre">GridVariance</span></code></a></p></td>
 <td><p>One key's realized variance on the grid: the sum of squared steps</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="#dau_timeseries.temporal.MarketStream" title="dau_timeseries.temporal.MarketStream"><code class="xref py py-obj docutils literal notranslate"><span class="pre">MarketStream</span></code></a></p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="#dau_timeseries.temporal.MarketStream" title="dau_timeseries.temporal.MarketStream"><code class="xref py py-obj docutils literal notranslate"><span class="pre">MarketStream</span></code></a></p></td>
 <td><p>A deterministic (seeded) quote/trade fixture in the encoded domain, both</p></td>
 </tr>
 </tbody>
@@ -803,19 +823,22 @@ Both streams are ordered by <code class="docutils literal notranslate"><span cla
 <tr class="row-odd"><td><p><a class="reference internal" href="#dau_timeseries.temporal.rolling_time_window_rows" title="dau_timeseries.temporal.rolling_time_window_rows"><code class="xref py py-obj docutils literal notranslate"><span class="pre">rolling_time_window_rows</span></code></a>(rows, *, cfg_src_field, ...) → list[QuadRow]</p></td>
 <td><p>Golden semantics for the rolling-time-window row stage: every row, with</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="#dau_timeseries.temporal.grid_sampled_variance" title="dau_timeseries.temporal.grid_sampled_variance"><code class="xref py py-obj docutils literal notranslate"><span class="pre">grid_sampled_variance</span></code></a>(records, *, shift, last) → tuple[list[GridVariance], GridVarianceErrorCode]</p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="#dau_timeseries.temporal.local_peak_rows" title="dau_timeseries.temporal.local_peak_rows"><code class="xref py py-obj docutils literal notranslate"><span class="pre">local_peak_rows</span></code></a>(rows, *, cfg_src_field, cfg_dst_field, ...) → list[QuadRow]</p></td>
+<td><p>Golden semantics for the local-peak row stage: every row, with field</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#dau_timeseries.temporal.grid_sampled_variance" title="dau_timeseries.temporal.grid_sampled_variance"><code class="xref py py-obj docutils literal notranslate"><span class="pre">grid_sampled_variance</span></code></a>(records, *, shift, last) → tuple[list[GridVariance], GridVarianceErrorCode]</p></td>
 <td><p>Golden semantics for the grid-sampled-variance core: realized variance</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="#dau_timeseries.temporal.ewma" title="dau_timeseries.temporal.ewma"><code class="xref py py-obj docutils literal notranslate"><span class="pre">ewma</span></code></a>(values, *, alpha) → list[float]</p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="#dau_timeseries.temporal.ewma" title="dau_timeseries.temporal.ewma"><code class="xref py py-obj docutils literal notranslate"><span class="pre">ewma</span></code></a>(values, *, alpha) → list[float]</p></td>
 <td><p>Per-symbol exponentially weighted moving average, non-adjusted recursion</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="#dau_timeseries.temporal.deltas" title="dau_timeseries.temporal.deltas"><code class="xref py py-obj docutils literal notranslate"><span class="pre">deltas</span></code></a>(values) → list[int | None]</p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="#dau_timeseries.temporal.deltas" title="dau_timeseries.temporal.deltas"><code class="xref py py-obj docutils literal notranslate"><span class="pre">deltas</span></code></a>(values) → list[int | None]</p></td>
 <td><p>Per-symbol first difference (<code class="docutils literal notranslate"><span class="pre">value[i]</span> <span class="pre">-</span> <span class="pre">value[i-1]</span></code>; <code class="docutils literal notranslate"><span class="pre">None</span></code> for the</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="#dau_timeseries.temporal.gaps" title="dau_timeseries.temporal.gaps"><code class="xref py py-obj docutils literal notranslate"><span class="pre">gaps</span></code></a>(times, *, max_gap) → list[bool]</p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="#dau_timeseries.temporal.gaps" title="dau_timeseries.temporal.gaps"><code class="xref py py-obj docutils literal notranslate"><span class="pre">gaps</span></code></a>(times, *, max_gap) → list[bool]</p></td>
 <td><p>Per-symbol gap flags: <code class="docutils literal notranslate"><span class="pre">True</span></code> where <code class="docutils literal notranslate"><span class="pre">time[i]</span> <span class="pre">-</span> <span class="pre">time[i-1]</span> <span class="pre">&gt;</span> <span class="pre">max_gap</span></code></p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="#dau_timeseries.temporal.generate_market_stream" title="dau_timeseries.temporal.generate_market_stream"><code class="xref py py-obj docutils literal notranslate"><span class="pre">generate_market_stream</span></code></a>(*, seed[, num_symbols, ...]) → MarketStream</p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="#dau_timeseries.temporal.generate_market_stream" title="dau_timeseries.temporal.generate_market_stream"><code class="xref py py-obj docutils literal notranslate"><span class="pre">generate_market_stream</span></code></a>(*, seed[, num_symbols, ...]) → MarketStream</p></td>
 <td><p>Generate a deterministic quote/trade fixture: per symbol, a random-walk</p></td>
 </tr>
 </tbody>
@@ -1169,8 +1192,8 @@ comes back later is a new partition, as it is in the core.</p>
 <em class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">dau_timeseries.temporal.</span></span><span class="sig-name descname"><span class="pre">RowStageErrorCode</span></span><a class="reference internal" href="../../../_modules/dau_timeseries/temporal.html#RowStageErrorCode"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#dau_timeseries.temporal.RowStageErrorCode" title="Link to this definition">¶</a></dt>
 <dd><p>Bases: <code class="xref py py-obj docutils literal notranslate"><span class="pre">enum.IntEnum</span></code></p>
 <p>Status codes of the row-stage cores (rolling-window,
-rolling-time-window, partition-scan, partition-skip); the values are
-their <code class="docutils literal notranslate"><span class="pre">status_error_code</span></code> wire encoding. The goldens raise
+rolling-time-window, partition-scan, partition-skip, local-peak); the
+values are their <code class="docutils literal notranslate"><span class="pre">status_error_code</span></code> wire encoding. The goldens raise
 <code class="docutils literal notranslate"><span class="pre">ValueError</span></code> where a core reports one, naming the code.</p>
 <p>Initialize self.  See help(type(self)) for accurate signature.</p>
 <dl class="py attribute">
@@ -1396,6 +1419,42 @@ the core reports an error: a <code class="docutils literal notranslate"><span cl
 earlier than the row before it in the partition (TIME_ORDER), a window of
 more than <code class="docutils literal notranslate"><span class="pre">DEPTH</span></code> rows (CAPACITY) and a window sum outside int32
 (RANGE).</p>
+</dd></dl>
+
+<dl class="py class">
+<dt class="sig sig-object py" id="dau_timeseries.temporal.PeakOp">
+<em class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">dau_timeseries.temporal.</span></span><span class="sig-name descname"><span class="pre">PeakOp</span></span><a class="reference internal" href="../../../_modules/dau_timeseries/temporal.html#PeakOp"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#dau_timeseries.temporal.PeakOp" title="Link to this definition">¶</a></dt>
+<dd><p>Bases: <code class="xref py py-obj docutils literal notranslate"><span class="pre">enum.IntEnum</span></code></p>
+<p>Which peaks the local-peak core marks; the values are its <code class="docutils literal notranslate"><span class="pre">cfg_op</span></code>
+encoding.</p>
+<p>Initialize self.  See help(type(self)) for accurate signature.</p>
+<dl class="py attribute">
+<dt class="sig sig-object py" id="dau_timeseries.temporal.PeakOp.MAX">
+<span class="sig-name descname"><span class="pre">MAX</span></span><em class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">0</span></em><a class="headerlink" href="#dau_timeseries.temporal.PeakOp.MAX" title="Link to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="dau_timeseries.temporal.PeakOp.MIN">
+<span class="sig-name descname"><span class="pre">MIN</span></span><em class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">1</span></em><a class="headerlink" href="#dau_timeseries.temporal.PeakOp.MIN" title="Link to this definition">¶</a></dt>
+<dd></dd></dl>
+
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="dau_timeseries.temporal.local_peak_rows">
+<span class="sig-prename descclassname"><span class="pre">dau_timeseries.temporal.</span></span><span class="sig-name descname"><span class="pre">local_peak_rows</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">rows</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">collections.abc.Iterable</span><span class="p"><span class="pre">[</span></span><span class="pre">QuadRow</span><span class="p"><span class="pre">]</span></span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">cfg_src_field</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">cfg_dst_field</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">cfg_op</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">list</span><span class="p"><span class="pre">[</span></span><span class="pre">QuadRow</span><span class="p"><span class="pre">]</span></span></span></span><a class="reference internal" href="../../../_modules/dau_timeseries/temporal.html#local_peak_rows"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#dau_timeseries.temporal.local_peak_rows" title="Link to this definition">¶</a></dt>
+<dd><p>Golden semantics for the local-peak row stage: every row, with field
+<code class="docutils literal notranslate"><span class="pre">cfg_dst_field</span></code> replaced by 1 where field <code class="docutils literal notranslate"><span class="pre">cfg_src_field</span></code> is a local
+maximum or minimum (<a class="reference internal" href="#dau_timeseries.temporal.PeakOp" title="dau_timeseries.temporal.PeakOp"><code class="xref py py-class docutils literal notranslate"><span class="pre">PeakOp</span></code></a>) of its partition (field 0), else 0;
+the other fields pass through. A value is a maximum when it is above both
+neighbors, the partition’s previous and next rows, and a minimum when it
+is below both. A partition’s first row takes 0 as its previous neighbor
+and its last row 0 as its next, as polars does, so a partition of one row
+is a maximum when its value is above 0 and a minimum when it is below.
+The keywords are the core’s config ports, by name.</p>
+<p>Matches <code class="docutils literal notranslate"><span class="pre">pl.col(x).peak_max().over(key)</span></code> and
+<code class="docutils literal notranslate"><span class="pre">pl.col(x).peak_min().over(key)</span></code>, for rows staged grouped by
+partition in order.</p>
 </dd></dl>
 
 <dl class="py class">
@@ -1802,6 +1861,18 @@ produces at least one miss as well as matches.</p>
   </li>
   <li class="fd-toc-item" data-depth="2">
     <a href="#dau_timeseries.temporal.rolling_time_window_rows">rolling_time_window_rows()</a>
+  </li>
+  <li class="fd-toc-item" data-depth="2">
+    <a href="#dau_timeseries.temporal.PeakOp">PeakOp</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
+    <a href="#dau_timeseries.temporal.PeakOp.MAX">PeakOp.MAX</a>
+  </li>
+  <li class="fd-toc-item" data-depth="3">
+    <a href="#dau_timeseries.temporal.PeakOp.MIN">PeakOp.MIN</a>
+  </li>
+  <li class="fd-toc-item" data-depth="2">
+    <a href="#dau_timeseries.temporal.local_peak_rows">local_peak_rows()</a>
   </li>
   <li class="fd-toc-item" data-depth="2">
     <a href="#dau_timeseries.temporal.GridVarianceErrorCode">GridVarianceErrorCode</a>

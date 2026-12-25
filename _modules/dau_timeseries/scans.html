@@ -597,6 +597,11 @@ window.runMermaid = runMermaid;</script>
     </a>
   </li>
   <li class="fd-tree-item">
+    <a class="fd-link" href="../../autoapi/dau_timeseries/tests/dau_local_peak_tb/index.html">
+      <span class="fd-link-text">dau_timeseries.tests.dau_local_peak_tb</span>
+    </a>
+  </li>
+  <li class="fd-tree-item">
     <a class="fd-link" href="../../autoapi/dau_timeseries/tests/dau_partition_scan_tb/index.html">
       <span class="fd-link-text">dau_timeseries.tests.dau_partition_scan_tb</span>
     </a>
@@ -730,7 +735,8 @@ window.runMermaid = runMermaid;</script>
 </nav>
       <div class="fd-prose">
   <h1>Source code for dau_timeseries.scans</h1><div class="highlight"><pre>
-<span></span><span class="sd">"""Running scans per key, and dropping each key's first rows.</span>
+<span></span><span class="sd">"""Running scans per key, local peaks per key, and dropping each key's first</span>
+<span class="sd">rows.</span>
 
 <span class="sd">``partition_scan_*`` give one value per row: a difference from the key's</span>
 <span class="sd">previous row, a cumulative sum, count, maximum or minimum, a gap flag, a</span>
@@ -738,6 +744,9 @@ window.runMermaid = runMermaid;</script>
 <span class="sd">run of equal values the row is in (:class:`ScanOp`).</span>
 <span class="sd">A key's first row has no previous row; where polars would give null the</span>
 <span class="sd">scans take ``fill`` (``0`` for the gap flag), so every row has a value.</span>
+<span class="sd">``local_peak_*`` say whether each row's value is above (or below) both its</span>
+<span class="sd">neighbors in its key, a key's first and last rows comparing against 0 where</span>
+<span class="sd">they have no neighbor, as polars' ``peak_max`` and ``peak_min`` do.</span>
 <span class="sd">``partition_skip_*`` keep the rows of each key after its first ``count``.</span>
 
 <span class="sd">Rows must be sorted by key (and by time within a key). Values are integers</span>
@@ -748,9 +757,12 @@ window.runMermaid = runMermaid;</script>
 <span class="kn">import</span><span class="w"> </span><span class="nn">polars</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pl</span>
 
 <span class="kn">from</span><span class="w"> </span><span class="nn">dau_timeseries.bars</span><span class="w"> </span><span class="kn">import</span> <span class="n">run_starts</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">dau_timeseries.temporal</span><span class="w"> </span><span class="kn">import</span> <span class="n">ScanOp</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">dau_timeseries.temporal</span><span class="w"> </span><span class="kn">import</span> <span class="n">PeakOp</span><span class="p">,</span> <span class="n">ScanOp</span>
 
 <span class="n">__all__</span> <span class="o">=</span> <span class="p">(</span>
+    <span class="s2">"local_peak_numpy"</span><span class="p">,</span>
+    <span class="s2">"local_peak_polars"</span><span class="p">,</span>
+    <span class="s2">"local_peak_reference"</span><span class="p">,</span>
     <span class="s2">"partition_scan_expression"</span><span class="p">,</span>
     <span class="s2">"partition_scan_numpy"</span><span class="p">,</span>
     <span class="s2">"partition_scan_polars"</span><span class="p">,</span>
@@ -870,6 +882,49 @@ window.runMermaid = runMermaid;</script>
 <span class="w">    </span><span class="sd">"""``frame`` with a ``scan`` column (Int64)."""</span>
     <span class="n">expression</span> <span class="o">=</span> <span class="n">partition_scan_expression</span><span class="p">(</span><span class="n">op</span><span class="p">,</span> <span class="n">key</span><span class="o">=</span><span class="n">key</span><span class="p">,</span> <span class="n">value</span><span class="o">=</span><span class="n">value</span><span class="p">,</span> <span class="n">threshold</span><span class="o">=</span><span class="n">threshold</span><span class="p">,</span> <span class="n">fill</span><span class="o">=</span><span class="n">fill</span><span class="p">)</span>
     <span class="k">return</span> <span class="n">frame</span><span class="o">.</span><span class="n">with_columns</span><span class="p">(</span><span class="n">expression</span><span class="o">.</span><span class="n">cast</span><span class="p">(</span><span class="n">pl</span><span class="o">.</span><span class="n">Int64</span><span class="p">)</span><span class="o">.</span><span class="n">alias</span><span class="p">(</span><span class="s2">"scan"</span><span class="p">))</span></div>
+
+
+
+<div class="viewcode-block" id="local_peak_reference">
+<a class="viewcode-back" href="../../autoapi/dau_timeseries/scans/index.html#dau_timeseries.local_peak_reference">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">local_peak_reference</span><span class="p">(</span><span class="n">key</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span> <span class="n">value</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">op</span><span class="p">:</span> <span class="n">PeakOp</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""Whether each row is a peak, from a loop over each row and its</span>
+<span class="sd">    neighbors in the same key."""</span>
+    <span class="n">keys</span><span class="p">,</span> <span class="n">values</span> <span class="o">=</span> <span class="n">key</span><span class="o">.</span><span class="n">tolist</span><span class="p">(),</span> <span class="n">value</span><span class="o">.</span><span class="n">tolist</span><span class="p">()</span>
+    <span class="n">out</span> <span class="o">=</span> <span class="p">[]</span>
+    <span class="k">for</span> <span class="n">index</span><span class="p">,</span> <span class="p">(</span><span class="n">k</span><span class="p">,</span> <span class="n">v</span><span class="p">)</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="nb">zip</span><span class="p">(</span><span class="n">keys</span><span class="p">,</span> <span class="n">values</span><span class="p">)):</span>
+        <span class="n">left</span> <span class="o">=</span> <span class="n">values</span><span class="p">[</span><span class="n">index</span> <span class="o">-</span> <span class="mi">1</span><span class="p">]</span> <span class="k">if</span> <span class="n">index</span> <span class="o">&gt;</span> <span class="mi">0</span> <span class="ow">and</span> <span class="n">keys</span><span class="p">[</span><span class="n">index</span> <span class="o">-</span> <span class="mi">1</span><span class="p">]</span> <span class="o">==</span> <span class="n">k</span> <span class="k">else</span> <span class="mi">0</span>
+        <span class="n">right</span> <span class="o">=</span> <span class="n">values</span><span class="p">[</span><span class="n">index</span> <span class="o">+</span> <span class="mi">1</span><span class="p">]</span> <span class="k">if</span> <span class="n">index</span> <span class="o">+</span> <span class="mi">1</span> <span class="o">&lt;</span> <span class="nb">len</span><span class="p">(</span><span class="n">values</span><span class="p">)</span> <span class="ow">and</span> <span class="n">keys</span><span class="p">[</span><span class="n">index</span> <span class="o">+</span> <span class="mi">1</span><span class="p">]</span> <span class="o">==</span> <span class="n">k</span> <span class="k">else</span> <span class="mi">0</span>
+        <span class="n">out</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">left</span> <span class="o">&lt;</span> <span class="n">v</span> <span class="o">&gt;</span> <span class="n">right</span> <span class="k">if</span> <span class="n">op</span> <span class="ow">is</span> <span class="n">PeakOp</span><span class="o">.</span><span class="n">MAX</span> <span class="k">else</span> <span class="n">left</span> <span class="o">&gt;</span> <span class="n">v</span> <span class="o">&lt;</span> <span class="n">right</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">(</span><span class="n">out</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="nb">bool</span><span class="p">)</span></div>
+
+
+
+<div class="viewcode-block" id="local_peak_numpy">
+<a class="viewcode-back" href="../../autoapi/dau_timeseries/scans/index.html#dau_timeseries.local_peak_numpy">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">local_peak_numpy</span><span class="p">(</span><span class="n">key</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span> <span class="n">value</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">op</span><span class="p">:</span> <span class="n">PeakOp</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""Whether each row is a peak, from each row's value against the shifted</span>
+<span class="sd">    values, 0 across a key change."""</span>
+    <span class="n">value</span> <span class="o">=</span> <span class="n">value</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">int64</span><span class="p">)</span>
+    <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">value</span><span class="p">)</span> <span class="o">==</span> <span class="mi">0</span><span class="p">:</span>
+        <span class="k">return</span> <span class="n">np</span><span class="o">.</span><span class="n">zeros</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="nb">bool</span><span class="p">)</span>
+    <span class="n">same</span> <span class="o">=</span> <span class="n">key</span><span class="p">[</span><span class="mi">1</span><span class="p">:]</span> <span class="o">==</span> <span class="n">key</span><span class="p">[:</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span>
+    <span class="n">left</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">concatenate</span><span class="p">(([</span><span class="mi">0</span><span class="p">],</span> <span class="n">np</span><span class="o">.</span><span class="n">where</span><span class="p">(</span><span class="n">same</span><span class="p">,</span> <span class="n">value</span><span class="p">[:</span><span class="o">-</span><span class="mi">1</span><span class="p">],</span> <span class="mi">0</span><span class="p">)))</span>
+    <span class="n">right</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">concatenate</span><span class="p">((</span><span class="n">np</span><span class="o">.</span><span class="n">where</span><span class="p">(</span><span class="n">same</span><span class="p">,</span> <span class="n">value</span><span class="p">[</span><span class="mi">1</span><span class="p">:],</span> <span class="mi">0</span><span class="p">),</span> <span class="p">[</span><span class="mi">0</span><span class="p">]))</span>
+    <span class="k">if</span> <span class="n">op</span> <span class="ow">is</span> <span class="n">PeakOp</span><span class="o">.</span><span class="n">MAX</span><span class="p">:</span>
+        <span class="k">return</span> <span class="p">(</span><span class="n">value</span> <span class="o">&gt;</span> <span class="n">left</span><span class="p">)</span> <span class="o">&amp;</span> <span class="p">(</span><span class="n">value</span> <span class="o">&gt;</span> <span class="n">right</span><span class="p">)</span>
+    <span class="k">return</span> <span class="p">(</span><span class="n">value</span> <span class="o">&lt;</span> <span class="n">left</span><span class="p">)</span> <span class="o">&amp;</span> <span class="p">(</span><span class="n">value</span> <span class="o">&lt;</span> <span class="n">right</span><span class="p">)</span></div>
+
+
+
+<div class="viewcode-block" id="local_peak_polars">
+<a class="viewcode-back" href="../../autoapi/dau_timeseries/scans/index.html#dau_timeseries.local_peak_polars">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">local_peak_polars</span><span class="p">(</span><span class="n">frame</span><span class="p">:</span> <span class="n">pl</span><span class="o">.</span><span class="n">LazyFrame</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">op</span><span class="p">:</span> <span class="n">PeakOp</span><span class="p">,</span> <span class="n">key</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">"key"</span><span class="p">,</span> <span class="n">value</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">"value"</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">pl</span><span class="o">.</span><span class="n">LazyFrame</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""``frame`` with a ``peak`` column (Boolean): the polars snippet the</span>
+<span class="sd">    ``peaks`` tile answers."""</span>
+    <span class="n">column</span> <span class="o">=</span> <span class="n">pl</span><span class="o">.</span><span class="n">col</span><span class="p">(</span><span class="n">value</span><span class="p">)</span>
+    <span class="n">peak</span> <span class="o">=</span> <span class="n">column</span><span class="o">.</span><span class="n">peak_max</span><span class="p">()</span> <span class="k">if</span> <span class="n">op</span> <span class="ow">is</span> <span class="n">PeakOp</span><span class="o">.</span><span class="n">MAX</span> <span class="k">else</span> <span class="n">column</span><span class="o">.</span><span class="n">peak_min</span><span class="p">()</span>
+    <span class="k">return</span> <span class="n">frame</span><span class="o">.</span><span class="n">with_columns</span><span class="p">(</span><span class="n">peak</span><span class="o">.</span><span class="n">over</span><span class="p">(</span><span class="n">key</span><span class="p">)</span><span class="o">.</span><span class="n">alias</span><span class="p">(</span><span class="s2">"peak"</span><span class="p">))</span></div>
 
 
 

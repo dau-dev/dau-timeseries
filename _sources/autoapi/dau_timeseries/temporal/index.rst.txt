@@ -54,6 +54,7 @@ Classes
    dau_timeseries.temporal.ScanOp
    dau_timeseries.temporal.SkipOp
    dau_timeseries.temporal.TimeWindowOp
+   dau_timeseries.temporal.PeakOp
    dau_timeseries.temporal.GridVarianceErrorCode
    dau_timeseries.temporal.GridVariance
    dau_timeseries.temporal.MarketStream
@@ -93,6 +94,7 @@ Functions
    dau_timeseries.temporal.partition_scan_rows
    dau_timeseries.temporal.partition_skip_rows
    dau_timeseries.temporal.rolling_time_window_rows
+   dau_timeseries.temporal.local_peak_rows
    dau_timeseries.temporal.grid_sampled_variance
    dau_timeseries.temporal.ewma
    dau_timeseries.temporal.deltas
@@ -393,8 +395,8 @@ Module Contents
 
 
    Status codes of the row-stage cores (rolling-window,
-   rolling-time-window, partition-scan, partition-skip); the values are
-   their ``status_error_code`` wire encoding. The goldens raise
+   rolling-time-window, partition-scan, partition-skip, local-peak); the
+   values are their ``status_error_code`` wire encoding. The goldens raise
    ``ValueError`` where a core reports one, naming the code.
 
    Initialize self.  See help(type(self)) for accurate signature.
@@ -629,6 +631,44 @@ Module Contents
    earlier than the row before it in the partition (TIME_ORDER), a window of
    more than ``DEPTH`` rows (CAPACITY) and a window sum outside int32
    (RANGE).
+
+
+.. py:class:: PeakOp
+
+   Bases: :py:obj:`enum.IntEnum`
+
+
+   Which peaks the local-peak core marks; the values are its ``cfg_op``
+   encoding.
+
+   Initialize self.  See help(type(self)) for accurate signature.
+
+
+   .. py:attribute:: MAX
+      :value: 0
+
+
+
+   .. py:attribute:: MIN
+      :value: 1
+
+
+
+.. py:function:: local_peak_rows(rows: collections.abc.Iterable[QuadRow], *, cfg_src_field: int, cfg_dst_field: int, cfg_op: int) -> list[QuadRow]
+
+   Golden semantics for the local-peak row stage: every row, with field
+   ``cfg_dst_field`` replaced by 1 where field ``cfg_src_field`` is a local
+   maximum or minimum (:class:`PeakOp`) of its partition (field 0), else 0;
+   the other fields pass through. A value is a maximum when it is above both
+   neighbors, the partition's previous and next rows, and a minimum when it
+   is below both. A partition's first row takes 0 as its previous neighbor
+   and its last row 0 as its next, as polars does, so a partition of one row
+   is a maximum when its value is above 0 and a minimum when it is below.
+   The keywords are the core's config ports, by name.
+
+   Matches ``pl.col(x).peak_max().over(key)`` and
+   ``pl.col(x).peak_min().over(key)``, for rows staged grouped by
+   partition in order.
 
 
 .. py:class:: GridVarianceErrorCode

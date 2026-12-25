@@ -12,6 +12,8 @@ Functions
    dau_timeseries.tests.test_scans.test_partition_scan_forms_agree
    dau_timeseries.tests.test_scans.test_partition_scan_numpy_on_no_rows
    dau_timeseries.tests.test_scans.test_partition_skip_forms_agree
+   dau_timeseries.tests.test_scans.test_local_peak_forms_agree
+   dau_timeseries.tests.test_scans.test_local_peak_numpy_on_no_rows
 
 
 Module Contents
@@ -22,4 +24,13 @@ Module Contents
 .. py:function:: test_partition_scan_numpy_on_no_rows(op)
 
 .. py:function:: test_partition_skip_forms_agree(seed, count)
+
+.. py:function:: test_local_peak_forms_agree(seed, op, keys, values)
+
+   Over many short keys (100 keys in 500 rows), and values drawn from
+   -1, 0 and 1 (equal neighbors and peaks against the 0 at a key's ends
+   are common) or from a wide range.
+
+
+.. py:function:: test_local_peak_numpy_on_no_rows(op)
 

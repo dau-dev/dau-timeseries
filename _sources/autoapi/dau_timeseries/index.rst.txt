@@ -55,6 +55,9 @@ Functions
    dau_timeseries.rolling_window_numpy
    dau_timeseries.rolling_window_polars
    dau_timeseries.rolling_window_reference
+   dau_timeseries.local_peak_numpy
+   dau_timeseries.local_peak_polars
+   dau_timeseries.local_peak_reference
    dau_timeseries.partition_scan_expression
    dau_timeseries.partition_scan_numpy
    dau_timeseries.partition_scan_polars
@@ -178,6 +181,24 @@ Package Contents
 .. py:function:: rolling_window_reference(key: numpy.ndarray, value: numpy.ndarray, *, window: int, op: dau_timeseries.temporal.RollingOp) -> numpy.ndarray
 
    The sum, minimum or maximum of each row's window, one per row.
+
+
+.. py:function:: local_peak_numpy(key: numpy.ndarray, value: numpy.ndarray, *, op: dau_timeseries.temporal.PeakOp) -> numpy.ndarray
+
+   Whether each row is a peak, from each row's value against the shifted
+   values, 0 across a key change.
+
+
+.. py:function:: local_peak_polars(frame: polars.LazyFrame, *, op: dau_timeseries.temporal.PeakOp, key: str = 'key', value: str = 'value') -> polars.LazyFrame
+
+   ``frame`` with a ``peak`` column (Boolean): the polars snippet the
+   ``peaks`` tile answers.
+
+
+.. py:function:: local_peak_reference(key: numpy.ndarray, value: numpy.ndarray, *, op: dau_timeseries.temporal.PeakOp) -> numpy.ndarray
+
+   Whether each row is a peak, from a loop over each row and its
+   neighbors in the same key.
 
 
 .. py:function:: partition_scan_expression(op: dau_timeseries.temporal.ScanOp, *, key: str = 'key', value: str = 'value', threshold: int = 0, fill: int = 0) -> polars.Expr

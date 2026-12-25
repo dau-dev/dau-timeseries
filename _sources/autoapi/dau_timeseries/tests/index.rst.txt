@@ -14,6 +14,7 @@ Submodules
    /autoapi/dau_timeseries/tests/dau_asof_backward_tb/index
    /autoapi/dau_timeseries/tests/dau_bucket_agg_chain_tb/index
    /autoapi/dau_timeseries/tests/dau_grid_sampled_variance_tb/index
+   /autoapi/dau_timeseries/tests/dau_local_peak_tb/index
    /autoapi/dau_timeseries/tests/dau_partition_scan_tb/index
    /autoapi/dau_timeseries/tests/dau_partition_skip_tb/index
    /autoapi/dau_timeseries/tests/dau_rolling_extremum_tb/index

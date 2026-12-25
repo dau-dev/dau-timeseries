@@ -1,0 +1,99 @@
+dau_timeseries.tests.dau_local_peak_tb
+======================================
+
+.. py:module:: dau_timeseries.tests.dau_local_peak_tb
+
+.. autoapi-nested-parse::
+
+   The cocotb bench for ``local-peak``: every row against the golden, for both
+   operations, under backpressure on both sides, plus a partition's ends
+   against 0, partitions of one row, values at the int32 bounds, batch reuse,
+   the torn-row error and the declared rate.
+
+
+
+Attributes
+----------
+
+.. autoapisummary::
+
+   dau_timeseries.tests.dau_local_peak_tb._ROWS
+
+
+Functions
+---------
+
+.. autoapisummary::
+
+   dau_timeseries.tests.dau_local_peak_tb._config
+   dau_timeseries.tests.dau_local_peak_tb._golden
+   dau_timeseries.tests.dau_local_peak_tb.every_operation_matches_golden
+   dau_timeseries.tests.dau_local_peak_tb.a_partitions_ends_compare_against_zero
+   dau_timeseries.tests.dau_local_peak_tb.values_at_the_int32_bounds_compare_signed
+   dau_timeseries.tests.dau_local_peak_tb.backpressure_on_both_sides
+   dau_timeseries.tests.dau_local_peak_tb.a_second_batch_starts_fresh_on_the_same_key
+   dau_timeseries.tests.dau_local_peak_tb.configuration_latches_per_batch
+   dau_timeseries.tests.dau_local_peak_tb.a_torn_row_reports_stream_and_recovers
+   dau_timeseries.tests.dau_local_peak_tb.constrained_random_batches_match_golden
+   dau_timeseries.tests.dau_local_peak_tb.sustained_ingest_meets_registry_floor
+
+
+Module Contents
+---------------
+
+.. py:data:: _ROWS
+
+.. py:function:: _config(src: int, dst: int, op: int) -> dict[str, int]
+
+.. py:function:: _golden(rows, src: int, dst: int, op: int)
+
+.. py:function:: every_operation_matches_golden(dut)
+   :async:
+
+
+.. py:function:: a_partitions_ends_compare_against_zero(dut)
+   :async:
+
+
+   A partition of one row is a maximum above 0 and a minimum below it, a
+   first or last row compares against 0 where it has no neighbor, and a
+   batch's last row takes no neighbor from the batch after it.
+
+
+.. py:function:: values_at_the_int32_bounds_compare_signed(dut)
+   :async:
+
+
+.. py:function:: backpressure_on_both_sides(dut)
+   :async:
+
+
+.. py:function:: a_second_batch_starts_fresh_on_the_same_key(dut)
+   :async:
+
+
+   No reset between batches: the second opens on the key the first closed
+   on, and its first row compares against 0, not the first batch's last.
+
+
+.. py:function:: configuration_latches_per_batch(dut)
+   :async:
+
+
+.. py:function:: a_torn_row_reports_stream_and_recovers(dut)
+   :async:
+
+
+   The torn word arrives with a row held: the rows before the held one
+   are forwarded, the held one is dropped, and the next batch starts
+   fresh.
+
+
+.. py:function:: constrained_random_batches_match_golden(dut)
+   :async:
+
+
+.. py:function:: sustained_ingest_meets_registry_floor(dut)
+   :async:
+
+

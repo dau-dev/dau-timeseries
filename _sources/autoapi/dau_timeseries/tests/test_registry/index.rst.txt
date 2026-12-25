@@ -45,7 +45,6 @@ Module Contents
 
 
 .. py:data:: UNMEASURED
-   :type:  frozenset[str]
 
 .. py:data:: TILES
    :value: ('asof-join', 'time-bars', 'rolling', 'realized-variance', 'rolling-row', 'cumulative',...

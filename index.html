@@ -192,6 +192,11 @@
     </a>
   </li>
   <li class="fd-tree-item">
+    <a class="fd-link" href="autoapi/dau_timeseries/tests/dau_local_peak_tb/index.html">
+      <span class="fd-link-text">dau_timeseries.tests.dau_local_peak_tb</span>
+    </a>
+  </li>
+  <li class="fd-tree-item">
     <a class="fd-link" href="autoapi/dau_timeseries/tests/dau_partition_scan_tb/index.html">
       <span class="fd-link-text">dau_timeseries.tests.dau_partition_scan_tb</span>
     </a>
@@ -355,6 +360,7 @@ a plain reference loop, a whole-array NumPy form, and a polars form.</p>
 <li><p><code class="docutils literal notranslate"><span class="pre">rolling_window_*</span></code>: rolling sum, minimum or maximum over the last <code class="docutils literal notranslate"><span class="pre">window</span></code> rows of each key, the first rows taking the partial window (<code class="docutils literal notranslate"><span class="pre">min_samples=1</span></code>).</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">rolling_time_window_*</span></code>: per key, the sum or number of rows with time in <code class="docutils literal notranslate"><span class="pre">(t</span> <span class="pre">-</span> <span class="pre">period,</span> <span class="pre">t]</span></code> for each row’s time <code class="docutils literal notranslate"><span class="pre">t</span></code>, rows of equal time sharing one window.</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">partition_scan_*</span></code>: per key, the difference from the previous row, cumulative sum, count, maximum or minimum, a gap flag, a session number, a counter increase, the previous value or the number of the run of equal values.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">local_peak_*</span></code>: per key, whether each row’s value is above (or below) both its neighbors, a key’s first and last rows comparing against 0, as polars’ <code class="docutils literal notranslate"><span class="pre">peak_max</span></code> and <code class="docutils literal notranslate"><span class="pre">peak_min</span></code> do.</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">partition_skip_*</span></code>: drops the first <code class="docutils literal notranslate"><span class="pre">count</span></code> rows of each key.</p></li>
 </ul>
 <p>Inputs are sorted by <code class="docutils literal notranslate"><span class="pre">(key,</span> <span class="pre">time)</span></code>. Times are int64 nanoseconds, prices are int64 fixed point at a scale you choose (for example micro-dollars, <code class="docutils literal notranslate"><span class="pre">1_000_000</span></code> per dollar) and sizes are int64 shares.</p>
@@ -395,7 +401,7 @@ group declares, with their parameters and polars shapes.</p></li>
 <section id="cores">
 <h2>Cores<a class="headerlink" href="#cores" title="Link to this heading">¶</a></h2>
 <p>The package also carries the hardware for these shapes: SystemVerilog cores for <a class="reference external" href="https://github.com/dau-dev/dau-core">dau-core</a>’s registry, each with an exact integer golden in <code class="docutils literal notranslate"><span class="pre">dau_timeseries.temporal</span></code> and a cocotb bench.</p>
-<p><code class="docutils literal notranslate"><span class="pre">rolling-window</span></code>, <code class="docutils literal notranslate"><span class="pre">rolling-time-window</span></code> and <code class="docutils literal notranslate"><span class="pre">partition-scan</span></code> are row stages: every row in is a row out, with one field written and the others passed through, so several of them can sit in one lane ahead of a filter or a grouped aggregation. A result that does not fit the int32 field is an error, never a wrapped value.</p>
+<p><code class="docutils literal notranslate"><span class="pre">rolling-window</span></code>, <code class="docutils literal notranslate"><span class="pre">rolling-time-window</span></code>, <code class="docutils literal notranslate"><span class="pre">partition-scan</span></code> and <code class="docutils literal notranslate"><span class="pre">local-peak</span></code> are row stages: every row in is a row out, with one field written and the others passed through, so several of them can sit in one lane ahead of a filter or a grouped aggregation. A result that does not fit the int32 field is an error, never a wrapped value.</p>
 <table class="docutils align-default">
 <thead>
 <tr class="row-odd"><th class="head"><p>Core</p></th>
@@ -430,10 +436,13 @@ group declares, with their parameters and polars shapes.</p></li>
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">partition-skip</span></code></p></td>
 <td><p>Drops the first <code class="docutils literal notranslate"><span class="pre">cfg_count</span></code> rows of each key, or rows repeating the previous row’s value</p></td>
 </tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">local-peak</span></code></p></td>
+<td><p>Writes whether one field is a local maximum or minimum of the key’s rows</p></td>
+</tr>
 </tbody>
 </table>
 <p>Four tiles put them behind polars shapes: <code class="docutils literal notranslate"><span class="pre">asof-join</span></code> (<code class="docutils literal notranslate"><span class="pre">join_asof</span></code>), <code class="docutils literal notranslate"><span class="pre">time-bars</span></code> (<code class="docutils literal notranslate"><span class="pre">group_by_dynamic</span></code>, on <code class="docutils literal notranslate"><span class="pre">time-bucket-key</span></code> and dau-core’s <code class="docutils literal notranslate"><span class="pre">grouped-field-aggregation</span></code>), <code class="docutils literal notranslate"><span class="pre">rolling</span></code> (<code class="docutils literal notranslate"><span class="pre">rolling_sum</span></code>, <code class="docutils literal notranslate"><span class="pre">rolling_mean</span></code>, <code class="docutils literal notranslate"><span class="pre">rolling_var</span></code>, <code class="docutils literal notranslate"><span class="pre">rolling_std</span></code>) and <code class="docutils literal notranslate"><span class="pre">realized-variance</span></code>.</p>
-<p>Eight more answer the per-partition snippets:</p>
+<p>Nine more answer the per-partition snippets:</p>
 <table class="docutils align-default">
 <thead>
 <tr class="row-odd"><th class="head"><p>Tile</p></th>
@@ -473,6 +482,10 @@ group declares, with their parameters and polars shapes.</p></li>
 <tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">skip-repeats</span></code></p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">partition-skip</span></code></p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">filter(pl.col(&quot;value&quot;).ne_missing(pl.col(&quot;value&quot;).shift(1)))</span></code>: drops consecutive repeats</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">peaks</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">local-peak</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">peak_max()</span></code>, <code class="docutils literal notranslate"><span class="pre">peak_min()</span></code></p></td>
 </tr>
 </tbody>
 </table>
