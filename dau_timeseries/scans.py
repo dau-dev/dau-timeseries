@@ -1,4 +1,5 @@
-"""Running scans per key, and dropping each key's first rows.
+"""Running scans per key, local peaks per key, and dropping each key's first
+rows.
 
 ``partition_scan_*`` give one value per row: a difference from the key's
 previous row, a cumulative sum, count, maximum or minimum, a gap flag, a
@@ -6,6 +7,9 @@ session number, a counter increase, the previous value or the number of the
 run of equal values the row is in (:class:`ScanOp`).
 A key's first row has no previous row; where polars would give null the
 scans take ``fill`` (``0`` for the gap flag), so every row has a value.
+``local_peak_*`` say whether each row's value is above (or below) both its
+neighbors in its key, a key's first and last rows comparing against 0 where
+they have no neighbor, as polars' ``peak_max`` and ``peak_min`` do.
 ``partition_skip_*`` keep the rows of each key after its first ``count``.
 
 Rows must be sorted by key (and by time within a key). Values are integers
@@ -16,9 +20,12 @@ import numpy as np
 import polars as pl
 
 from dau_timeseries.bars import run_starts
-from dau_timeseries.temporal import ScanOp
+from dau_timeseries.temporal import PeakOp, ScanOp
 
 __all__ = (
+    "local_peak_numpy",
+    "local_peak_polars",
+    "local_peak_reference",
     "partition_scan_expression",
     "partition_scan_numpy",
     "partition_scan_polars",
@@ -127,6 +134,40 @@ def partition_scan_polars(
     """``frame`` with a ``scan`` column (Int64)."""
     expression = partition_scan_expression(op, key=key, value=value, threshold=threshold, fill=fill)
     return frame.with_columns(expression.cast(pl.Int64).alias("scan"))
+
+
+def local_peak_reference(key: np.ndarray, value: np.ndarray, *, op: PeakOp) -> np.ndarray:
+    """Whether each row is a peak, from a loop over each row and its
+    neighbors in the same key."""
+    keys, values = key.tolist(), value.tolist()
+    out = []
+    for index, (k, v) in enumerate(zip(keys, values)):
+        left = values[index - 1] if index > 0 and keys[index - 1] == k else 0
+        right = values[index + 1] if index + 1 < len(values) and keys[index + 1] == k else 0
+        out.append(left < v > right if op is PeakOp.MAX else left > v < right)
+    return np.array(out, dtype=bool)
+
+
+def local_peak_numpy(key: np.ndarray, value: np.ndarray, *, op: PeakOp) -> np.ndarray:
+    """Whether each row is a peak, from each row's value against the shifted
+    values, 0 across a key change."""
+    value = value.astype(np.int64)
+    if len(value) == 0:
+        return np.zeros(0, dtype=bool)
+    same = key[1:] == key[:-1]
+    left = np.concatenate(([0], np.where(same, value[:-1], 0)))
+    right = np.concatenate((np.where(same, value[1:], 0), [0]))
+    if op is PeakOp.MAX:
+        return (value > left) & (value > right)
+    return (value < left) & (value < right)
+
+
+def local_peak_polars(frame: pl.LazyFrame, *, op: PeakOp, key: str = "key", value: str = "value") -> pl.LazyFrame:
+    """``frame`` with a ``peak`` column (Boolean): the polars snippet the
+    ``peaks`` tile answers."""
+    column = pl.col(value)
+    peak = column.peak_max() if op is PeakOp.MAX else column.peak_min()
+    return frame.with_columns(peak.over(key).alias("peak"))
 
 
 def partition_skip_reference(key: np.ndarray, *, count: int) -> np.ndarray:

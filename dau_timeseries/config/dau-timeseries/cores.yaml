@@ -855,6 +855,36 @@ rolling-time-window:
       maximum: 256
       power_of_two: true
 
+local-peak:
+  _target_: dau_core.cores.CoreDefinition
+  name: local-peak
+  kind: operator
+  module: dau_local_peak
+  source: dau_local_peak.sv
+  source_package: dau_timeseries.hdl
+  description: 'Row stage: writes 1 into one field of each quad row (cfg_dst_field) where another int32 field (cfg_src_field)
+    is a local maximum (cfg_op 0) or minimum (cfg_op 1) of the row''s partition, else 0; every row in is a row out and
+    the other fields pass through. A maximum is above both neighbors, the partition''s previous and next rows, a minimum
+    below both, compared signed; a partition''s first row takes 0 as its previous neighbor and its last row 0 as its next,
+    as polars does, so the source field must be the column''s value itself, not an offset from it. Each row waits for the
+    next row, a new partition or the batch''s end to give its next neighbor. Field 0 is the partition key; rows are staged
+    grouped by partition in order, so a key change, or a new batch, starts a fresh partition. Config latches on a batch''s
+    first row. Silent on success. A row torn by input_last on its first word is ERR_STREAM: the row waiting for its next
+    neighbor is dropped, then the batch closes out.'
+  golden: dau_timeseries.temporal:local_peak_rows
+  bench: dau_timeseries.tests.dau_local_peak_tb
+  config_operators:
+    cfg_op: dau_timeseries.temporal:PeakOp
+  contract_kind: row-stream
+  record_words: 2
+  # the bench's rate probe sustains one row per two cycles (a row is two
+  # words): a waiting row leaves as the next row arrives, through a two-row
+  # queue, and a batch's last row takes one more cycle
+  ingest:
+    rows: 1
+    per_cycles: 2
+  success_close_out: false
+
 asof-join:
   _target_: dau_core.tiles.TileDefinition
   name: asof-join
@@ -1090,3 +1120,20 @@ skip-repeats:
     - core: partition-skip
       inputs: {value: cfg_src_field, partition: {source: row-key}}
       config: {cfg_op: REPEAT, cfg_count: 0}
+
+peaks:
+  _target_: dau_core.tiles.TileDefinition
+  name: peaks
+  kind: map
+  description: Writes into each row whether its value is a local maximum or minimum of its partition, above or below both
+    the previous and the next row's, for a table staged grouped by partition in order. A partition's first and last rows
+    compare against 0 where they have no neighbor.
+  expressions:
+    - expression: pl.col("value").peak_max().over("partition")
+      config: {cfg_op: MAX}
+    - expression: pl.col("value").peak_min().over("partition")
+      config: {cfg_op: MIN}
+  cores:
+    - core: local-peak
+      inputs: {value: cfg_src_field, partition: {source: row-key}}
+      output: {name: peak, ports: [cfg_dst_field]}

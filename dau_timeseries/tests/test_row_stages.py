@@ -13,10 +13,12 @@ from dau_timeseries.scans import partition_scan_expression
 from dau_timeseries.temporal import (
     INT32_MAX,
     INT32_MIN,
+    PeakOp,
     RollingOp,
     ScanOp,
     SkipOp,
     TimeWindowOp,
+    local_peak_rows,
     partition_scan_rows,
     partition_skip_rows,
     rolling_time_window_rows,
@@ -283,3 +285,48 @@ def test_run_ids_compare_the_exact_difference() -> None:
     rows = [(1, value, 0, 0) for value in (INT32_MIN, INT32_MAX, INT32_MAX, INT32_MIN, INT32_MIN)]
     out = partition_scan_rows(rows, cfg_src_field=1, cfg_dst_field=2, cfg_op=ScanOp.RUN_ID, cfg_threshold=0, cfg_fill=0)
     assert [row[2] for row in out] == [0, 1, 1, 2, 2]
+
+
+def _short_partitions(seed: int, rows: int = 400, *, values: int) -> list[tuple[int, int, int, int]]:
+    """Rows in partitions of 1 to 5 rows, field 1 drawn from ``values``
+    values centered on 0, so a partition of one row, equal neighbors and a
+    first or last row compared against 0 are all common."""
+    rng = np.random.default_rng(seed)
+    key = np.repeat(np.arange(rows), rng.integers(1, 6, rows))[:rows]
+    value = rng.integers(-(values // 2), values - values // 2, rows)
+    return [(int(k), int(v), int(t), int(a)) for k, v, t, a in zip(key, value, rng.integers(0, 100, rows), rng.integers(-1000, 1000, rows))]
+
+
+@pytest.mark.parametrize("seed", range(3))
+@pytest.mark.parametrize("values", [3, 7, None])
+@pytest.mark.parametrize(("src", "dst"), [(1, 3), (1, 1), (2, 0), (3, 2)])
+def test_local_peaks_are_the_tiles_polars(seed, values, src, dst) -> None:
+    """The peaks tile's shapes against the golden with the operator each
+    selects, on short partitions with field 1 from a few values around 0,
+    and on long ones."""
+    rows = _quad_rows(seed) if values is None else _short_partitions(seed, values=values)
+    for shape, expression in _tile_shapes("peaks", {"value": _FIELDS[src], "partition": "f0"}):
+        operator = shape.config["cfg_op"]
+        assert isinstance(operator, str)
+        peaks = local_peak_rows(rows, cfg_src_field=src, cfg_dst_field=dst, cfg_op=PeakOp[operator])
+        assert peaks == _through_polars(rows, dst, expression), shape.text
+
+
+def test_local_peaks_compare_a_partitions_ends_against_zero() -> None:
+    rows = [(1, 5, 0, 0), (2, -5, 0, 0), (3, 0, 0, 0), (4, 3, 0, 0), (4, 1, 0, 0), (4, 1, 0, 0), (4, 2, 0, 0), (5, -2, 0, 0), (5, -2, 0, 0)]
+    peaks = {op: [row[3] for row in local_peak_rows(rows, cfg_src_field=1, cfg_dst_field=3, cfg_op=op)] for op in PeakOp}
+    assert peaks[PeakOp.MAX] == [1, 0, 0, 1, 0, 0, 1, 0, 0]
+    assert peaks[PeakOp.MIN] == [0, 1, 0, 0, 0, 0, 0, 0, 0]
+
+
+def test_local_peaks_compare_values_at_the_int32_bounds() -> None:
+    rows = [(1, value, 0, 0) for value in (INT32_MIN, INT32_MAX, INT32_MIN, INT32_MIN, INT32_MAX)]
+    assert [row[2] for row in local_peak_rows(rows, cfg_src_field=1, cfg_dst_field=2, cfg_op=PeakOp.MAX)] == [0, 1, 0, 0, 1]
+    assert [row[2] for row in local_peak_rows(rows, cfg_src_field=1, cfg_dst_field=2, cfg_op=PeakOp.MIN)] == [1, 0, 0, 0, 0]
+
+
+def test_local_peak_rows_refuses_an_unknown_operation_and_a_fifth_field() -> None:
+    with pytest.raises(ValueError, match="is not a valid PeakOp"):
+        local_peak_rows([], cfg_src_field=1, cfg_dst_field=2, cfg_op=2)
+    with pytest.raises(ValueError, match="four fields"):
+        local_peak_rows([], cfg_src_field=4, cfg_dst_field=2, cfg_op=PeakOp.MAX)

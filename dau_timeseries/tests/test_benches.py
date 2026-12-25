@@ -111,6 +111,10 @@ def test_partition_skip(tmp_path: Path) -> None:
     _core(tmp_path, "partition-skip")
 
 
+def test_local_peak(tmp_path: Path) -> None:
+    _core(tmp_path, "local-peak")
+
+
 def test_grid_sampled_variance(tmp_path: Path) -> None:
     _core(tmp_path, "grid-sampled-variance")
 
