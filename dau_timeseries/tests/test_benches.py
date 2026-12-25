@@ -112,10 +112,10 @@ def test_partition_skip(tmp_path: Path) -> None:
 
 
 @pytest.mark.parametrize("lag", [1, 2, 5, 256])
-def test_partition_lag(tmp_path: Path, monkeypatch: pytest.MonkeyPatch, lag: int) -> None:
+def test_partition_lag(tmp_path: Path, lag: int) -> None:
     """The declared minimum, the default, a ring whose length is not a
-    power of two, and the declared maximum."""
-    monkeypatch.setenv("DAU_LAG", str(lag))
+    power of two, and the declared maximum. The bench reads LAG from the
+    DUT."""
     _core(tmp_path, "partition-lag", {"LAG": lag})
 
 

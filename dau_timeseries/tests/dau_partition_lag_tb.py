@@ -2,12 +2,12 @@
 both operations, under backpressure on both sides, plus partitions shorter
 and longer than the lag, the filled first rows, differences at the int32
 bounds, batch reuse, the two error close-outs and the declared rate. The
-bench reads LAG from ``DAU_LAG`` so its golden matches the elaborated DUT."""
+bench reads LAG from the DUT, so its golden matches the elaborated build."""
 
 from __future__ import annotations
 
-import os
 import random
+from typing import Any
 
 import cocotb
 from cocotb.triggers import RisingEdge
@@ -32,7 +32,9 @@ from dau_timeseries.tests.row_stage_tb import (
 # the rate probe reads the core's declared ingest from the registry
 load_config(["+dau-timeseries=cores"])
 
-LAG = int(os.environ.get("DAU_LAG", "2"))
+# the elaborated build's LAG; a handle's parameters are not typed
+_TOP: Any = cocotb.top
+LAG = int(_TOP.LAG.value)
 
 _RNG = random.Random(0x1A6)
 # (key, value, time, aux): partitions contiguous, as the host stages them,
