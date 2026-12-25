@@ -602,6 +602,11 @@ window.runMermaid = runMermaid;</script>
     </a>
   </li>
   <li class="fd-tree-item">
+    <a class="fd-link" href="../../autoapi/dau_timeseries/tests/dau_partition_lag_tb/index.html">
+      <span class="fd-link-text">dau_timeseries.tests.dau_partition_lag_tb</span>
+    </a>
+  </li>
+  <li class="fd-tree-item">
     <a class="fd-link" href="../../autoapi/dau_timeseries/tests/dau_partition_scan_tb/index.html">
       <span class="fd-link-text">dau_timeseries.tests.dau_partition_scan_tb</span>
     </a>
@@ -1274,8 +1279,8 @@ window.runMermaid = runMermaid;</script>
 <a class="viewcode-back" href="../../autoapi/dau_timeseries/temporal/index.html#dau_timeseries.temporal.RowStageErrorCode">[docs]</a>
 <span class="k">class</span><span class="w"> </span><span class="nc">RowStageErrorCode</span><span class="p">(</span><span class="n">IntEnum</span><span class="p">):</span>
 <span class="w">    </span><span class="sd">"""Status codes of the row-stage cores (rolling-window,</span>
-<span class="sd">    rolling-time-window, partition-scan, partition-skip, local-peak); the</span>
-<span class="sd">    values are their ``status_error_code`` wire encoding. The goldens raise</span>
+<span class="sd">    rolling-time-window, partition-scan, partition-skip, local-peak,</span>
+<span class="sd">    partition-lag); the values are their ``status_error_code`` wire encoding. The goldens raise</span>
 <span class="sd">    ``ValueError`` where a core reports one, naming the code."""</span>
 
     <span class="n">OK</span> <span class="o">=</span> <span class="mi">0</span>
@@ -1549,6 +1554,54 @@ window.runMermaid = runMermaid;</script>
             <span class="n">right</span> <span class="o">=</span> <span class="n">values</span><span class="p">[</span><span class="n">index</span> <span class="o">+</span> <span class="mi">1</span><span class="p">]</span> <span class="k">if</span> <span class="n">index</span> <span class="o">+</span> <span class="mi">1</span> <span class="o">&lt;</span> <span class="nb">len</span><span class="p">(</span><span class="n">values</span><span class="p">)</span> <span class="k">else</span> <span class="mi">0</span>
             <span class="n">peak</span> <span class="o">=</span> <span class="n">left</span> <span class="o">&lt;</span> <span class="n">value</span> <span class="o">&gt;</span> <span class="n">right</span> <span class="k">if</span> <span class="n">op</span> <span class="ow">is</span> <span class="n">PeakOp</span><span class="o">.</span><span class="n">MAX</span> <span class="k">else</span> <span class="n">left</span> <span class="o">&gt;</span> <span class="n">value</span> <span class="o">&lt;</span> <span class="n">right</span>
             <span class="n">out</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">_write_field</span><span class="p">(</span><span class="n">row</span><span class="p">,</span> <span class="n">cfg_dst_field</span><span class="p">,</span> <span class="nb">int</span><span class="p">(</span><span class="n">peak</span><span class="p">),</span> <span class="s2">"a peak flag"</span><span class="p">))</span>
+    <span class="k">return</span> <span class="n">out</span></div>
+
+
+
+<div class="viewcode-block" id="LagOp">
+<a class="viewcode-back" href="../../autoapi/dau_timeseries/temporal/index.html#dau_timeseries.temporal.LagOp">[docs]</a>
+<span class="k">class</span><span class="w"> </span><span class="nc">LagOp</span><span class="p">(</span><span class="n">IntEnum</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""What the partition-lag core writes; the values are its ``cfg_op``</span>
+<span class="sd">    encoding. ``prev`` is the source field ``LAG`` rows earlier in the same</span>
+<span class="sd">    partition."""</span>
+
+    <span class="n">DIFF</span> <span class="o">=</span> <span class="mi">0</span>  <span class="c1"># v - prev; fill on the partition's first LAG rows</span>
+    <span class="n">SHIFT</span> <span class="o">=</span> <span class="mi">1</span>  <span class="c1"># prev; fill on the partition's first LAG rows</span></div>
+
+
+
+<div class="viewcode-block" id="partition_lag_rows">
+<a class="viewcode-back" href="../../autoapi/dau_timeseries/temporal/index.html#dau_timeseries.temporal.partition_lag_rows">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">partition_lag_rows</span><span class="p">(</span><span class="n">rows</span><span class="p">:</span> <span class="n">Iterable</span><span class="p">[</span><span class="n">QuadRow</span><span class="p">],</span> <span class="o">*</span><span class="p">,</span> <span class="n">cfg_src_field</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span> <span class="n">cfg_dst_field</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span> <span class="n">cfg_op</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span> <span class="n">cfg_fill</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span> <span class="n">LAG</span><span class="p">:</span> <span class="nb">int</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">[</span><span class="n">QuadRow</span><span class="p">]:</span>
+<span class="w">    </span><span class="sd">"""Golden semantics for the partition-lag row stage: every row, with field</span>
+<span class="sd">    ``cfg_dst_field`` replaced by field ``cfg_src_field`` of the row ``LAG``</span>
+<span class="sd">    rows earlier in its partition (field 0), or the change since then</span>
+<span class="sd">    (:class:`LagOp`); the other fields pass through. A partition's first</span>
+<span class="sd">    ``LAG`` rows have no earlier row and take ``cfg_fill``. The keywords are</span>
+<span class="sd">    the core's config ports and module parameter, by name.</span>
+
+<span class="sd">    Matches ``pl.col(x).diff(LAG).over(key)`` and</span>
+<span class="sd">    ``pl.col(x).shift(LAG).over(key)`` with the nulls on each partition's</span>
+<span class="sd">    first ``LAG`` rows filled with ``cfg_fill``, for rows staged grouped by</span>
+<span class="sd">    partition in order. The difference is exact; one outside int32 raises</span>
+<span class="sd">    ``ValueError``, where the core reports RANGE."""</span>
+    <span class="n">_check_fields</span><span class="p">(</span><span class="n">cfg_src_field</span><span class="p">,</span> <span class="n">cfg_dst_field</span><span class="p">)</span>
+    <span class="n">lag</span> <span class="o">=</span> <span class="n">LagOp</span><span class="p">(</span><span class="n">cfg_op</span><span class="p">)</span>
+    <span class="k">if</span> <span class="ow">not</span> <span class="n">INT32_MIN</span> <span class="o">&lt;=</span> <span class="n">cfg_fill</span> <span class="o">&lt;=</span> <span class="n">INT32_MAX</span><span class="p">:</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"cfg_fill </span><span class="si">{</span><span class="n">cfg_fill</span><span class="si">}</span><span class="s2"> is not an int32"</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">LAG</span> <span class="o">&lt;</span> <span class="mi">1</span><span class="p">:</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"LAG must be positive, got </span><span class="si">{</span><span class="n">LAG</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+    <span class="n">out</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="n">QuadRow</span><span class="p">]</span> <span class="o">=</span> <span class="p">[]</span>
+    <span class="k">for</span> <span class="n">partition</span> <span class="ow">in</span> <span class="n">_partitions</span><span class="p">(</span><span class="n">rows</span><span class="p">):</span>
+        <span class="n">values</span> <span class="o">=</span> <span class="p">[</span><span class="n">row</span><span class="p">[</span><span class="n">cfg_src_field</span><span class="p">]</span> <span class="k">for</span> <span class="n">row</span> <span class="ow">in</span> <span class="n">partition</span><span class="p">]</span>
+        <span class="k">for</span> <span class="n">index</span><span class="p">,</span> <span class="n">row</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">partition</span><span class="p">):</span>
+            <span class="k">if</span> <span class="n">index</span> <span class="o">&lt;</span> <span class="n">LAG</span><span class="p">:</span>
+                <span class="n">result</span> <span class="o">=</span> <span class="n">cfg_fill</span>
+            <span class="k">elif</span> <span class="n">lag</span> <span class="ow">is</span> <span class="n">LagOp</span><span class="o">.</span><span class="n">DIFF</span><span class="p">:</span>
+                <span class="n">result</span> <span class="o">=</span> <span class="n">values</span><span class="p">[</span><span class="n">index</span><span class="p">]</span> <span class="o">-</span> <span class="n">values</span><span class="p">[</span><span class="n">index</span> <span class="o">-</span> <span class="n">LAG</span><span class="p">]</span>
+            <span class="k">else</span><span class="p">:</span>
+                <span class="n">result</span> <span class="o">=</span> <span class="n">values</span><span class="p">[</span><span class="n">index</span> <span class="o">-</span> <span class="n">LAG</span><span class="p">]</span>
+            <span class="n">out</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">_write_field</span><span class="p">(</span><span class="n">row</span><span class="p">,</span> <span class="n">cfg_dst_field</span><span class="p">,</span> <span class="n">result</span><span class="p">,</span> <span class="sa">f</span><span class="s2">"a </span><span class="si">{</span><span class="n">lag</span><span class="o">.</span><span class="n">name</span><span class="o">.</span><span class="n">lower</span><span class="p">()</span><span class="si">}</span><span class="s2"> result"</span><span class="p">))</span>
     <span class="k">return</span> <span class="n">out</span></div>
 
 

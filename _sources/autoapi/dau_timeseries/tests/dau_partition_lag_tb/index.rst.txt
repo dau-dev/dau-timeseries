@@ -1,0 +1,115 @@
+dau_timeseries.tests.dau_partition_lag_tb
+=========================================
+
+.. py:module:: dau_timeseries.tests.dau_partition_lag_tb
+
+.. autoapi-nested-parse::
+
+   The cocotb bench for ``partition-lag``: every row against the golden, for
+   both operations, under backpressure on both sides, plus partitions shorter
+   and longer than the lag, the filled first rows, differences at the int32
+   bounds, batch reuse, the two error close-outs and the declared rate. The
+   bench reads LAG from the DUT, so its golden matches the elaborated build.
+
+
+
+Attributes
+----------
+
+.. autoapisummary::
+
+   dau_timeseries.tests.dau_partition_lag_tb._TOP
+   dau_timeseries.tests.dau_partition_lag_tb.LAG
+   dau_timeseries.tests.dau_partition_lag_tb._RNG
+   dau_timeseries.tests.dau_partition_lag_tb._ROWS
+
+
+Functions
+---------
+
+.. autoapisummary::
+
+   dau_timeseries.tests.dau_partition_lag_tb._config
+   dau_timeseries.tests.dau_partition_lag_tb._golden
+   dau_timeseries.tests.dau_partition_lag_tb._ramp
+   dau_timeseries.tests.dau_partition_lag_tb.every_operation_matches_golden
+   dau_timeseries.tests.dau_partition_lag_tb.first_rows_take_the_fill
+   dau_timeseries.tests.dau_partition_lag_tb.differences_at_the_int32_bounds_are_written
+   dau_timeseries.tests.dau_partition_lag_tb.a_difference_outside_int32_drains_the_batch_then_reports_range
+   dau_timeseries.tests.dau_partition_lag_tb.backpressure_on_both_sides
+   dau_timeseries.tests.dau_partition_lag_tb.a_second_batch_starts_fresh_on_the_same_key
+   dau_timeseries.tests.dau_partition_lag_tb.configuration_latches_per_batch
+   dau_timeseries.tests.dau_partition_lag_tb.a_torn_row_reports_stream_and_recovers
+   dau_timeseries.tests.dau_partition_lag_tb.constrained_random_batches_match_golden
+   dau_timeseries.tests.dau_partition_lag_tb.sustained_ingest_meets_registry_floor
+
+
+Module Contents
+---------------
+
+.. py:data:: _TOP
+   :type:  Any
+
+.. py:data:: LAG
+
+.. py:data:: _RNG
+
+.. py:data:: _ROWS
+
+.. py:function:: _config(src: int, dst: int, op: int, fill: int = -9) -> dict[str, int]
+
+.. py:function:: _golden(rows, src: int, dst: int, op: int, fill: int = -9)
+
+.. py:function:: _ramp(key: int, values) -> list[tuple[int, int, int, int]]
+
+   A partition whose rows LAG apart hold ``values`` in turn.
+
+
+.. py:function:: every_operation_matches_golden(dut)
+   :async:
+
+
+.. py:function:: first_rows_take_the_fill(dut)
+   :async:
+
+
+.. py:function:: differences_at_the_int32_bounds_are_written(dut)
+   :async:
+
+
+   Differences that reach the int32 bounds exactly are written, and
+   shifted values at the bounds pass through unchanged.
+
+
+.. py:function:: a_difference_outside_int32_drains_the_batch_then_reports_range(dut)
+   :async:
+
+
+.. py:function:: backpressure_on_both_sides(dut)
+   :async:
+
+
+.. py:function:: a_second_batch_starts_fresh_on_the_same_key(dut)
+   :async:
+
+
+   No reset between batches: the second opens on the key the first closed
+   on, and its first LAG rows take the fill, not the first batch's values.
+
+
+.. py:function:: configuration_latches_per_batch(dut)
+   :async:
+
+
+.. py:function:: a_torn_row_reports_stream_and_recovers(dut)
+   :async:
+
+
+.. py:function:: constrained_random_batches_match_golden(dut)
+   :async:
+
+
+.. py:function:: sustained_ingest_meets_registry_floor(dut)
+   :async:
+
+

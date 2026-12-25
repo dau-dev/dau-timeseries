@@ -198,6 +198,11 @@
     </a>
   </li>
   <li class="fd-tree-item">
+    <a class="fd-link" href="../dau_partition_lag_tb/index.html">
+      <span class="fd-link-text">dau_timeseries.tests.dau_partition_lag_tb</span>
+    </a>
+  </li>
+  <li class="fd-tree-item">
     <a class="fd-link" href="../dau_partition_scan_tb/index.html">
       <span class="fd-link-text">dau_timeseries.tests.dau_partition_scan_tb</span>
     </a>
@@ -500,8 +505,9 @@ one of the port’s operators.</p>
 <dt class="sig sig-object py" id="dau_timeseries.tests.test_registry.test_a_shape_is_null_on_the_rows_it_says">
 <span class="sig-prename descclassname"><span class="pre">dau_timeseries.tests.test_registry.</span></span><span class="sig-name descname"><span class="pre">test_a_shape_is_null_on_the_rows_it_says</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">window</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">None</span></span></span><a class="headerlink" href="#dau_timeseries.tests.test_registry.test_a_shape_is_null_on_the_rows_it_says" title="Link to this definition">¶</a></dt>
 <dd><p><code class="docutils literal notranslate"><span class="pre">null_prefix</span></code> against polars: over partitions shorter and longer
-than the window, every shape of a tile that declares one is null on
-that many of each partition’s first rows and nowhere else.</p>
+than the window (the value of the tile’s argument), every shape of a
+tile that declares one is null on that many of each partition’s first
+rows and nowhere else.</p>
 </dd></dl>
 
 <dl class="py function">

@@ -68,8 +68,9 @@ Module Contents
 .. py:function:: test_a_shape_is_null_on_the_rows_it_says(window: int) -> None
 
    ``null_prefix`` against polars: over partitions shorter and longer
-   than the window, every shape of a tile that declares one is null on
-   that many of each partition's first rows and nowhere else.
+   than the window (the value of the tile's argument), every shape of a
+   tile that declares one is null on that many of each partition's first
+   rows and nowhere else.
 
 
 .. py:function:: test_a_second_declaration_of_a_core_is_refused() -> None

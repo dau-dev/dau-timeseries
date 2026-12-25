@@ -5,8 +5,8 @@ dau_timeseries.scans
 
 .. autoapi-nested-parse::
 
-   Running scans per key, local peaks per key, and dropping each key's first
-   rows.
+   Running scans per key, local peaks per key, lags per key, and dropping
+   each key's first rows.
 
    ``partition_scan_*`` give one value per row: a difference from the key's
    previous row, a cumulative sum, count, maximum or minimum, a gap flag, a
@@ -17,6 +17,9 @@ dau_timeseries.scans
    ``local_peak_*`` say whether each row's value is above (or below) both its
    neighbors in its key, a key's first and last rows comparing against 0 where
    they have no neighbor, as polars' ``peak_max`` and ``peak_min`` do.
+   ``partition_lag_*`` give each row its key's value ``lag`` rows earlier, or
+   the difference from it (:class:`LagOp`), with ``fill`` on a key's first
+   ``lag`` rows where polars would give null.
    ``partition_skip_*`` keep the rows of each key after its first ``count``.
 
    Rows must be sorted by key (and by time within a key). Values are integers
@@ -36,6 +39,9 @@ Functions
    dau_timeseries.scans.local_peak_reference
    dau_timeseries.scans.local_peak_numpy
    dau_timeseries.scans.local_peak_polars
+   dau_timeseries.scans.partition_lag_reference
+   dau_timeseries.scans.partition_lag_numpy
+   dau_timeseries.scans.partition_lag_polars
    dau_timeseries.scans.partition_skip_reference
    dau_timeseries.scans.partition_skip_numpy
    dau_timeseries.scans.partition_skip_polars
@@ -82,6 +88,23 @@ Module Contents
 
    ``frame`` with a ``peak`` column (Boolean): the polars snippet the
    ``peaks`` tile answers.
+
+
+.. py:function:: partition_lag_reference(key: numpy.ndarray, value: numpy.ndarray, *, op: dau_timeseries.temporal.LagOp, lag: int, fill: int = 0) -> numpy.ndarray
+
+   One value per row, from a loop keeping each key's values so far.
+
+
+.. py:function:: partition_lag_numpy(key: numpy.ndarray, value: numpy.ndarray, *, op: dau_timeseries.temporal.LagOp, lag: int, fill: int = 0) -> numpy.ndarray
+
+   One value per row, from the values shifted by ``lag`` and each row's
+   index within its key run.
+
+
+.. py:function:: partition_lag_polars(frame: polars.LazyFrame, *, op: dau_timeseries.temporal.LagOp, lag: int, fill: int = 0, key: str = 'key', value: str = 'value') -> polars.LazyFrame
+
+   ``frame`` with a ``lag`` column (Int64): ``diff(lag)`` or ``shift(lag)``
+   over each key, its nulls filled with ``fill``.
 
 
 .. py:function:: partition_skip_reference(key: numpy.ndarray, *, count: int) -> numpy.ndarray

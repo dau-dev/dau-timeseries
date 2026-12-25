@@ -198,6 +198,11 @@
     </a>
   </li>
   <li class="fd-tree-item">
+    <a class="fd-link" href="../../../autoapi/dau_timeseries/tests/dau_partition_lag_tb/index.html">
+      <span class="fd-link-text">dau_timeseries.tests.dau_partition_lag_tb</span>
+    </a>
+  </li>
+  <li class="fd-tree-item">
     <a class="fd-link" href="../../../autoapi/dau_timeseries/tests/dau_partition_scan_tb/index.html">
       <span class="fd-link-text">dau_timeseries.tests.dau_partition_scan_tb</span>
     </a>
@@ -355,6 +360,9 @@
   <li class="fd-toc-item" data-depth="2">
     <a href="#local-peak">local-peak</a>
   </li>
+  <li class="fd-toc-item" data-depth="2">
+    <a href="#partition-lag">partition-lag</a>
+  </li>
   <li class="fd-toc-item" data-depth="1">
     <a href="#operation-and-error-codes">Operation and error codes</a>
   </li>
@@ -400,6 +408,9 @@
   <li class="fd-toc-item" data-depth="2">
     <a href="#peaks">peaks</a>
   </li>
+  <li class="fd-toc-item" data-depth="2">
+    <a href="#lag">lag</a>
+  </li>
 </ul>
 </div>
   </div>
@@ -409,7 +420,7 @@
       <div class="fd-prose">
   <section class="tex2jax_ignore mathjax_ignore" id="cores-and-tiles">
 <h1>Cores and tiles<a class="headerlink" href="#cores-and-tiles" title="Link to this heading">¶</a></h1>
-<p>The <code class="docutils literal notranslate"><span class="pre">dau-timeseries</span></code> config group declares ten cores and thirteen tiles in
+<p>The <code class="docutils literal notranslate"><span class="pre">dau-timeseries</span></code> config group declares eleven cores and fourteen tiles in
 <code class="docutils literal notranslate"><span class="pre">dau_timeseries/config/dau-timeseries/cores.yaml</span></code>. The package’s
 <code class="docutils literal notranslate"><span class="pre">hydra.lernaplugins</span></code> entry point puts the group on the Hydra search path.
 Selecting it, with the override <code class="docutils literal notranslate"><span class="pre">+dau-timeseries=cores</span></code> or from a defaults
@@ -462,10 +473,13 @@ and <a class="reference external" href="https://github.com/dau-dev/dau-core/blob
 <tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">local-peak</span></code></p></td>
 <td><p>Writes whether one field is a local maximum or minimum into another</p></td>
 </tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">partition-lag</span></code></p></td>
+<td><p>Writes one field as it was <code class="docutils literal notranslate"><span class="pre">LAG</span></code> rows earlier, or its change, into another</p></td>
+</tr>
 </tbody>
 </table>
 <p>The row stages, <code class="docutils literal notranslate"><span class="pre">rolling-window</span></code>, <code class="docutils literal notranslate"><span class="pre">rolling-time-window</span></code>, <code class="docutils literal notranslate"><span class="pre">partition-scan</span></code>,
-<code class="docutils literal notranslate"><span class="pre">partition-skip</span></code> and <code class="docutils literal notranslate"><span class="pre">local-peak</span></code>, work
+<code class="docutils literal notranslate"><span class="pre">partition-skip</span></code>, <code class="docutils literal notranslate"><span class="pre">local-peak</span></code> and <code class="docutils literal notranslate"><span class="pre">partition-lag</span></code>, work
 on quad rows: four int32 fields in two 64-bit words, <code class="docutils literal notranslate"><span class="pre">w0</span> <span class="pre">=</span> <span class="pre">{field1,</span> <span class="pre">field0}</span></code>
 and <code class="docutils literal notranslate"><span class="pre">w1</span> <span class="pre">=</span> <span class="pre">{field3,</span> <span class="pre">field2}</span></code>, with field 0 the partition key. Rows are staged
 grouped by partition, so a key change or a new batch starts fresh state.
@@ -979,6 +993,63 @@ Config ports latch on a batch’s first row.</p>
 </tbody>
 </table>
 </section>
+<section id="partition-lag">
+<h3><code class="docutils literal notranslate"><span class="pre">partition-lag</span></code><a class="headerlink" href="#partition-lag" title="Link to this heading">¶</a></h3>
+<p>Row stage. Writes field <code class="docutils literal notranslate"><span class="pre">cfg_src_field</span></code> as it was <code class="docutils literal notranslate"><span class="pre">LAG</span></code> rows earlier in the partition (<code class="docutils literal notranslate"><span class="pre">cfg_op</span></code> <code class="docutils literal notranslate"><span class="pre">SHIFT</span></code>), or its change since then (<code class="docutils literal notranslate"><span class="pre">DIFF</span></code>), into field <code class="docutils literal notranslate"><span class="pre">cfg_dst_field</span></code>. A partition’s first <code class="docutils literal notranslate"><span class="pre">LAG</span></code> rows, where polars would leave a null, take <code class="docutils literal notranslate"><span class="pre">cfg_fill</span></code>. A difference outside int32 is <code class="docutils literal notranslate"><span class="pre">ERR_RANGE</span></code>. Polars computes <code class="docutils literal notranslate"><span class="pre">diff</span></code> in the column’s own type, so over an int32 column it wraps such a difference, and the two agree wherever the difference fits int32.</p>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Field</p></th>
+<th class="head"><p>Value</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>Module</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">dau_partition_lag</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p>Golden</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">dau_timeseries.temporal:partition_lag_rows</span></code></p></td>
+</tr>
+<tr class="row-even"><td><p>Bench</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">dau_timeseries.tests.dau_partition_lag_tb</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p>Contract</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">row-stream</span></code></p></td>
+</tr>
+<tr class="row-even"><td><p>Words per input record</p></td>
+<td><p>2</p></td>
+</tr>
+<tr class="row-odd"><td><p>Words per output record</p></td>
+<td><p>same as input</p></td>
+</tr>
+<tr class="row-even"><td><p>Declared ingest</p></td>
+<td><p>1 row per 2 cycles</p></td>
+</tr>
+<tr class="row-odd"><td><p>Closes out on success</p></td>
+<td><p>no</p></td>
+</tr>
+<tr class="row-even"><td><p>Config operators</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">cfg_op</span></code>: <code class="docutils literal notranslate"><span class="pre">dau_timeseries.temporal:LagOp</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p>Resource points</p></td>
+<td><p>none yet</p></td>
+</tr>
+</tbody>
+</table>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Parameter</p></th>
+<th class="head"><p>Default</p></th>
+<th class="head"><p>Allowed</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">LAG</span></code></p></td>
+<td><p>2</p></td>
+<td><p>1 to 256</p></td>
+</tr>
+</tbody>
+</table>
+</section>
 </section>
 <section id="operation-and-error-codes">
 <h2>Operation and error codes<a class="headerlink" href="#operation-and-error-codes" title="Link to this heading">¶</a></h2>
@@ -1011,11 +1082,15 @@ Config ports latch on a batch’s first row.</p>
 <td><p><code class="docutils literal notranslate"><span class="pre">local-peak</span></code> <code class="docutils literal notranslate"><span class="pre">cfg_op</span></code></p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">MAX</span></code> 0, <code class="docutils literal notranslate"><span class="pre">MIN</span></code> 1</p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">RowStageErrorCode</span></code></p></td>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">LagOp</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">partition-lag</span></code> <code class="docutils literal notranslate"><span class="pre">cfg_op</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">DIFF</span></code> 0, <code class="docutils literal notranslate"><span class="pre">SHIFT</span></code> 1</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">RowStageErrorCode</span></code></p></td>
 <td><p>row stages’ <code class="docutils literal notranslate"><span class="pre">status_error_code</span></code></p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">OK</span></code> 0, <code class="docutils literal notranslate"><span class="pre">CONFIG</span></code> 1, <code class="docutils literal notranslate"><span class="pre">STREAM</span></code> 2, <code class="docutils literal notranslate"><span class="pre">CAPACITY</span></code> 3, <code class="docutils literal notranslate"><span class="pre">RANGE</span></code> 4, <code class="docutils literal notranslate"><span class="pre">TIME_ORDER</span></code> 5</p></td>
 </tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">GridVarianceErrorCode</span></code></p></td>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">GridVarianceErrorCode</span></code></p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">grid-sampled-variance</span></code> <code class="docutils literal notranslate"><span class="pre">status_error_code</span></code></p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">OK</span></code> 0, <code class="docutils literal notranslate"><span class="pre">STREAM</span></code> 2, <code class="docutils literal notranslate"><span class="pre">RANGE</span></code> 3</p></td>
 </tr>
@@ -1362,6 +1437,32 @@ parentheses.</p>
 <li><p><code class="docutils literal notranslate"><span class="pre">pl.col(&quot;value&quot;).peak_min().over(&quot;partition&quot;)</span></code> (cfg_op=MIN)</p></li>
 </ul>
 </section>
+<section id="lag">
+<h3><code class="docutils literal notranslate"><span class="pre">lag</span></code><a class="headerlink" href="#lag" title="Link to this heading">¶</a></h3>
+<p>Writes into each row its column’s value <code class="docutils literal notranslate"><span class="pre">n</span></code> rows earlier in the partition, or the change since then. Polars leaves each partition’s first <code class="docutils literal notranslate"><span class="pre">n</span></code> rows null, so the shapes run on the stage when the query drops those rows.</p>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Field</p></th>
+<th class="head"><p>Value</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>Kind</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">map</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p>Cores</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">partition-lag</span></code></p></td>
+</tr>
+<tr class="row-even"><td><p>Arguments</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">n</span></code></p></td>
+</tr>
+</tbody>
+</table>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">pl.col(&quot;value&quot;).diff(n).over(&quot;partition&quot;)</span></code> (cfg_op=DIFF), null on the first <code class="docutils literal notranslate"><span class="pre">n</span></code> rows</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">pl.col(&quot;value&quot;).shift(n).over(&quot;partition&quot;)</span></code> (cfg_op=SHIFT), null on the first <code class="docutils literal notranslate"><span class="pre">n</span></code> rows</p></li>
+</ul>
+</section>
 </section>
 </section>
 
@@ -1431,6 +1532,9 @@ parentheses.</p>
   <li class="fd-toc-item" data-depth="2">
     <a href="#local-peak">local-peak</a>
   </li>
+  <li class="fd-toc-item" data-depth="2">
+    <a href="#partition-lag">partition-lag</a>
+  </li>
   <li class="fd-toc-item" data-depth="1">
     <a href="#operation-and-error-codes">Operation and error codes</a>
   </li>
@@ -1475,6 +1579,9 @@ parentheses.</p>
   </li>
   <li class="fd-toc-item" data-depth="2">
     <a href="#peaks">peaks</a>
+  </li>
+  <li class="fd-toc-item" data-depth="2">
+    <a href="#lag">lag</a>
   </li>
 </ul>
 

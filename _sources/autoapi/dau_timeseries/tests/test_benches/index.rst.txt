@@ -37,6 +37,7 @@ Functions
    dau_timeseries.tests.test_benches.test_partition_scan
    dau_timeseries.tests.test_benches.test_partition_skip
    dau_timeseries.tests.test_benches.test_local_peak
+   dau_timeseries.tests.test_benches.test_partition_lag
    dau_timeseries.tests.test_benches.test_grid_sampled_variance
    dau_timeseries.tests.test_benches.test_bucket_agg_chain
 
@@ -96,6 +97,13 @@ Module Contents
 .. py:function:: test_partition_skip(tmp_path: pathlib.Path) -> None
 
 .. py:function:: test_local_peak(tmp_path: pathlib.Path) -> None
+
+.. py:function:: test_partition_lag(tmp_path: pathlib.Path, lag: int) -> None
+
+   The declared minimum, the default, a ring whose length is not a
+   power of two, and the declared maximum. The bench reads LAG from the
+   DUT.
+
 
 .. py:function:: test_grid_sampled_variance(tmp_path: pathlib.Path) -> None
 

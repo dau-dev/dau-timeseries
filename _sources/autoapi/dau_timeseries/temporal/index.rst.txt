@@ -55,6 +55,7 @@ Classes
    dau_timeseries.temporal.SkipOp
    dau_timeseries.temporal.TimeWindowOp
    dau_timeseries.temporal.PeakOp
+   dau_timeseries.temporal.LagOp
    dau_timeseries.temporal.GridVarianceErrorCode
    dau_timeseries.temporal.GridVariance
    dau_timeseries.temporal.MarketStream
@@ -95,6 +96,7 @@ Functions
    dau_timeseries.temporal.partition_skip_rows
    dau_timeseries.temporal.rolling_time_window_rows
    dau_timeseries.temporal.local_peak_rows
+   dau_timeseries.temporal.partition_lag_rows
    dau_timeseries.temporal.grid_sampled_variance
    dau_timeseries.temporal.ewma
    dau_timeseries.temporal.deltas
@@ -395,8 +397,8 @@ Module Contents
 
 
    Status codes of the row-stage cores (rolling-window,
-   rolling-time-window, partition-scan, partition-skip, local-peak); the
-   values are their ``status_error_code`` wire encoding. The goldens raise
+   rolling-time-window, partition-scan, partition-skip, local-peak,
+   partition-lag); the values are their ``status_error_code`` wire encoding. The goldens raise
    ``ValueError`` where a core reports one, naming the code.
 
    Initialize self.  See help(type(self)) for accurate signature.
@@ -669,6 +671,44 @@ Module Contents
    Matches ``pl.col(x).peak_max().over(key)`` and
    ``pl.col(x).peak_min().over(key)``, for rows staged grouped by
    partition in order.
+
+
+.. py:class:: LagOp
+
+   Bases: :py:obj:`enum.IntEnum`
+
+
+   What the partition-lag core writes; the values are its ``cfg_op``
+   encoding. ``prev`` is the source field ``LAG`` rows earlier in the same
+   partition.
+
+   Initialize self.  See help(type(self)) for accurate signature.
+
+
+   .. py:attribute:: DIFF
+      :value: 0
+
+
+
+   .. py:attribute:: SHIFT
+      :value: 1
+
+
+
+.. py:function:: partition_lag_rows(rows: collections.abc.Iterable[QuadRow], *, cfg_src_field: int, cfg_dst_field: int, cfg_op: int, cfg_fill: int, LAG: int) -> list[QuadRow]
+
+   Golden semantics for the partition-lag row stage: every row, with field
+   ``cfg_dst_field`` replaced by field ``cfg_src_field`` of the row ``LAG``
+   rows earlier in its partition (field 0), or the change since then
+   (:class:`LagOp`); the other fields pass through. A partition's first
+   ``LAG`` rows have no earlier row and take ``cfg_fill``. The keywords are
+   the core's config ports and module parameter, by name.
+
+   Matches ``pl.col(x).diff(LAG).over(key)`` and
+   ``pl.col(x).shift(LAG).over(key)`` with the nulls on each partition's
+   first ``LAG`` rows filled with ``cfg_fill``, for rows staged grouped by
+   partition in order. The difference is exact; one outside int32 raises
+   ``ValueError``, where the core reports RANGE.
 
 
 .. py:class:: GridVarianceErrorCode

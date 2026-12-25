@@ -14,6 +14,8 @@ Functions
    dau_timeseries.tests.test_scans.test_partition_skip_forms_agree
    dau_timeseries.tests.test_scans.test_local_peak_forms_agree
    dau_timeseries.tests.test_scans.test_local_peak_numpy_on_no_rows
+   dau_timeseries.tests.test_scans.test_partition_lag_forms_agree
+   dau_timeseries.tests.test_scans.test_partition_lag_numpy_on_no_rows
 
 
 Module Contents
@@ -33,4 +35,11 @@ Module Contents
 
 
 .. py:function:: test_local_peak_numpy_on_no_rows(op)
+
+.. py:function:: test_partition_lag_forms_agree(seed, op, lag, fill)
+
+   Lags shorter than most keys' runs, and one longer than every run.
+
+
+.. py:function:: test_partition_lag_numpy_on_no_rows(op)
 

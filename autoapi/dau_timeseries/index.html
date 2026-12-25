@@ -198,6 +198,11 @@
     </a>
   </li>
   <li class="fd-tree-item">
+    <a class="fd-link" href="tests/dau_partition_lag_tb/index.html">
+      <span class="fd-link-text">dau_timeseries.tests.dau_partition_lag_tb</span>
+    </a>
+  </li>
+  <li class="fd-tree-item">
     <a class="fd-link" href="tests/dau_partition_scan_tb/index.html">
       <span class="fd-link-text">dau_timeseries.tests.dau_partition_scan_tb</span>
     </a>
@@ -413,6 +418,15 @@
     <a href="#dau_timeseries.local_peak_reference">local_peak_reference()</a>
   </li>
   <li class="fd-toc-item" data-depth="2">
+    <a href="#dau_timeseries.partition_lag_numpy">partition_lag_numpy()</a>
+  </li>
+  <li class="fd-toc-item" data-depth="2">
+    <a href="#dau_timeseries.partition_lag_polars">partition_lag_polars()</a>
+  </li>
+  <li class="fd-toc-item" data-depth="2">
+    <a href="#dau_timeseries.partition_lag_reference">partition_lag_reference()</a>
+  </li>
+  <li class="fd-toc-item" data-depth="2">
     <a href="#dau_timeseries.partition_scan_expression">partition_scan_expression()</a>
   </li>
   <li class="fd-toc-item" data-depth="2">
@@ -555,25 +569,34 @@
 <tr class="row-even"><td><p><a class="reference internal" href="#dau_timeseries.local_peak_reference" title="dau_timeseries.local_peak_reference"><code class="xref py py-obj docutils literal notranslate"><span class="pre">local_peak_reference</span></code></a>(key, value, *, op) → numpy.ndarray</p></td>
 <td><p>Whether each row is a peak, from a loop over each row and its</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="#dau_timeseries.partition_scan_expression" title="dau_timeseries.partition_scan_expression"><code class="xref py py-obj docutils literal notranslate"><span class="pre">partition_scan_expression</span></code></a>(op, *[, key, value, ...]) → polars.Expr</p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="#dau_timeseries.partition_lag_numpy" title="dau_timeseries.partition_lag_numpy"><code class="xref py py-obj docutils literal notranslate"><span class="pre">partition_lag_numpy</span></code></a>(key, value, *, op, lag[, fill]) → numpy.ndarray</p></td>
+<td><p>One value per row, from the values shifted by <code class="docutils literal notranslate"><span class="pre">lag</span></code> and each row's</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#dau_timeseries.partition_lag_polars" title="dau_timeseries.partition_lag_polars"><code class="xref py py-obj docutils literal notranslate"><span class="pre">partition_lag_polars</span></code></a>(frame, *, op, lag[, fill, key, value]) → polars.LazyFrame</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">frame</span></code> with a <code class="docutils literal notranslate"><span class="pre">lag</span></code> column (Int64): <code class="docutils literal notranslate"><span class="pre">diff(lag)</span></code> or <code class="docutils literal notranslate"><span class="pre">shift(lag)</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#dau_timeseries.partition_lag_reference" title="dau_timeseries.partition_lag_reference"><code class="xref py py-obj docutils literal notranslate"><span class="pre">partition_lag_reference</span></code></a>(key, value, *, op, lag[, fill]) → numpy.ndarray</p></td>
+<td><p>One value per row, from a loop keeping each key's values so far.</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#dau_timeseries.partition_scan_expression" title="dau_timeseries.partition_scan_expression"><code class="xref py py-obj docutils literal notranslate"><span class="pre">partition_scan_expression</span></code></a>(op, *[, key, value, ...]) → polars.Expr</p></td>
 <td><p>The polars expression for <code class="docutils literal notranslate"><span class="pre">op</span></code>, as the <code class="docutils literal notranslate"><span class="pre">partition-scan</span></code> tiles</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="#dau_timeseries.partition_scan_numpy" title="dau_timeseries.partition_scan_numpy"><code class="xref py py-obj docutils literal notranslate"><span class="pre">partition_scan_numpy</span></code></a>(key, value, *, op[, threshold, fill]) → numpy.ndarray</p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="#dau_timeseries.partition_scan_numpy" title="dau_timeseries.partition_scan_numpy"><code class="xref py py-obj docutils literal notranslate"><span class="pre">partition_scan_numpy</span></code></a>(key, value, *, op[, threshold, fill]) → numpy.ndarray</p></td>
 <td><p>One value per row, from whole-array operations over the key runs.</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="#dau_timeseries.partition_scan_polars" title="dau_timeseries.partition_scan_polars"><code class="xref py py-obj docutils literal notranslate"><span class="pre">partition_scan_polars</span></code></a>(frame, *, op[, threshold, fill, ...]) → polars.LazyFrame</p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="#dau_timeseries.partition_scan_polars" title="dau_timeseries.partition_scan_polars"><code class="xref py py-obj docutils literal notranslate"><span class="pre">partition_scan_polars</span></code></a>(frame, *, op[, threshold, fill, ...]) → polars.LazyFrame</p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">frame</span></code> with a <code class="docutils literal notranslate"><span class="pre">scan</span></code> column (Int64).</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="#dau_timeseries.partition_scan_reference" title="dau_timeseries.partition_scan_reference"><code class="xref py py-obj docutils literal notranslate"><span class="pre">partition_scan_reference</span></code></a>(key, value, *, op[, ...]) → numpy.ndarray</p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="#dau_timeseries.partition_scan_reference" title="dau_timeseries.partition_scan_reference"><code class="xref py py-obj docutils literal notranslate"><span class="pre">partition_scan_reference</span></code></a>(key, value, *, op[, ...]) → numpy.ndarray</p></td>
 <td><p>One value per row, from a loop carrying each key's previous value and</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="#dau_timeseries.partition_skip_numpy" title="dau_timeseries.partition_skip_numpy"><code class="xref py py-obj docutils literal notranslate"><span class="pre">partition_skip_numpy</span></code></a>(key, *, count) → numpy.ndarray</p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="#dau_timeseries.partition_skip_numpy" title="dau_timeseries.partition_skip_numpy"><code class="xref py py-obj docutils literal notranslate"><span class="pre">partition_skip_numpy</span></code></a>(key, *, count) → numpy.ndarray</p></td>
 <td><p>Whether each row is kept, from each row's index within its key run.</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="#dau_timeseries.partition_skip_polars" title="dau_timeseries.partition_skip_polars"><code class="xref py py-obj docutils literal notranslate"><span class="pre">partition_skip_polars</span></code></a>(frame, *, count[, key]) → polars.LazyFrame</p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="#dau_timeseries.partition_skip_polars" title="dau_timeseries.partition_skip_polars"><code class="xref py py-obj docutils literal notranslate"><span class="pre">partition_skip_polars</span></code></a>(frame, *, count[, key]) → polars.LazyFrame</p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">frame</span></code> less each key's first <code class="docutils literal notranslate"><span class="pre">count</span></code> rows.</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="#dau_timeseries.partition_skip_reference" title="dau_timeseries.partition_skip_reference"><code class="xref py py-obj docutils literal notranslate"><span class="pre">partition_skip_reference</span></code></a>(key, *, count) → numpy.ndarray</p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="#dau_timeseries.partition_skip_reference" title="dau_timeseries.partition_skip_reference"><code class="xref py py-obj docutils literal notranslate"><span class="pre">partition_skip_reference</span></code></a>(key, *, count) → numpy.ndarray</p></td>
 <td><p>Whether each row is kept: it is not among its key's first <code class="docutils literal notranslate"><span class="pre">count</span></code>.</p></td>
 </tr>
 </tbody>
@@ -746,6 +769,26 @@ neighbors in the same key.</p>
 </dd></dl>
 
 <dl class="py function">
+<dt class="sig sig-object py" id="dau_timeseries.partition_lag_numpy">
+<span class="sig-prename descclassname"><span class="pre">dau_timeseries.</span></span><span class="sig-name descname"><span class="pre">partition_lag_numpy</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">key</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">numpy.ndarray</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">value</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">numpy.ndarray</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">op</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="temporal/index.html#dau_timeseries.temporal.LagOp" title="dau_timeseries.temporal.LagOp"><span class="pre">dau_timeseries.temporal.LagOp</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">lag</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">fill</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">0</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">numpy.ndarray</span></span></span><a class="reference internal" href="../../_modules/dau_timeseries/scans.html#partition_lag_numpy"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#dau_timeseries.partition_lag_numpy" title="Link to this definition">¶</a></dt>
+<dd><p>One value per row, from the values shifted by <code class="docutils literal notranslate"><span class="pre">lag</span></code> and each row’s
+index within its key run.</p>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="dau_timeseries.partition_lag_polars">
+<span class="sig-prename descclassname"><span class="pre">dau_timeseries.</span></span><span class="sig-name descname"><span class="pre">partition_lag_polars</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">frame</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">polars.LazyFrame</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">op</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="temporal/index.html#dau_timeseries.temporal.LagOp" title="dau_timeseries.temporal.LagOp"><span class="pre">dau_timeseries.temporal.LagOp</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">lag</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">fill</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">key</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">'key'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">value</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">'value'</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">polars.LazyFrame</span></span></span><a class="reference internal" href="../../_modules/dau_timeseries/scans.html#partition_lag_polars"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#dau_timeseries.partition_lag_polars" title="Link to this definition">¶</a></dt>
+<dd><p><code class="docutils literal notranslate"><span class="pre">frame</span></code> with a <code class="docutils literal notranslate"><span class="pre">lag</span></code> column (Int64): <code class="docutils literal notranslate"><span class="pre">diff(lag)</span></code> or <code class="docutils literal notranslate"><span class="pre">shift(lag)</span></code>
+over each key, its nulls filled with <code class="docutils literal notranslate"><span class="pre">fill</span></code>.</p>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="dau_timeseries.partition_lag_reference">
+<span class="sig-prename descclassname"><span class="pre">dau_timeseries.</span></span><span class="sig-name descname"><span class="pre">partition_lag_reference</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">key</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">numpy.ndarray</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">value</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">numpy.ndarray</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">op</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="temporal/index.html#dau_timeseries.temporal.LagOp" title="dau_timeseries.temporal.LagOp"><span class="pre">dau_timeseries.temporal.LagOp</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">lag</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">fill</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">0</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">numpy.ndarray</span></span></span><a class="reference internal" href="../../_modules/dau_timeseries/scans.html#partition_lag_reference"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#dau_timeseries.partition_lag_reference" title="Link to this definition">¶</a></dt>
+<dd><p>One value per row, from a loop keeping each key’s values so far.</p>
+</dd></dl>
+
+<dl class="py function">
 <dt class="sig sig-object py" id="dau_timeseries.partition_scan_expression">
 <span class="sig-prename descclassname"><span class="pre">dau_timeseries.</span></span><span class="sig-name descname"><span class="pre">partition_scan_expression</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">op</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="temporal/index.html#dau_timeseries.temporal.ScanOp" title="dau_timeseries.temporal.ScanOp"><span class="pre">dau_timeseries.temporal.ScanOp</span></a></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">key</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">'key'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">value</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">'value'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">threshold</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">fill</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">0</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">polars.Expr</span></span></span><a class="reference internal" href="../../_modules/dau_timeseries/scans.html#partition_scan_expression"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#dau_timeseries.partition_scan_expression" title="Link to this definition">¶</a></dt>
 <dd><p>The polars expression for <code class="docutils literal notranslate"><span class="pre">op</span></code>, as the <code class="docutils literal notranslate"><span class="pre">partition-scan</span></code> tiles
@@ -914,6 +957,15 @@ running total.</p>
   </li>
   <li class="fd-toc-item" data-depth="2">
     <a href="#dau_timeseries.local_peak_reference">local_peak_reference()</a>
+  </li>
+  <li class="fd-toc-item" data-depth="2">
+    <a href="#dau_timeseries.partition_lag_numpy">partition_lag_numpy()</a>
+  </li>
+  <li class="fd-toc-item" data-depth="2">
+    <a href="#dau_timeseries.partition_lag_polars">partition_lag_polars()</a>
+  </li>
+  <li class="fd-toc-item" data-depth="2">
+    <a href="#dau_timeseries.partition_lag_reference">partition_lag_reference()</a>
   </li>
   <li class="fd-toc-item" data-depth="2">
     <a href="#dau_timeseries.partition_scan_expression">partition_scan_expression()</a>

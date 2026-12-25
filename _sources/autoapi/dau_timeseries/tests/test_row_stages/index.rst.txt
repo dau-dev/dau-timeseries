@@ -56,6 +56,10 @@ Functions
    dau_timeseries.tests.test_row_stages.test_local_peaks_compare_a_partitions_ends_against_zero
    dau_timeseries.tests.test_row_stages.test_local_peaks_compare_values_at_the_int32_bounds
    dau_timeseries.tests.test_row_stages.test_local_peak_rows_refuses_an_unknown_operation_and_a_fifth_field
+   dau_timeseries.tests.test_row_stages.test_partition_lag_rows_is_the_tiles_polars
+   dau_timeseries.tests.test_row_stages.test_partition_lag_rows_restarts_on_a_later_run_of_the_same_key
+   dau_timeseries.tests.test_row_stages.test_partition_lag_rows_refuses_a_difference_outside_int32_but_not_one_on_its_bounds
+   dau_timeseries.tests.test_row_stages.test_partition_lag_rows_refuses_what_the_core_cannot_take
 
 
 Module Contents
@@ -65,7 +69,7 @@ Module Contents
    :value: ('f0', 'f1', 'f2', 'f3')
 
 
-.. py:function:: _quad_rows(seed: int, rows: int = 400, *, span: int = 500, values: int | None = None) -> list[tuple[int, int, int, int]]
+.. py:function:: _quad_rows(seed: int, rows: int = 400, *, span: int = 500, values: int | None = None, keys: int = 7) -> list[tuple[int, int, int, int]]
 
    Rows sorted by key and time; ``values`` draws field 1 from that many
    values, so runs of equal values are common.
@@ -131,10 +135,10 @@ Module Contents
    places the core's default build.
 
 
-.. py:function:: _tile_shapes(name: str, columns: dict[str, str])
+.. py:function:: _tile_shapes(name: str, columns: dict[str, str], **arguments: int)
 
-   Each shape the tile declares, over the frame's columns, with the
-   config it selects.
+   Each shape the tile declares, over the frame's columns and with the
+   tile's arguments, with the config it selects.
 
 
 .. py:function:: test_run_ids_are_the_tiles_polars(seed, values, src, dst) -> None
@@ -174,4 +178,17 @@ Module Contents
 .. py:function:: test_local_peaks_compare_values_at_the_int32_bounds() -> None
 
 .. py:function:: test_local_peak_rows_refuses_an_unknown_operation_and_a_fifth_field() -> None
+
+.. py:function:: test_partition_lag_rows_is_the_tiles_polars(seed, lag, src, dst, fill) -> None
+
+   Each shape of the lag tile, run by polars with its nulls filled, against
+   the golden with the operator the shape selects, on long partitions and on
+   partitions shorter than the lag.
+
+
+.. py:function:: test_partition_lag_rows_restarts_on_a_later_run_of_the_same_key() -> None
+
+.. py:function:: test_partition_lag_rows_refuses_a_difference_outside_int32_but_not_one_on_its_bounds() -> None
+
+.. py:function:: test_partition_lag_rows_refuses_what_the_core_cannot_take() -> None
 

@@ -198,6 +198,11 @@
     </a>
   </li>
   <li class="fd-tree-item">
+    <a class="fd-link" href="../dau_partition_lag_tb/index.html">
+      <span class="fd-link-text">dau_timeseries.tests.dau_partition_lag_tb</span>
+    </a>
+  </li>
+  <li class="fd-tree-item">
     <a class="fd-link" href="../dau_partition_scan_tb/index.html">
       <span class="fd-link-text">dau_timeseries.tests.dau_partition_scan_tb</span>
     </a>
@@ -380,6 +385,9 @@
     <a href="#dau_timeseries.tests.test_benches.test_local_peak">test_local_peak()</a>
   </li>
   <li class="fd-toc-item" data-depth="2">
+    <a href="#dau_timeseries.tests.test_benches.test_partition_lag">test_partition_lag()</a>
+  </li>
+  <li class="fd-toc-item" data-depth="2">
     <a href="#dau_timeseries.tests.test_benches.test_grid_sampled_variance">test_grid_sampled_variance()</a>
   </li>
   <li class="fd-toc-item" data-depth="2">
@@ -471,10 +479,13 @@
 <tr class="row-odd"><td><p><a class="reference internal" href="#dau_timeseries.tests.test_benches.test_local_peak" title="dau_timeseries.tests.test_benches.test_local_peak"><code class="xref py py-obj docutils literal notranslate"><span class="pre">test_local_peak</span></code></a>(tmp_path) → None</p></td>
 <td><p></p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="#dau_timeseries.tests.test_benches.test_grid_sampled_variance" title="dau_timeseries.tests.test_benches.test_grid_sampled_variance"><code class="xref py py-obj docutils literal notranslate"><span class="pre">test_grid_sampled_variance</span></code></a>(tmp_path) → None</p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="#dau_timeseries.tests.test_benches.test_partition_lag" title="dau_timeseries.tests.test_benches.test_partition_lag"><code class="xref py py-obj docutils literal notranslate"><span class="pre">test_partition_lag</span></code></a>(tmp_path, lag) → None</p></td>
+<td><p>The declared minimum, the default, a ring whose length is not a</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#dau_timeseries.tests.test_benches.test_grid_sampled_variance" title="dau_timeseries.tests.test_benches.test_grid_sampled_variance"><code class="xref py py-obj docutils literal notranslate"><span class="pre">test_grid_sampled_variance</span></code></a>(tmp_path) → None</p></td>
 <td><p></p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="#dau_timeseries.tests.test_benches.test_bucket_agg_chain" title="dau_timeseries.tests.test_benches.test_bucket_agg_chain"><code class="xref py py-obj docutils literal notranslate"><span class="pre">test_bucket_agg_chain</span></code></a>(tmp_path) → None</p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="#dau_timeseries.tests.test_benches.test_bucket_agg_chain" title="dau_timeseries.tests.test_benches.test_bucket_agg_chain"><code class="xref py py-obj docutils literal notranslate"><span class="pre">test_bucket_agg_chain</span></code></a>(tmp_path) → None</p></td>
 <td><p></p></td>
 </tr>
 </tbody>
@@ -571,6 +582,14 @@ adds a stage, and the per-partition reset has to hold across all of them.</p>
 <dt class="sig sig-object py" id="dau_timeseries.tests.test_benches.test_local_peak">
 <span class="sig-prename descclassname"><span class="pre">dau_timeseries.tests.test_benches.</span></span><span class="sig-name descname"><span class="pre">test_local_peak</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">tmp_path</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">pathlib.Path</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">None</span></span></span><a class="headerlink" href="#dau_timeseries.tests.test_benches.test_local_peak" title="Link to this definition">¶</a></dt>
 <dd></dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="dau_timeseries.tests.test_benches.test_partition_lag">
+<span class="sig-prename descclassname"><span class="pre">dau_timeseries.tests.test_benches.</span></span><span class="sig-name descname"><span class="pre">test_partition_lag</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">tmp_path</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">pathlib.Path</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">lag</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">None</span></span></span><a class="headerlink" href="#dau_timeseries.tests.test_benches.test_partition_lag" title="Link to this definition">¶</a></dt>
+<dd><p>The declared minimum, the default, a ring whose length is not a
+power of two, and the declared maximum. The bench reads LAG from the
+DUT.</p>
+</dd></dl>
 
 <dl class="py function">
 <dt class="sig sig-object py" id="dau_timeseries.tests.test_benches.test_grid_sampled_variance">
@@ -674,6 +693,9 @@ adds a stage, and the per-partition reset has to hold across all of them.</p>
   </li>
   <li class="fd-toc-item" data-depth="2">
     <a href="#dau_timeseries.tests.test_benches.test_local_peak">test_local_peak()</a>
+  </li>
+  <li class="fd-toc-item" data-depth="2">
+    <a href="#dau_timeseries.tests.test_benches.test_partition_lag">test_partition_lag()</a>
   </li>
   <li class="fd-toc-item" data-depth="2">
     <a href="#dau_timeseries.tests.test_benches.test_grid_sampled_variance">test_grid_sampled_variance()</a>

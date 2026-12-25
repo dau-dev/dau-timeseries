@@ -58,6 +58,9 @@ Functions
    dau_timeseries.local_peak_numpy
    dau_timeseries.local_peak_polars
    dau_timeseries.local_peak_reference
+   dau_timeseries.partition_lag_numpy
+   dau_timeseries.partition_lag_polars
+   dau_timeseries.partition_lag_reference
    dau_timeseries.partition_scan_expression
    dau_timeseries.partition_scan_numpy
    dau_timeseries.partition_scan_polars
@@ -199,6 +202,23 @@ Package Contents
 
    Whether each row is a peak, from a loop over each row and its
    neighbors in the same key.
+
+
+.. py:function:: partition_lag_numpy(key: numpy.ndarray, value: numpy.ndarray, *, op: dau_timeseries.temporal.LagOp, lag: int, fill: int = 0) -> numpy.ndarray
+
+   One value per row, from the values shifted by ``lag`` and each row's
+   index within its key run.
+
+
+.. py:function:: partition_lag_polars(frame: polars.LazyFrame, *, op: dau_timeseries.temporal.LagOp, lag: int, fill: int = 0, key: str = 'key', value: str = 'value') -> polars.LazyFrame
+
+   ``frame`` with a ``lag`` column (Int64): ``diff(lag)`` or ``shift(lag)``
+   over each key, its nulls filled with ``fill``.
+
+
+.. py:function:: partition_lag_reference(key: numpy.ndarray, value: numpy.ndarray, *, op: dau_timeseries.temporal.LagOp, lag: int, fill: int = 0) -> numpy.ndarray
+
+   One value per row, from a loop keeping each key's values so far.
 
 
 .. py:function:: partition_scan_expression(op: dau_timeseries.temporal.ScanOp, *, key: str = 'key', value: str = 'value', threshold: int = 0, fill: int = 0) -> polars.Expr
