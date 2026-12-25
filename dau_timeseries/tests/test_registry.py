@@ -25,10 +25,11 @@ CORES = (
     "partition-scan",
     "partition-skip",
     "local-peak",
+    "partition-lag",
 )
 # cores with no synthesis point yet: they price no design until measured, and
 # this set only shrinks
-UNMEASURED = frozenset({"local-peak"})
+UNMEASURED = frozenset({"local-peak", "partition-lag"})
 TILES = (
     "asof-join",
     "time-bars",
@@ -43,6 +44,7 @@ TILES = (
     "runs",
     "skip-repeats",
     "peaks",
+    "lag",
 )
 
 
@@ -115,8 +117,9 @@ def test_the_tiles_set_ports_parameters_and_operators_their_cores_declare(name: 
 @pytest.mark.parametrize("window", [2, 4, 8])
 def test_a_shape_is_null_on_the_rows_it_says(window: int) -> None:
     """``null_prefix`` against polars: over partitions shorter and longer
-    than the window, every shape of a tile that declares one is null on
-    that many of each partition's first rows and nowhere else."""
+    than the window (the value of the tile's argument), every shape of a
+    tile that declares one is null on that many of each partition's first
+    rows and nowhere else."""
     import polars as pl
     from dau_core.registry import contributed_tiles
 
@@ -124,10 +127,11 @@ def test_a_shape_is_null_on_the_rows_it_says(window: int) -> None:
     row = pl.int_range(pl.len()).over("partition")
     tiles = contributed_tiles()
     declaring = [tiles[name] for name in TILES if any(shape.null_prefix for shape in tiles[name].expressions)]
-    assert [tile.name for tile in declaring] == ["rolling-row"]
+    assert [tile.name for tile in declaring] == ["rolling-row", "lag"]
     for declared in declaring:
+        arguments = dict.fromkeys(declared.arguments, window)
         for shape in declared.expressions:
-            nulls = frame.select(shape.evaluate(window=window).is_null().alias("null"), (row < shape.null_rows(window=window)).alias("said"))
+            nulls = frame.select(shape.evaluate(**arguments).is_null().alias("null"), (row < shape.null_rows(**arguments)).alias("said"))
             assert nulls["null"].to_list() == nulls["said"].to_list(), shape.text
 
 

@@ -6,6 +6,9 @@ from dau_timeseries import (
     local_peak_numpy,
     local_peak_polars,
     local_peak_reference,
+    partition_lag_numpy,
+    partition_lag_polars,
+    partition_lag_reference,
     partition_scan_numpy,
     partition_scan_polars,
     partition_scan_reference,
@@ -13,7 +16,7 @@ from dau_timeseries import (
     partition_skip_polars,
     partition_skip_reference,
 )
-from dau_timeseries.temporal import PeakOp, ScanOp
+from dau_timeseries.temporal import LagOp, PeakOp, ScanOp
 from dau_timeseries.tests.streams import sorted_rows
 
 
@@ -60,3 +63,21 @@ def test_local_peak_forms_agree(seed, op, keys, values):
 @pytest.mark.parametrize("op", list(PeakOp))
 def test_local_peak_numpy_on_no_rows(op):
     assert local_peak_numpy(np.array([], dtype=np.int64), np.array([], dtype=np.int64), op=op).tolist() == []
+
+
+@pytest.mark.parametrize("seed", range(3))
+@pytest.mark.parametrize("op", list(LagOp))
+@pytest.mark.parametrize("lag", [1, 2, 7, 600])
+@pytest.mark.parametrize("fill", [0, -9])
+def test_partition_lag_forms_agree(seed, op, lag, fill):
+    """Lags shorter than most keys' runs, and one longer than every run."""
+    rows = sorted_rows(seed, 500)
+    reference = partition_lag_reference(rows["key"], rows["value"], op=op, lag=lag, fill=fill)
+    assert (partition_lag_numpy(rows["key"], rows["value"], op=op, lag=lag, fill=fill) == reference).all()
+    lagged = partition_lag_polars(pl.LazyFrame(rows), op=op, lag=lag, fill=fill).collect()["lag"]
+    assert lagged.to_list() == reference.tolist()
+
+
+@pytest.mark.parametrize("op", list(LagOp))
+def test_partition_lag_numpy_on_no_rows(op):
+    assert partition_lag_numpy(np.array([], dtype=np.int64), np.array([], dtype=np.int64), op=op, lag=2).tolist() == []

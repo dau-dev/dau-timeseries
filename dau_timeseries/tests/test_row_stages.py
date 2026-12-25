@@ -13,12 +13,14 @@ from dau_timeseries.scans import partition_scan_expression
 from dau_timeseries.temporal import (
     INT32_MAX,
     INT32_MIN,
+    LagOp,
     PeakOp,
     RollingOp,
     ScanOp,
     SkipOp,
     TimeWindowOp,
     local_peak_rows,
+    partition_lag_rows,
     partition_scan_rows,
     partition_skip_rows,
     rolling_time_window_rows,
@@ -29,10 +31,10 @@ from dau_timeseries.tests.streams import sorted_rows
 _FIELDS = ("f0", "f1", "f2", "f3")
 
 
-def _quad_rows(seed: int, rows: int = 400, *, span: int = 500, values: int | None = None) -> list[tuple[int, int, int, int]]:
+def _quad_rows(seed: int, rows: int = 400, *, span: int = 500, values: int | None = None, keys: int = 7) -> list[tuple[int, int, int, int]]:
     """Rows sorted by key and time; ``values`` draws field 1 from that many
     values, so runs of equal values are common."""
-    source = sorted_rows(seed, rows, span=span)
+    source = sorted_rows(seed, rows, keys=keys, span=span)
     rng = np.random.default_rng(seed)
     value = source["value"] if values is None else rng.integers(0, values, rows)
     columns = [source["key"], value, source["time"], rng.integers(-1000, 1000, rows)]
@@ -232,16 +234,16 @@ def test_rolling_time_window_rows_defaults_depth_to_the_cores_default() -> None:
     assert default == core("rolling-time-window").parameters["DEPTH"].default
 
 
-def _tile_shapes(name: str, columns: dict[str, str]):
-    """Each shape the tile declares, over the frame's columns, with the
-    config it selects."""
+def _tile_shapes(name: str, columns: dict[str, str], **arguments: int):
+    """Each shape the tile declares, over the frame's columns and with the
+    tile's arguments, with the config it selects."""
     from dau_core.registry import contributed_tiles
 
     for shape in contributed_tiles()[name].expressions:
         text = shape.text
         for placeholder, column in columns.items():
             text = text.replace(f'"{placeholder}"', f'"{column}"')
-        yield shape, shape.model_copy(update={"expression": text}).evaluate()
+        yield shape, shape.model_copy(update={"expression": text}).evaluate(**arguments)
 
 
 @pytest.mark.parametrize("seed", range(3))
@@ -330,3 +332,45 @@ def test_local_peak_rows_refuses_an_unknown_operation_and_a_fifth_field() -> Non
         local_peak_rows([], cfg_src_field=1, cfg_dst_field=2, cfg_op=2)
     with pytest.raises(ValueError, match="four fields"):
         local_peak_rows([], cfg_src_field=4, cfg_dst_field=2, cfg_op=PeakOp.MAX)
+
+
+@pytest.mark.parametrize("seed", range(3))
+@pytest.mark.parametrize("lag", [1, 2, 5, 64])
+@pytest.mark.parametrize(("src", "dst", "fill"), [(1, 3, 0), (1, 1, -7), (2, 0, INT32_MIN), (3, 2, INT32_MAX)])
+def test_partition_lag_rows_is_the_tiles_polars(seed, lag, src, dst, fill) -> None:
+    """Each shape of the lag tile, run by polars with its nulls filled, against
+    the golden with the operator the shape selects, on long partitions and on
+    partitions shorter than the lag."""
+    for rows in (_quad_rows(seed), _quad_rows(seed, keys=60)):
+        for shape, expression in _tile_shapes("lag", {"value": _FIELDS[src], "partition": "f0"}, n=lag):
+            operator = shape.config["cfg_op"]
+            assert isinstance(operator, str)
+            lagged = partition_lag_rows(rows, cfg_src_field=src, cfg_dst_field=dst, cfg_op=LagOp[operator], cfg_fill=fill, LAG=lag)
+            assert lagged == _through_polars(rows, dst, expression.fill_null(fill)), shape.text
+
+
+def test_partition_lag_rows_restarts_on_a_later_run_of_the_same_key() -> None:
+    rows = [(1, 5, 0, 0), (1, 6, 0, 0), (1, 9, 0, 0), (2, 1, 0, 0), (1, 7, 0, 0), (1, 8, 0, 0), (1, 20, 0, 0)]
+    out = partition_lag_rows(rows, cfg_src_field=1, cfg_dst_field=2, cfg_op=LagOp.DIFF, cfg_fill=-1, LAG=2)
+    assert [row[2] for row in out] == [-1, -1, 4, -1, -1, -1, 13]
+
+
+def test_partition_lag_rows_refuses_a_difference_outside_int32_but_not_one_on_its_bounds() -> None:
+    edge = [(1, value, 0, 0) for value in (-1, 0, INT32_MAX - 1, INT32_MIN)]
+    out = partition_lag_rows(edge, cfg_src_field=1, cfg_dst_field=2, cfg_op=LagOp.DIFF, cfg_fill=0, LAG=2)
+    assert [row[2] for row in out] == [0, 0, INT32_MAX, INT32_MIN]
+    with pytest.raises(ValueError, match="does not fit the int32 field"):
+        partition_lag_rows(
+            [(1, -2, 0, 0), (1, 0, 0, 0), (1, INT32_MAX, 0, 0)], cfg_src_field=1, cfg_dst_field=2, cfg_op=LagOp.DIFF, cfg_fill=0, LAG=2
+        )
+
+
+def test_partition_lag_rows_refuses_what_the_core_cannot_take() -> None:
+    with pytest.raises(ValueError, match="is not a valid LagOp"):
+        partition_lag_rows([], cfg_src_field=1, cfg_dst_field=2, cfg_op=2, cfg_fill=0, LAG=2)
+    with pytest.raises(ValueError, match="cfg_fill .* is not an int32"):
+        partition_lag_rows([], cfg_src_field=1, cfg_dst_field=2, cfg_op=LagOp.SHIFT, cfg_fill=INT32_MAX + 1, LAG=2)
+    with pytest.raises(ValueError, match="LAG must be positive"):
+        partition_lag_rows([], cfg_src_field=1, cfg_dst_field=2, cfg_op=LagOp.SHIFT, cfg_fill=0, LAG=0)
+    with pytest.raises(ValueError, match="four fields"):
+        partition_lag_rows([], cfg_src_field=4, cfg_dst_field=2, cfg_op=LagOp.SHIFT, cfg_fill=0, LAG=2)

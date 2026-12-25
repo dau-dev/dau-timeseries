@@ -115,6 +115,14 @@ def test_local_peak(tmp_path: Path) -> None:
     _core(tmp_path, "local-peak")
 
 
+@pytest.mark.parametrize("lag", [1, 2, 5, 256])
+def test_partition_lag(tmp_path: Path, lag: int) -> None:
+    """The declared minimum, the default, a ring whose length is not a
+    power of two, and the declared maximum. The bench reads LAG from the
+    DUT."""
+    _core(tmp_path, "partition-lag", {"LAG": lag})
+
+
 def test_grid_sampled_variance(tmp_path: Path) -> None:
     _core(tmp_path, "grid-sampled-variance")
 
