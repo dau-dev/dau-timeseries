@@ -613,6 +613,15 @@ rolling-window:
       dsp: 0
       timing: met
       wns_ns: 6.295
+    - part: xcvu9p-flgb2104-2-i
+      clock_ns: 5.0
+      params: {WINDOW: 4}
+      lut: 496
+      ff: 550
+      bram36: 0.0
+      dsp: 0
+      timing: met
+      wns_ns: 3.295
   config_operators:
     cfg_op: dau_timeseries.temporal:RollingOp
   contract_kind: row-stream
@@ -692,6 +701,15 @@ partition-scan:
       dsp: 0
       timing: met
       wns_ns: 4.56
+    - part: xcvu9p-flgb2104-2-i
+      clock_ns: 5.0
+      params: {}
+      lut: 782
+      ff: 249
+      bram36: 0.0
+      dsp: 0
+      timing: met
+      wns_ns: 1.56
   config_operators:
     cfg_op: dau_timeseries.temporal:ScanOp
   contract_kind: row-stream
@@ -761,6 +779,15 @@ partition-skip:
       dsp: 0
       timing: met
       wns_ns: 5.156
+    - part: xcvu9p-flgb2104-2-i
+      clock_ns: 5.0
+      params: {}
+      lut: 286
+      ff: 339
+      bram36: 0.0
+      dsp: 0
+      timing: met
+      wns_ns: 2.156
   config_operators:
     cfg_op: dau_timeseries.temporal:SkipOp
   contract_kind: row-stream
@@ -832,6 +859,15 @@ rolling-time-window:
       dsp: 0
       timing: met
       wns_ns: 4.699
+    - part: xcvu9p-flgb2104-2-i
+      clock_ns: 5.0
+      params: {DEPTH: 16}
+      lut: 855
+      ff: 409
+      bram36: 0.0
+      dsp: 0
+      timing: met
+      wns_ns: 1.699
   config_operators:
     cfg_op: dau_timeseries.temporal:TimeWindowOp
   contract_kind: row-stream
@@ -873,6 +909,55 @@ local-peak:
     neighbor is dropped, then the batch closes out.'
   golden: dau_timeseries.temporal:local_peak_rows
   bench: dau_timeseries.tests.dau_local_peak_tb
+  # Measured 2026-12-26 via dau-build task=tasks/build/synthesize-cores, out of
+  # context.
+  measured_from: 1:358248ea91e6570af9827584c9471d3a9f46da3b70a122174dc0f781d0992b4a
+  resources:
+    - part: xc7a200tfbg484-2
+      clock_ns: 8.0
+      params: {}
+      lut: 495
+      ff: 243
+      bram36: 0.0
+      dsp: 0
+      timing: met
+      wns_ns: 2.055
+    - part: xc7k325tffg900-2
+      clock_ns: 6.66667
+      params: {}
+      lut: 495
+      ff: 243
+      bram36: 0.0
+      dsp: 0
+      timing: met
+      wns_ns: 2.684
+    - part: xc7k325tffg900-2
+      clock_ns: 8.0
+      params: {}
+      lut: 495
+      ff: 243
+      bram36: 0.0
+      dsp: 0
+      timing: met
+      wns_ns: 4.017
+    - part: xcvu9p-flgb2104-2-i
+      clock_ns: 8.0
+      params: {}
+      lut: 418
+      ff: 243
+      bram36: 0.0
+      dsp: 0
+      timing: met
+      wns_ns: 5.674
+    - part: xcvu9p-flgb2104-2-i
+      clock_ns: 5.0
+      params: {}
+      lut: 418
+      ff: 243
+      bram36: 0.0
+      dsp: 0
+      timing: met
+      wns_ns: 2.674
   config_operators:
     cfg_op: dau_timeseries.temporal:PeakOp
   contract_kind: row-stream
@@ -903,6 +988,55 @@ partition-lag:
     close it out: a row torn by input_last on its first word is ERR_STREAM, a difference outside int32 ERR_RANGE.'
   golden: dau_timeseries.temporal:partition_lag_rows
   bench: dau_timeseries.tests.dau_partition_lag_tb
+  # Measured 2026-12-26 via dau-build task=tasks/build/synthesize-cores, out of
+  # context.
+  measured_from: 1:111a8bf9975335e20a6ff147730b2785a7890d7bf5f9f17108de3a65095a2e28
+  resources:
+    - part: xc7a200tfbg484-2
+      clock_ns: 8.0
+      params: {LAG: 2}
+      lut: 451
+      ff: 151
+      bram36: 0.0
+      dsp: 0
+      timing: met
+      wns_ns: 2.901
+    - part: xc7k325tffg900-2
+      clock_ns: 6.66667
+      params: {LAG: 2}
+      lut: 451
+      ff: 151
+      bram36: 0.0
+      dsp: 0
+      timing: met
+      wns_ns: 3.132
+    - part: xc7k325tffg900-2
+      clock_ns: 8.0
+      params: {LAG: 2}
+      lut: 451
+      ff: 151
+      bram36: 0.0
+      dsp: 0
+      timing: met
+      wns_ns: 4.465
+    - part: xcvu9p-flgb2104-2-i
+      clock_ns: 8.0
+      params: {LAG: 2}
+      lut: 426
+      ff: 151
+      bram36: 0.0
+      dsp: 0
+      timing: met
+      wns_ns: 6.146
+    - part: xcvu9p-flgb2104-2-i
+      clock_ns: 5.0
+      params: {LAG: 2}
+      lut: 426
+      ff: 151
+      bram36: 0.0
+      dsp: 0
+      timing: met
+      wns_ns: 3.146
   config_operators:
     cfg_op: dau_timeseries.temporal:LagOp
   contract_kind: row-stream
