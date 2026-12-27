@@ -74,7 +74,7 @@ Package Contents
 ----------------
 
 .. py:data:: __version__
-   :value: '0.0.0'
+   :value: '0.0.1'
 
 
 .. py:function:: asof_backward_numpy(left_by: numpy.ndarray, left_on: numpy.ndarray, right_by: numpy.ndarray, right_on: numpy.ndarray, *, tolerance: int | None = None) -> numpy.ndarray
