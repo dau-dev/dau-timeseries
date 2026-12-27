@@ -12,7 +12,7 @@ authors = [
 description = "Time-series cores and software for dau: as-of joins, bars and rolling windows"
 readme = "README.md"
 license = { text = "Apache-2.0" }
-version = "0.0.0"
+version = "0.0.1"
 requires-python = ">=3.12"
 keywords = []
 
@@ -69,7 +69,7 @@ Repository = "https://github.com/dau-dev/dau-timeseries"
 Homepage = "https://github.com/dau-dev/dau-timeseries"
 
 [tool.bumpversion]
-current_version = "0.0.0"
+current_version = "0.0.1"
 commit = true
 tag = true
 commit_args = "-s"
